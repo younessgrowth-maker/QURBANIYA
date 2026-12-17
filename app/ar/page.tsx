@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay } from "@/lib/constants";
+import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay, PRICE_AMOUNT } from "@/lib/constants";
 
 // Dates de l'édition en cours, dérivées de lib/constants.
 const AID_LONG = aidDateIntl("ar-u-nu-latn", 0, "long");
@@ -11,7 +11,7 @@ const TASHRIQ_END_FULL = aidDateIntl("ar-u-nu-latn", 3, "full");
 export const metadata: Metadata = {
   title: `تسجيل أضحية العيد ${AID_YEAR} من فرنسا`,
   description:
-    `احجز أضحية عيد الأضحى ${AID_YEAR} من فرنسا. ذبح الكبش بإشراف شيخ، فيديو باسمك، توزيع اللحم على العائلات المحتاجة في مدغشقر. 140€ شامل كل شيء.`,
+    `احجز أضحية عيد الأضحى ${AID_YEAR} من فرنسا. ذبح الكبش بإشراف شيخ، فيديو باسمك، توزيع اللحم على العائلات المحتاجة في مدغشقر. ${PRICE_AMOUNT}€ شامل كل شيء.`,
   keywords: [
     `تسجيل في أضاحي العيد ${AID_YEAR}`,
     "كيفية تسجيل اضحية العيد",
@@ -92,7 +92,7 @@ export default function ArHomePage() {
       {/* Price + CTA */}
       <div className="bg-gradient-to-l from-primary to-primary-light rounded-xl p-6 md:p-8 text-center mb-10">
         <p className="text-white/80 text-sm uppercase tracking-wider mb-2 font-inter">السعر شامل كل شيء</p>
-        <p className="text-white text-4xl font-black mb-4 font-playfair">140 €</p>
+        <p className="text-white text-4xl font-black mb-4 font-playfair">{PRICE_AMOUNT} €</p>
         <p className="text-white/70 text-sm mb-5 font-inter">
           كبش مطابق للسنة · إشراف شيخ · فيديو شخصي · توزيع خيري
         </p>

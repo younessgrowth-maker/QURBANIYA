@@ -14,6 +14,7 @@ import {
   TASHRIQ_RANGE_LABEL,
   SACRIFICE_RANGE_LABEL,
   AID_DATE_ISO,
+  PRICE_AMOUNT,
 } from "@/lib/constants";
 
 export default function CityLanding({ city }: { city: City }) {
@@ -33,7 +34,7 @@ export default function CityLanding({ city }: { city: City }) {
               Sacrifice mouton de l&apos;Aïd al-Adha {AID_YEAR} à <span className="text-gold">{city.name}</span>
             </h1>
             <p className="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
-              Habitant·e à <strong className="text-text-primary">{city.name}</strong> ? Accomplissez votre sacrifice de l&apos;Aïd al-Adha {AID_YEAR} sans contrainte logistique. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
+              Habitant·e à <strong className="text-text-primary">{city.name}</strong> ? Accomplissez votre sacrifice de l&apos;Aïd al-Adha {AID_YEAR} sans contrainte logistique. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
             </p>
             <Link
               href="/commander"
@@ -136,7 +137,7 @@ export default function CityLanding({ city }: { city: City }) {
               Prêt à réserver depuis {city.name} ?
             </h2>
             <p className="text-white/70 mb-6 font-inter">
-              Mouton conforme à la Sounnah · Vidéo nominative WhatsApp · 140€ tout inclus.
+              Mouton conforme à la Sounnah · Vidéo nominative WhatsApp · {PRICE_AMOUNT}€ tout inclus.
             </p>
             <Link
               href="/commander"
@@ -198,7 +199,7 @@ export default function CityLanding({ city }: { city: City }) {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">140€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix {AID_YEAR}</Link>.
+                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix {AID_YEAR}</Link>.
                 </p>
               </details>
             </div>
@@ -208,7 +209,7 @@ export default function CityLanding({ city }: { city: City }) {
           <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10 max-w-3xl mx-auto">
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
-              <li><Link href="/commander" className="text-text-primary hover:text-gold transition-colors">→ Commander mon sacrifice (140€ tout inclus)</Link></li>
+              <li><Link href="/commander" className="text-text-primary hover:text-gold transition-colors">→ Commander mon sacrifice ({PRICE_AMOUNT}€ tout inclus)</Link></li>
               <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR} : c&apos;est le {AID_DATE_WEEKDAY}</Link></li>
               <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûte un mouton de l&apos;Aïd {AID_YEAR} en France ?</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
@@ -248,7 +249,7 @@ export function CityFaqJsonLd({ city }: { city: City }) {
         name: `Combien coûte un mouton de l'Aïd al-Adha ${AID_YEAR} à ${city.name} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Avec Qurbaniya, le prix est de 140€ tout inclus, partout en France. Cela couvre l'achat de l'animal, l'abattage rituel, la vidéo nominative et la distribution de la viande. Les autres options à ${city.name} (boucherie halal, mouton vivant + abattoir) coûtent généralement entre 200€ et 450€.`,
+          text: `Avec Qurbaniya, le prix est de ${PRICE_AMOUNT}€ tout inclus, partout en France. Cela couvre l'achat de l'animal, l'abattage rituel, la vidéo nominative et la distribution de la viande. Les autres options à ${city.name} (boucherie halal, mouton vivant + abattoir) coûtent généralement entre 200€ et 450€.`,
         },
       },
       {
@@ -275,7 +276,7 @@ export function CityServiceJsonLd({ city }: { city: City }) {
     "@context": "https://schema.org",
     "@type": "Service",
     name: `Sacrifice mouton Aïd al-Adha ${AID_YEAR} — ${city.name}`,
-    description: `Service de sacrifice délégué en ligne pour l'Aïd al-Adha ${AID_YEAR}, accessible aux habitants de ${city.name} (${city.region}). Vidéo nominative, conforme à la Sounnah, 140€ tout inclus.`,
+    description: `Service de sacrifice délégué en ligne pour l'Aïd al-Adha ${AID_YEAR}, accessible aux habitants de ${city.name} (${city.region}). Vidéo nominative, conforme à la Sounnah, ${PRICE_AMOUNT}€ tout inclus.`,
     provider: {
       "@type": "Organization",
       name: "Qurbaniya",

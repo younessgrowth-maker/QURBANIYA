@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 const rows = [
   { obstacle: "Pas d'abattoir agréé accessible près de chez vous", solution: "Sacrifice réalisé sur place à Madagascar" },
@@ -75,7 +76,7 @@ export default function ComparisonTable() {
         >
           <Link href="/commander">
             <Button size="lg" variant="primary" className="uppercase">
-              Accomplir mon sacrifice → 140€
+              Accomplir mon sacrifice → {PRICE_AMOUNT}€
             </Button>
           </Link>
         </motion.div>

@@ -104,7 +104,27 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
   },
 };
 
+// ─── Articles RÉELLEMENT publiés par langue ───────────────────────────────
+// `BLOG_ARTICLES_I18N` prévoit un slug dans chaque langue, mais toutes les
+// traductions n'existent pas sur disque (turc : 1 article sur 8). Source
+// unique utilisée par le sitemap, les balises hreflang et les sélecteurs de
+// langue, pour ne jamais pointer vers une page en 404. Ajouter ici le slug
+// FR d'un article quand sa traduction est commitée.
+const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
+export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
+  fr: new Set(ALL_ARTICLES),
+  en: new Set(ALL_ARTICLES),
+  ar: new Set(ALL_ARTICLES),
+  es: new Set(ALL_ARTICLES),
+  tr: new Set(["jour-arafat-2026"]),
+};
+
+export function isBlogArticlePublished(canonicalSlug: string, locale: Locale): boolean {
+  return BLOG_PUBLISHED[locale].has(canonicalSlug);
+}
+
 // ─── Helper : URL absolue d'un article dans une langue donnée ─────────────
+// Si la traduction n'existe pas, renvoie l'index du blog de cette langue.
 export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
   const base = "https://qurbaniya.fr";
   const slugs = BLOG_ARTICLES_I18N[canonicalSlug];
@@ -113,6 +133,9 @@ export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
     return `${base}/blog/${canonicalSlug}`;
   }
   const config = LOCALE_CONFIG[locale];
+  if (!isBlogArticlePublished(canonicalSlug, locale)) {
+    return `${base}${config.baseUrl}/blog`;
+  }
   const slug = slugs[locale];
   return `${base}${config.baseUrl}/blog/${slug}`;
 }
@@ -122,14 +145,14 @@ export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
 export function blogHreflangAlternates(canonicalSlug: string): Record<string, string> {
   const slugs = BLOG_ARTICLES_I18N[canonicalSlug];
   if (!slugs) return {};
-  return {
-    "fr-FR": blogArticleUrl(canonicalSlug, "fr"),
-    en:      blogArticleUrl(canonicalSlug, "en"),
-    ar:      blogArticleUrl(canonicalSlug, "ar"),
-    tr:      blogArticleUrl(canonicalSlug, "tr"),
-    es:      blogArticleUrl(canonicalSlug, "es"),
-    "x-default": blogArticleUrl(canonicalSlug, "fr"),
-  };
+  // Une balise hreflang ne doit viser que des traductions qui existent.
+  const out: Record<string, string> = {};
+  for (const locale of LOCALES) {
+    if (!isBlogArticlePublished(canonicalSlug, locale)) continue;
+    out[locale === "fr" ? "fr-FR" : locale] = blogArticleUrl(canonicalSlug, locale);
+  }
+  out["x-default"] = blogArticleUrl(canonicalSlug, "fr");
+  return out;
 }
 
 // ─── Mapping inverse : slug traduit → slug FR canonique ───────────────────
@@ -181,6 +204,10 @@ export function translatePath(currentPath: string, targetLocale: Locale): string
     const slug = blogMatch[2];
     const reverse = REVERSE_SLUG_MAP[slug];
     if (reverse) {
+      // Traduction absente dans la langue cible → index du blog de cette langue.
+      if (!isBlogArticlePublished(reverse.canonical, targetLocale)) {
+        return `${targetPrefix}/blog`;
+      }
       const targetSlug = BLOG_ARTICLES_I18N[reverse.canonical][targetLocale];
       return `${targetPrefix}/blog/${targetSlug}`;
     }

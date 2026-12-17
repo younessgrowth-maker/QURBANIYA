@@ -8,7 +8,7 @@ import {
 } from "@/lib/referral";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
@@ -442,141 +442,6 @@ export async function sendOrderConfirmation(order: Order) {
 }
 
 /* ═══════════════════════════════════════════
-   EMAIL 2 — VIREMENT EN ATTENTE
-   ═══════════════════════════════════════════ */
-export async function sendPaymentReminder(order: Order) {
-  const ref = orderRef(order);
-
-  const html = emailLayout(`
-    <h1 style="color:#1A1A18;font-size:24px;margin:0 0 12px;font-weight:bold;font-family:Georgia,serif;">
-      Finalisez votre commande, ${esc(order.prenom)}
-    </h1>
-
-    <p style="margin:0 0 28px;color:#5C5347;font-size:15px;line-height:1.7;">
-      Votre commande <strong style="color:#1A1A18;font-family:monospace;">${ref}</strong> est en attente de paiement par virement bancaire.
-      Votre place sera réservée dès réception du virement.
-    </p>
-
-    <!-- Coordonnées bancaires -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #D4A843;border-radius:12px;margin:0 0 24px;">
-      <tr><td style="padding:24px;">
-        <p style="margin:0 0 16px;color:#B8860B;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Coordonnées bancaires</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Bénéficiaire</td>
-            <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">SAS Qurbaniya</td>
-          </tr>
-          <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">IBAN</td>
-            <td style="color:#1A1A18;font-size:13px;padding:6px 0;text-align:right;font-weight:bold;font-family:monospace;">FR76 XXXX XXXX XXXX XXXX XXXX XXX</td>
-          </tr>
-          <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">BIC</td>
-            <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;font-family:monospace;">XXXXXXXX</td>
-          </tr>
-          <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Montant</td>
-            <td style="color:#1B4332;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">140,00 €</td>
-          </tr>
-          <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Référence</td>
-            <td style="color:#C0392B;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;font-family:monospace;">${ref}</td>
-          </tr>
-        </table>
-      </td></tr>
-    </table>
-
-    <!-- Avertissement référence -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBE9E5;border-left:4px solid #C0392B;border-radius:0 8px 8px 0;margin:0 0 28px;">
-      <tr><td style="padding:16px 20px;">
-        <p style="margin:0 0 4px;color:#C0392B;font-size:14px;font-weight:bold;">
-          ⚠ Indiquez la référence dans le motif du virement
-        </p>
-        <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;">
-          Sans la référence <strong style="color:#1A1A18;font-family:monospace;">${ref}</strong>, nous ne pourrons pas associer le paiement à votre commande. Délai de traitement : 3 jours ouvrés après réception.
-        </p>
-      </td></tr>
-    </table>
-
-    <p style="margin:0;color:#5C5347;font-size:14px;text-align:center;line-height:1.7;">
-      Un doute ? Écrivez à <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;text-decoration:none;font-weight:bold;">${SUPPORT_EMAIL}</a>
-    </p>
-  `, order.email);
-
-  const result = await sendEmail({
-    from: FROM,
-    to: order.email,
-    headers: unsubscribeHeaders(order.email),
-    subject: `⏳ Finalisez votre commande Qurbaniya — Informations de virement`,
-    html,
-  });
-
-  console.log("Email virement sent:", result.data?.id ?? "ok");
-  return result;
-}
-
-/* ═══════════════════════════════════════════
-   EMAIL 3 — JOUR DU SACRIFICE
-   ═══════════════════════════════════════════ */
-export async function sendSacrificeDay(order: Order) {
-  const html = emailLayout(`
-    <div style="text-align:center;margin:0 0 20px;">
-      <span style="font-size:48px;">🌙</span>
-    </div>
-
-    <h1 style="color:#1A1A18;font-size:28px;margin:0 0 8px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      Aïd Moubarak, ${esc(order.prenom)} !
-    </h1>
-
-    <p style="text-align:center;margin:0 0 28px;color:#B8860B;font-size:15px;font-style:italic;font-family:Georgia,serif;">
-      Taqabbal Allahou minna wa minkoum
-    </p>
-
-    <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      Votre sacrifice au nom de <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong> est actuellement effectué par notre cheikh, dans le respect total de la Sunnah.
-    </p>
-
-    <!-- Encart vidéo à venir -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-left:4px solid #2D6A4F;border-radius:0 8px 8px 0;margin:0 0 28px;">
-      <tr><td style="padding:18px 22px;">
-        <p style="margin:0 0 6px;color:#1B4332;font-size:15px;font-weight:bold;">
-          📹 Votre vidéo nominative arrive
-        </p>
-        <p style="margin:0;color:#1B4332;font-size:13px;line-height:1.6;">
-          Vous la recevrez par <strong>WhatsApp</strong> dans les 24 heures, in sha Allah.
-        </p>
-      </td></tr>
-    </table>
-
-    <!-- Du'a -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">
-      <tr><td style="padding:24px;text-align:center;">
-        <p style="margin:0 0 12px;color:#B8860B;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;">Du'a pour vous</p>
-        <p style="margin:0;color:#1A1A18;font-size:16px;font-style:italic;line-height:1.8;font-family:Georgia,serif;">
-          « Qu'Allah accepte votre sacrifice, vous accorde Sa miséricorde<br>
-          et vous réunisse avec vos proches au Paradis. »
-        </p>
-      </td></tr>
-    </table>
-
-    <p style="margin:0;color:#5C5347;font-size:14px;text-align:center;font-family:Georgia,serif;font-style:italic;">
-      Aïd Moubarak de toute l'équipe Qurbaniya
-    </p>
-  `, order.email);
-
-  const result = await sendEmail({
-    from: FROM,
-    to: order.email,
-    headers: unsubscribeHeaders(order.email),
-    subject: `🌙 Votre sacrifice est en cours — Aïd Moubarak !`,
-    html,
-  });
-
-  console.log("Email sacrifice day sent:", result.data?.id ?? "ok");
-  return result;
-}
-
-/* ═══════════════════════════════════════════
    EMAIL 5 — RELANCE PANIER ABANDONNÉ
    ═══════════════════════════════════════════ */
 export async function sendAbandonedCartReminder(order: Order, resumeUrl: string) {
@@ -902,7 +767,7 @@ export async function sendReferralLaunchEmail(order: Order) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
       <tr><td style="padding:8px 0;">
         <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.7;">
-          ✅ <strong style="color:#1A1A18;">Vos filleuls</strong> bénéficient de <strong style="color:#1B4332;">−${REFERRAL_DISCOUNT_EUR}€</strong> sur leur commande (140€ → 125€), <strong>sans limite</strong>. Plus vous partagez, plus vos proches économisent.
+          ✅ <strong style="color:#1A1A18;">Vos filleuls</strong> bénéficient de <strong style="color:#1B4332;">−${REFERRAL_DISCOUNT_EUR}€</strong> sur leur commande (${PRICE_AMOUNT}€ → 125€), <strong>sans limite</strong>. Plus vous partagez, plus vos proches économisent.
         </p>
       </td></tr>
       <tr><td style="padding:8px 0;">

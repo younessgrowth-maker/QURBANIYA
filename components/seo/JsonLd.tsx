@@ -1,4 +1,12 @@
-import { AID_DATE_FULL, AID_YEAR, CURRENT_YEAR, TASHRIQ_DAYS_LABEL, AID_DATE_ISO, TASHRIQ_END_ISO } from "@/lib/constants";
+import {
+  AID_DATE_FULL,
+  AID_YEAR,
+  CURRENT_YEAR,
+  TASHRIQ_DAYS_LABEL,
+  AID_DATE_ISO,
+  TASHRIQ_END_ISO,
+  PRICE_AMOUNT,
+} from "@/lib/constants";
 export function OrganizationJsonLd() {
   const schema = {
     "@context": "https://schema.org",
@@ -151,7 +159,7 @@ export function FAQPageJsonLd() {
         name: "Quel est le prix d'un sacrifice en ligne ?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Nos sacrifices sont disponibles à partir de 140€, soit moitié moins cher qu'un sacrifice en France (350-400€). Le prix inclut le mouton, le sacrifice conforme à la Sounnah, et la vidéo nominative.",
+          text: `Nos sacrifices sont disponibles à partir de ${PRICE_AMOUNT}€, soit moitié moins cher qu'un sacrifice en France (350-400€). Le prix inclut le mouton, le sacrifice conforme à la Sounnah, et la vidéo nominative.`,
         },
       },
       {

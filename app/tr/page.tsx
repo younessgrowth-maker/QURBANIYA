@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay } from "@/lib/constants";
+import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay, PRICE_AMOUNT } from "@/lib/constants";
 
 // Dates de l'édition en cours, dérivées de lib/constants.
 const AID_LONG = aidDateIntl("tr-TR", 0, "long");
@@ -13,7 +13,7 @@ const TASHRIQ_END_FULL = aidDateIntl("tr-TR", 3, "full");
 export const metadata: Metadata = {
   title: `Kurban Bayramı ${AID_YEAR} Fransa — Online Kurban Hizmeti`,
   description:
-    `Kurban Bayramı ${AID_YEAR} (${AID_WEEKDAY}) için Fransa'dan kurbanınızı vekâleten kestirin. Şeyh denetiminde kesim, isminize özel video, Madagaskar'daki ihtiyaç sahibi ailelere dağıtım. 140€ her şey dahil.`,
+    `Kurban Bayramı ${AID_YEAR} (${AID_WEEKDAY}) için Fransa'dan kurbanınızı vekâleten kestirin. Şeyh denetiminde kesim, isminize özel video, Madagaskar'daki ihtiyaç sahibi ailelere dağıtım. ${PRICE_AMOUNT}€ her şey dahil.`,
   keywords: [
     `kurban bayramı ${AID_YEAR}`,
     `kurban bayramı ${AID_YEAR} fransa`,
@@ -95,7 +95,7 @@ export default function TrHomePage() {
       {/* Price + CTA */}
       <div className="bg-gradient-to-r from-primary to-primary-light rounded-xl p-6 md:p-8 text-center mb-10">
         <p className="text-white/80 text-sm uppercase tracking-wider mb-2 font-inter">Her Şey Dahil Fiyat</p>
-        <p className="text-white text-4xl font-black mb-4 font-playfair">140 €</p>
+        <p className="text-white text-4xl font-black mb-4 font-playfair">{PRICE_AMOUNT} €</p>
         <p className="text-white/70 text-sm mb-5 font-inter">
           Sünnete uygun koyun · Şeyh denetimi · Kişisel video · Hayır dağıtımı
         </p>

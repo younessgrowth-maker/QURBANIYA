@@ -101,12 +101,17 @@ const nextConfig = {
           },
         ],
       },
+      // Fichiers de /public (logos, photo, audio, polices) : leur nom ne
+      // change pas quand leur contenu change, donc pas d'`immutable` (un
+      // logo remplacé resterait un an dans les navigateurs). Un jour de
+      // cache, puis revalidation en arrière-plan. Les fichiers versionnés de
+      // /_next/static gardent le cache long posé par Next lui-même.
       {
-        source: "/(.*)\\.(js|css|svg|png|jpg|webp|avif|woff2)",
+        source: "/:path((?!_next/).*\\.(?:svg|png|jpg|jpeg|webp|avif|woff2|mp3|mp4))",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },

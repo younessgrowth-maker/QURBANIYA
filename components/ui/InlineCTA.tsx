@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 interface InlineCTAProps {
   text?: string;
@@ -11,7 +12,7 @@ interface InlineCTAProps {
 }
 
 export default function InlineCTA({
-  text = "Réserver mon sacrifice — 140€",
+  text = `Réserver mon sacrifice — ${PRICE_AMOUNT}€`,
   subtitle,
   variant = "subtle",
 }: InlineCTAProps) {

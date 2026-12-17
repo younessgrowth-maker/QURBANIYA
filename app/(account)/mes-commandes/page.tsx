@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import { cn, orderRef } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/types";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 /* ── Status config ── */
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> = {
@@ -97,7 +97,7 @@ function OrderCard({ order }: { order: Order }) {
         </div>
         <div>
           <span className="text-text-muted-light">Montant</span>
-          <p className="text-gold font-bold">140,00€</p>
+          <p className="text-gold font-bold">{PRICE_AMOUNT},00€</p>
         </div>
       </div>
 
