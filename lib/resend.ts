@@ -8,7 +8,7 @@ import {
 } from "@/lib/referral";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import { orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
@@ -40,6 +40,22 @@ function getResend(): Resend {
     _resend = new Resend(process.env.RESEND_API_KEY);
   }
   return _resend;
+}
+
+type SendEmailParams = Parameters<Resend["emails"]["send"]>[0];
+
+/**
+ * Envoi via Resend qui LÈVE en cas d'échec. Le SDK ne lève pas : il renvoie
+ * `{ data: null, error }`. Sans ce contrôle, tous les appelants (webhook,
+ * crons, livraison vidéo) considéraient l'email comme parti et posaient
+ * leur marqueur `*_sent_at` alors que rien n'avait été envoyé.
+ */
+async function sendEmail(params: SendEmailParams) {
+  const result = await getResend().emails.send(params);
+  if (result.error) {
+    throw new Error(`Resend: ${result.error.name ?? "error"} — ${result.error.message}`);
+  }
+  return result;
 }
 
 const FROM = "Qurbaniya <noreply@qurbaniya.fr>";
@@ -161,7 +177,7 @@ function referralEmailBlock(code: string, prenom: string): string {
   <tr><td style="padding:24px;text-align:center;">
     <p style="margin:0 0 6px;color:#B8860B;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">🎁 Parrainez vos proches</p>
     <p style="margin:0 0 16px;color:#5C5347;font-size:14px;line-height:1.6;">
-      Partagez votre code : vos filleuls bénéficient de <strong style="color:#1A1A18;">−${REFERRAL_DISCOUNT_EUR}€</strong> sans limite. Vous recevez <strong style="color:#1A1A18;">${REFERRER_REWARD_EUR}€</strong> d'avoir sur votre commande Aïd 2027 dès votre 1ᵉʳ filleul payé.
+      Partagez votre code : vos filleuls bénéficient de <strong style="color:#1A1A18;">−${REFERRAL_DISCOUNT_EUR}€</strong> sans limite. Vous recevez <strong style="color:#1A1A18;">${REFERRER_REWARD_EUR}€</strong> d'avoir sur votre commande Aïd ${NEXT_AID_YEAR} dès votre 1ᵉʳ filleul payé.
     </p>
     <p style="margin:0 0 4px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Votre code</p>
     <p style="margin:0 0 18px;color:#B8860B;font-size:26px;font-weight:bold;font-family:monospace;letter-spacing:6px;">
@@ -356,7 +372,7 @@ export async function sendOrderConfirmation(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -408,7 +424,7 @@ export async function sendOrderConfirmation(order: Order) {
         </p>
       `, order.recipient_email);
 
-      const giftResult = await getResend().emails.send({
+      const giftResult = await sendEmail({
         from: FROM,
         to: order.recipient_email,
         headers: unsubscribeHeaders(order.recipient_email),
@@ -487,7 +503,7 @@ export async function sendPaymentReminder(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -548,7 +564,7 @@ export async function sendSacrificeDay(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -685,7 +701,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -771,7 +787,7 @@ export async function sendVideoDelivery(
     ? `📹 Vos ${videos.length} vidéos de sacrifice sont prêtes — Qurbaniya`
     : `📹 Votre vidéo de sacrifice est prête — Qurbaniya`;
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -826,7 +842,7 @@ export async function sendReviewRequest(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -891,7 +907,7 @@ export async function sendReferralLaunchEmail(order: Order) {
       </td></tr>
       <tr><td style="padding:8px 0;">
         <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.7;">
-          ✅ <strong style="color:#1A1A18;">Vous recevez ${REFERRER_REWARD_EUR}€</strong> d'avoir sur votre commande Aïd 2027 dès votre 1ᵉʳ filleul payé (crédit automatique).
+          ✅ <strong style="color:#1A1A18;">Vous recevez ${REFERRER_REWARD_EUR}€</strong> d'avoir sur votre commande Aïd ${NEXT_AID_YEAR} dès votre 1ᵉʳ filleul payé (crédit automatique).
         </p>
       </td></tr>
     </table>
@@ -925,7 +941,7 @@ export async function sendReferralLaunchEmail(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
@@ -1046,7 +1062,7 @@ export async function sendAidReminder(order: Order) {
     </p>
   `, order.email);
 
-  const result = await getResend().emails.send({
+  const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),

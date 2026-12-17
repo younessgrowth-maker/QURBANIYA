@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 let _stripe: Stripe | null = null;
 
@@ -12,4 +13,6 @@ export function getStripe(): Stripe {
   return _stripe;
 }
 
-export const PRICE_MOUTON = 14000; // 140€ en centimes
+// Prix unitaire facturé, en centimes. Dérivé de PRICE_AMOUNT pour que le prix
+// affiché, le prix enregistré en base et le prix facturé ne puissent pas diverger.
+export const PRICE_MOUTON = PRICE_AMOUNT * 100;

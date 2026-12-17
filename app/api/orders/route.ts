@@ -5,7 +5,7 @@ import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
-import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
 import {
   sanitizeReferralCode,
   REFERRAL_DISCOUNT_EUR,
@@ -187,8 +187,19 @@ export async function POST(req: NextRequest) {
       stripeDiscounts = [{ coupon: coupon.id }];
     }
 
+    // La session Stripe expire au plus tard à la clôture des commandes :
+    // sans ça elle reste payable 24 h, donc après le sacrifice. Stripe
+    // impose une durée minimale de 30 minutes.
+    const nowSec = Math.floor(Date.now() / 1000);
+    const cutoffSec = Math.floor(ORDER_CUTOFF_DATE.getTime() / 1000);
+    const sessionExpiresAt = Math.max(
+      nowSec + 31 * 60,
+      Math.min(nowSec + 23 * 60 * 60, cutoffSec)
+    );
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
+      expires_at: sessionExpiresAt,
       ...(stripeDiscounts
         ? { discounts: stripeDiscounts }
         : { allow_promotion_codes: true }),

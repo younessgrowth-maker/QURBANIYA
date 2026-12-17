@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import { CURRENT_YEAR } from "@/lib/constants";
+import { getStripe } from "@/lib/stripe";
 
 // POST /api/admin/cleanup-stale-pending
 // Body: { dry_run?: boolean }
@@ -39,7 +41,8 @@ export async function POST(req: NextRequest) {
   const { data: paidEmails, error: paidErr } = await supabase
     .from("orders")
     .select("email")
-    .eq("payment_status", "paid");
+    .eq("payment_status", "paid")
+    .eq("season", CURRENT_YEAR);
 
   if (paidErr) {
     console.error("Cleanup: fetch paid emails failed", paidErr);
@@ -62,7 +65,8 @@ export async function POST(req: NextRequest) {
   const { data: pendings, error: pendErr } = await supabase
     .from("orders")
     .select("id, email, prenom, created_at, stripe_session_id")
-    .eq("payment_status", "pending");
+    .eq("payment_status", "pending")
+    .eq("season", CURRENT_YEAR);
 
   if (pendErr) {
     console.error("Cleanup: fetch pending failed", pendErr);
@@ -94,7 +98,30 @@ export async function POST(req: NextRequest) {
   // Update en batch via .in() — Supabase gère jusqu'à ~1000 IDs sans problème.
   // Le .eq('payment_status', 'pending') joue le rôle de garde conditionnel
   // pour ne pas écraser une commande qui aurait changé d'état entre-temps.
-  const ids = stale.map((o) => o.id);
+  // On ferme d'abord la session Stripe de chaque commande : sinon le client
+  // pourrait encore payer une commande marquée `failed`. On ne nettoie que
+  // celles dont la session est bien fermée.
+  const stripe = getStripe();
+  const ids: string[] = [];
+  for (const o of stale) {
+    if (!o.stripe_session_id) {
+      ids.push(o.id);
+      continue;
+    }
+    try {
+      const session = await stripe.checkout.sessions.retrieve(o.stripe_session_id);
+      if (session.payment_status === "paid") continue;
+      if (session.status === "open") {
+        await stripe.checkout.sessions.expire(o.stripe_session_id);
+      }
+      ids.push(o.id);
+    } catch {
+      // Session introuvable ou erreur Stripe : on ne touche pas à la commande.
+    }
+  }
+  if (ids.length === 0) {
+    return NextResponse.json({ ok: true, stale: stale.length, cleaned: 0 });
+  }
   const { error: updErr, count } = await supabase
     .from("orders")
     .update(

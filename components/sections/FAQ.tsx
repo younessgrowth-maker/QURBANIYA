@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import SectionWrapper from "@/components/ui/SectionWrapper";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { cn } from "@/lib/utils";
-import { whatsappUrl } from "@/lib/constants";
+import { whatsappUrl, NEXT_AID_YEAR } from "@/lib/constants";
 
 const faqs = [
   {
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "Et si je change d'avis ?",
-    a: "Pas de souci. Tant que le sacrifice n'a pas eu lieu, contactez-nous à support@qurbaniya.fr et nous trouvons une solution (modification d'intention/de niyyah, remboursement, report sur 2027).",
+    a: `Pas de souci. Tant que le sacrifice n'a pas eu lieu, contactez-nous à support@qurbaniya.fr et nous trouvons une solution (modification d'intention/de niyyah, remboursement, report sur ${NEXT_AID_YEAR}).`,
   },
   {
     q: "Comment être sûr que mon sacrifice est bien fait ?",

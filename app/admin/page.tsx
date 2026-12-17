@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, CreditCard, Heart, Printer } from "lucide-react";
 import { KpiCard } from "@/components/admin/KpiCard";
@@ -15,6 +16,9 @@ import type { Order, Inventory } from "@/types";
 import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
+
+// Première édition gérée par cette base (les commandes 2025 venaient de Shopify).
+const FIRST_SEASON = 2026;
 
 type OrderRow = Order;
 
@@ -34,7 +38,7 @@ type ConversionRow = {
   status: "pending" | "paid";
 };
 
-async function fetchData(): Promise<{
+async function fetchData(season: number): Promise<{
   orders: OrderRow[];
   inventory: Inventory | null;
   affiliates: AffiliateSummary[];
@@ -42,8 +46,14 @@ async function fetchData(): Promise<{
   const supabase = createServiceRoleClient();
   const [ordersRes, inventoryRes, affiliatesRes, conversionsRes] =
     await Promise.all([
-      supabase.from("orders").select("*").order("created_at", { ascending: false }),
-      supabase.from("inventory").select("*").eq("year", CURRENT_YEAR).maybeSingle(),
+      // Une édition à la fois : sans ce filtre, CA, conversion et export CSV
+      // additionnaient toutes les saisons.
+      supabase
+        .from("orders")
+        .select("*")
+        .eq("season", season)
+        .order("created_at", { ascending: false }),
+      supabase.from("inventory").select("*").eq("year", season).maybeSingle(),
       supabase
         .from("affiliates")
         .select("id, code, name, email, phone, commission_eur, approved, payout_note"),
@@ -83,11 +93,26 @@ async function fetchData(): Promise<{
   };
 }
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams?: { saison?: string };
+}) {
   await requireAdmin("/admin");
 
+  // ?saison=2026 pour consulter une édition passée ; par défaut l'édition en cours.
+  const requested = Number(searchParams?.saison);
+  const season =
+    Number.isInteger(requested) && requested >= FIRST_SEASON && requested <= CURRENT_YEAR
+      ? requested
+      : CURRENT_YEAR;
+  const seasons = Array.from(
+    { length: CURRENT_YEAR - FIRST_SEASON + 1 },
+    (_, i) => CURRENT_YEAR - i
+  );
+
   const [{ orders, inventory, affiliates }, analytics] = await Promise.all([
-    fetchData(),
+    fetchData(season),
     fetchAnalyticsSummary().catch(() => EMPTY_ANALYTICS),
   ]);
 
@@ -138,8 +163,26 @@ export default async function AdminDashboardPage() {
           Tableau de bord <span className="text-gold">Qurbaniya</span>
         </h1>
         <p className="text-text-muted text-sm mt-1">
-          Vue d&apos;ensemble des ventes · Aïd al-Adha {CURRENT_YEAR}
+          Vue d&apos;ensemble des ventes · Aïd al-Adha {season}
         </p>
+        {seasons.length > 1 && (
+          <div className="flex items-center gap-2 mt-3 text-xs">
+            <span className="text-text-muted-light">Édition :</span>
+            {seasons.map((s) => (
+              <Link
+                key={s}
+                href={s === CURRENT_YEAR ? "/admin" : `/admin?saison=${s}`}
+                className={
+                  s === season
+                    ? "px-2.5 py-1 rounded-full bg-gold text-white font-bold"
+                    : "px-2.5 py-1 rounded-full border border-gray-200 text-text-muted hover:text-text-primary"
+                }
+              >
+                {s}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* KPIs principaux */}

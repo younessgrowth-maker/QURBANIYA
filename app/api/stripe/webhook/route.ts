@@ -6,6 +6,7 @@ import { sendOrderConfirmation } from "@/lib/resend";
 import { generateReferralCode } from "@/lib/referral-server";
 import { normalizePhone } from "@/lib/whatsapp";
 import type { Order } from "@/types";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 // ─── Génération du code parrain unique (anti-collision) ────────────
 // Espace 30^6 ≈ 729M combinaisons, collision quasi-impossible. On boucle
@@ -124,6 +125,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Missing signature" }, { status: 400 });
   }
 
+  // Renseigné une fois l'event marqué « traité ». Si le traitement échoue
+  // ensuite, on retire cette marque et on répond 500 pour que Stripe rejoue :
+  // sinon le rejeu serait ignoré comme doublon et un paiement encaissé
+  // resterait à jamais en `pending`.
+  let markedEventId: string | null = null;
+  const supabaseForCleanup = createServiceRoleClient();
+  const unmarkEvent = async () => {
+    if (!markedEventId) return;
+    await supabaseForCleanup
+      .from("stripe_webhook_events")
+      .delete()
+      .eq("event_id", markedEventId);
+  };
+
   try {
     const stripe = getStripe();
     const event = stripe.webhooks.constructEvent(
@@ -155,6 +170,7 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
+    markedEventId = event.id;
 
     switch (event.type) {
       case "checkout.session.completed": {
@@ -180,7 +196,7 @@ export async function POST(req: NextRequest) {
           : 1;
         const amountTotalCents = session.amount_total ?? 0;
         const amountPaidEuros = Math.round(amountTotalCents / 100);
-        const calculatedDiscount = Math.max(0, 140 * qty - amountPaidEuros);
+        const calculatedDiscount = Math.max(0, PRICE_AMOUNT * qty - amountPaidEuros);
 
         // ─── Passage à `paid` + réservation inventaire ATOMIQUE ───
         // RPC mark_paid_and_reserve : flip pending→paid ET réservation des N
@@ -199,12 +215,14 @@ export async function POST(req: NextRequest) {
 
         if (rpcError) {
           // Erreur DB pendant l'opération atomique : rien n'a été committé
-          // (transaction unique) → la commande reste pending, état COHÉRENT
-          // (pas d'oversell partiel). On rend 200 (l'event est déjà marqué
-          // traité) ; le paiement Stripe orphelin est réconciliable côté
-          // admin. Cas rare (panne DB pile à cet instant).
+          // (transaction unique) → la commande reste pending. On retire la
+          // marque d'idempotence et on répond 500 : Stripe rejouera l'event
+          // (jusqu'à 3 jours) et la commande passera en `paid` dès que la
+          // base répond. La RPC ne matche que `pending`, donc un rejeu après
+          // succès est sans effet.
           console.error("mark_paid_and_reserve failed:", session.id, rpcError);
-          return NextResponse.json({ received: true });
+          await unmarkEvent();
+          return NextResponse.json({ error: "Order update failed" }, { status: 500 });
         }
 
         const order = Array.isArray(paidRows) ? paidRows[0] : paidRows;
@@ -302,6 +320,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error("Webhook error:", error);
+    if (markedEventId) {
+      // L'event était authentique et marqué traité, mais le traitement a
+      // levé : on retire la marque et on demande à Stripe de rejouer.
+      await unmarkEvent().catch(() => {});
+      return NextResponse.json({ error: "Webhook processing failed." }, { status: 500 });
+    }
     return NextResponse.json(
       { error: "Webhook signature verification failed." },
       { status: 400 }

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
-import { AID_DATE } from "@/lib/constants";
+import { AID_DATE, NEXT_AID_YEAR } from "@/lib/constants";
 
 type Props = {
   inventory: { remaining: number; total: number };
@@ -136,7 +136,7 @@ export default function StickyTopBar({ inventory }: Props) {
                         Stock épuisé
                         <span className="opacity-80 font-normal hidden md:inline">
                           {" "}
-                          · Liste d&apos;attente 2027
+                          · Liste d&apos;attente {NEXT_AID_YEAR}
                         </span>
                       </>
                     ) : (

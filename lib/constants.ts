@@ -67,6 +67,23 @@ export function aidDay(offsetDays = 0): Date {
   return new Date(AID_DAY_UTC + offsetDays * 86_400_000);
 }
 
+/**
+ * Nombre de jours CALENDAIRES (heure de Paris) entre `now` et le jour de
+ * l'Aïd : 1 = veille, 0 = jour de l'Aïd, négatif = après. Indépendant du
+ * fuseau de la machine qui exécute le code.
+ */
+export function daysUntilAidParis(now: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const todayUtc = Date.UTC(get("year"), get("month") - 1, get("day"), 12);
+  return Math.round((AID_DAY_UTC - todayUtc) / 86_400_000);
+}
+
 /** Format ISO court `YYYY-MM-DD` à J+offset de l'Aïd. */
 export function aidIso(offsetDays = 0): string {
   return aidDay(offsetDays).toISOString().slice(0, 10);
@@ -196,16 +213,13 @@ export interface UrgencyMessage {
 }
 
 export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
-  const today = new Date(now);
-  today.setHours(0, 0, 0, 0);
-  const aid = new Date(AID_DATE);
-  aid.setHours(0, 0, 0, 0);
-  const daysUntilAid = Math.max(
-    0,
-    Math.round((aid.getTime() - today.getTime()) / 86_400_000)
-  );
+  // Jours calendaires en heure de Paris : même résultat sur le serveur (UTC)
+  // et dans le navigateur, donc pas d'écart d'un jour ni d'erreur d'hydratation.
+  const daysUntilAid = Math.max(0, daysUntilAidParis(now));
 
-  if (daysUntilAid <= 0) {
+  // « Clôturé » suit la vraie clôture des commandes, pas le changement de
+  // date : le matin de l'Aïd, tant que le cut-off n'est pas passé, on reste ouvert.
+  if (!isOrderingOpen(now)) {
     return {
       tier: "closed",
       daysUntilAid: 0,
@@ -218,7 +232,10 @@ export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
     return {
       tier: "critical",
       daysUntilAid,
-      short: `Dernière ligne droite · ${daysUntilAid}j`,
+      short:
+        daysUntilAid === 0
+          ? "Dernières heures pour réserver"
+          : `Dernière ligne droite · ${daysUntilAid}j`,
       long:
         "Les dernières réservations ferment dans les prochains jours — ne tardez pas pour accomplir votre sacrifice en toute sérénité.",
     };
@@ -227,7 +244,7 @@ export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
     return {
       tier: "high",
       daysUntilAid,
-      short: `Dernière semaine · ${daysUntilAid}j`,
+      short: `Moins de 2 semaines · ${daysUntilAid}j`,
       long:
         "Il vous reste moins de deux semaines pour réserver — sécurisez votre sacrifice avant la clôture.",
     };

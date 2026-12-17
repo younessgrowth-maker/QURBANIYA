@@ -10,6 +10,7 @@ import "server-only";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { getStripe } from "@/lib/stripe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { CURRENT_YEAR, AID_DATE_ISO } from "@/lib/constants";
 
 // ── Filtre des paiements de test ─────────────────────────────────────────
 // Emails à exclure systématiquement des stats (paiements de test, internes,
@@ -39,11 +40,20 @@ function isTestEmail(email: string | null | undefined): boolean {
 // ── Dates des Aïds par année (Aïd al-Adha) ───────────────────────────────
 // Source : calendriers officiels. Année lunaire ≈ 354j → ~11j plus tôt chaque
 // année grégorienne. On garde les dates exactes ici, source unique.
-export const AID_DATES_BY_YEAR: Record<number, string> = {
+const PAST_AID_DATES: Record<number, string> = {
   2023: "2023-06-28",
   2024: "2024-06-16",
   2025: "2025-06-06",
   2026: "2026-05-27",
+};
+
+// L'édition en cours est toujours dérivée de lib/constants (elle écrase
+// l'entrée ci-dessus si elle existe) : /admin/analytics ne tombe donc pas
+// en erreur au changement d'année. Penser à figer l'année qui se termine
+// dans PAST_AID_DATES au moment du bump.
+export const AID_DATES_BY_YEAR: Record<number, string> = {
+  ...PAST_AID_DATES,
+  [CURRENT_YEAR]: AID_DATE_ISO,
 };
 
 export type AlignedBucket = {

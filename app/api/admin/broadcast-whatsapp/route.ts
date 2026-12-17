@@ -3,6 +3,7 @@ import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supab
 import { isAdminEmail } from "@/lib/admin";
 import { normalizePhone, sendWhatsAppText, referralLaunchMessage } from "@/lib/whatsapp";
 import type { Order } from "@/types";
+import { CURRENT_YEAR } from "@/lib/constants";
 
 // POST /api/admin/broadcast-whatsapp
 // Body: { dry_run?: boolean, target_phone?: string }
@@ -91,6 +92,7 @@ export async function POST(req: NextRequest) {
     .not("referral_code", "is", null)
     .not("telephone", "is", null)
     .neq("telephone", "")
+    .eq("season", CURRENT_YEAR)
     .is("whatsapp_broadcast_sent_at", null);
 
   if (error) {

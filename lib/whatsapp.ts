@@ -1,4 +1,4 @@
-import { AID_DATE_LONG, AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 // ─── Helpers WhatsApp via Whapi.cloud ────────────────────────────────
 // Whapi expose une API REST simple : POST /messages/text avec un token
 // Bearer. Le compte WhatsApp utilisé est celui connecté côté Whapi via
@@ -139,7 +139,7 @@ On a lancé le programme parrainage Qurbaniya pour l'Aïd ${AID_YEAR} (un email 
 🎁 Ton code : *${code}*
 
 • Tes proches qui l'utilisent ont −15€ sur leur commande
-• Tu reçois 20€ d'avoir pour ta commande Aïd 2027 dès ton 1er filleul payé
+• Tu reçois 20€ d'avoir pour ta commande Aïd ${NEXT_AID_YEAR} dès ton 1er filleul payé
 
 👉 Ton lien à partager directement :
 https://qurbaniya.fr/?ref=${code}

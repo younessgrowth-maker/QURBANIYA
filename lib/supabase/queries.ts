@@ -22,9 +22,15 @@ export async function getInventory(year: number): Promise<InventoryView | null> 
       .from("inventory")
       .select("total_slots, reserved_slots, is_open")
       .eq("year", year)
-      .single();
+      .maybeSingle();
 
-    if (error || !data) return null;
+    // Supabase injoignable → null : les appelants restent en fail-open.
+    if (error) return null;
+
+    // Ligne absente pour cette année → édition non configurée : on la
+    // considère FERMÉE. Sans ça, oublier de créer la ligne `inventory` à la
+    // réouverture laissait vendre sans aucune limite de stock.
+    if (!data) return { total: 0, reserved: 0, remaining: 0, isOpen: false };
 
     return {
       total: data.total_slots,

@@ -3,7 +3,7 @@ import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
 import React from "react";
 import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, AID_HIJRI_YEAR } from "@/lib/constants";
 import { getBaseUrl } from "@/lib/utils";
 import LabelsPdf from "@/lib/labels/LabelsPdf";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
@@ -15,11 +15,6 @@ export const maxDuration = 60;
 
 // Année hijri correspondant à l'Aïd al-Adha de l'année grégorienne courante.
 // Aïd al-Adha 2026 = 10 Dhul Hijjah 1447.
-const HIJRI_YEAR_BY_GREGORIAN: Record<number, number> = {
-  2025: 1446,
-  2026: 1447,
-  2027: 1448,
-};
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +30,14 @@ export async function GET() {
   // Fetch toutes les commandes payées de l'année, triées par created_at ASC :
   // N°1 = premier payeur (ordre chronologique, stable dans le temps).
   const supabase = createServiceRoleClient();
-  const yearStart = new Date(`${CURRENT_YEAR}-01-01T00:00:00Z`).toISOString();
-  const yearEnd = new Date(`${CURRENT_YEAR + 1}-01-01T00:00:00Z`).toISOString();
 
   const { data: orders, error } = await supabase
     .from("orders")
     .select("*")
     .eq("payment_status", "paid")
-    .gte("created_at", yearStart)
-    .lt("created_at", yearEnd)
+    // Par saison et non par année civile : une commande de l'édition N
+    // passée en décembre N-1 doit figurer sur les étiquettes de N.
+    .eq("season", CURRENT_YEAR)
     .order("created_at", { ascending: true });
 
   if (error) {
@@ -75,7 +69,7 @@ export async function GET() {
   });
 
   const logoUrl = `${getBaseUrl()}/logos/export/qurbaniya-symbol-1024.png`;
-  const hijriYear = HIJRI_YEAR_BY_GREGORIAN[CURRENT_YEAR] ?? CURRENT_YEAR;
+  const hijriYear = AID_HIJRI_YEAR;
 
   // ─── Pré-télécharger le logo en data-URL pour éviter 271 fetch HTTPS ──
   // Avec ~270 étiquettes, React-PDF re-fetch l'image à chaque page si la
