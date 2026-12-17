@@ -22,7 +22,7 @@
 
 ### Reste à faire
 
-- Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes, prise en compte des remboursements faits depuis Stripe.
+- Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes.
 - Relecture juridique des CGV (article 7) et de la politique de confidentialité.
 - Le layout racine lit `headers()` pour la langue, ce qui rend toutes les pages dynamiques (coût et vitesse).
 - `supabase/schema.sql` est un instantané obsolète : la source de vérité est `supabase/migrations/`.
@@ -99,6 +99,7 @@ Le fichier `.env.local` de développement pointe sur la **base de production** :
 - **Saison** : chaque commande porte `orders.season`. Crons, relances, broadcasts, étiquettes, vidéos et dashboard filtrent sur la saison, jamais sur l'année civile.
 - **Stock** : table `inventory` par année. Le passage en `paid` et la réservation des places se font dans une seule transaction (RPC `mark_paid_and_reserve`).
 - **Base** : toutes les tables ont la RLS activée. Seules deux policies existent : lecture publique de `inventory` et lecture de ses propres commandes dans `orders`. Tout le reste passe par le service role côté serveur. Toute nouvelle table active la RLS dans sa migration ; toute nouvelle fonction `SECURITY DEFINER` retire le droit d'exécution à `public`, `anon`, `authenticated`.
+- **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded` et libère ses places.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Parrainage** : le filleul a une remise, le parrain un avoir. Le système fonctionne, ne pas le supprimer.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).
