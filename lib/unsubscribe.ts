@@ -29,16 +29,32 @@ export function signEmail(email: string): string {
   return h.digest("hex").slice(0, 16);
 }
 
-/** Vérifie qu'un token HMAC correspond à l'email. */
+function signWith(secret: string, email: string): string {
+  const h = createHmac("sha256", secret);
+  h.update(email.toLowerCase().trim());
+  return h.digest("hex").slice(0, 16);
+}
+
+/**
+ * Vérifie qu'un token HMAC correspond à l'email. Accepte le secret dédié
+ * ET l'ancien secret de repli (RESEND_API_KEY) : on peut ainsi définir
+ * UNSUBSCRIBE_SECRET sans casser les liens des emails déjà envoyés.
+ */
 export function verifyEmailToken(email: string, token: string): boolean {
   if (!email || !token) return false;
-  const expected = signEmail(email);
-  if (expected.length !== token.length) return false;
-  try {
-    return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
-  } catch {
-    return false;
-  }
+  const secrets = [process.env.UNSUBSCRIBE_SECRET, process.env.RESEND_API_KEY].filter(
+    (s): s is string => !!s
+  );
+  if (secrets.length === 0) return false;
+  return secrets.some((secret) => {
+    const expected = signWith(secret, email);
+    if (expected.length !== token.length) return false;
+    try {
+      return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** URL d'unsubscribe (one-click POST + visite navigateur). */

@@ -4,6 +4,7 @@ import { sanitizeReferralCode, REFERRAL_DISCOUNT_EUR } from "@/lib/referral";
 import { computeSelfPromo, hasRedeemedSelfPromo } from "@/lib/self-promo";
 import { CURRENT_YEAR } from "@/lib/constants";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
+import { canonicalEmail } from "@/lib/utils";
 
 // Endpoint public — validation d'un code parrain pour affichage instantané
 // sur /commander. Ne révèle JAMAIS d'email/téléphone : juste le prénom du
@@ -71,6 +72,13 @@ export async function GET(req: NextRequest) {
       { valid: false, reason: "own_code" },
       { status: 200 }
     );
+  }
+
+  // Même boîte mail sous une autre écriture (suffixe +tag, points Gmail) :
+  // c'est son propre code, même réponse que ci-dessus. Cohérent avec
+  // /api/orders, qui n'applique alors aucune remise.
+  if (email && canonicalEmail(data.email) === canonicalEmail(email)) {
+    return NextResponse.json({ valid: false, reason: "own_code" }, { status: 200 });
   }
 
   return NextResponse.json({

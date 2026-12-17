@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { getClientIp, isRateLimitedInMemory } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -40,6 +41,13 @@ function sanitizePath(raw: string): string {
 
 export async function POST(request: Request) {
   try {
+    // Plafond par IP : empêche de gonfler la table analytics_events (et de
+    // fausser le dashboard) en boucle. Réponse 200 silencieuse : le suivi
+    // ne doit jamais produire d'erreur visible côté visiteur.
+    if (isRateLimitedInMemory(`track:ip:${getClientIp(request)}`, 120, 60 * 1000)) {
+      return NextResponse.json({ ok: true, dropped: true });
+    }
+
     const body = await request.json();
     const event_name = String(body.event_name || "").slice(0, 64);
     if (!event_name || !ALLOWED_EVENTS.has(event_name)) {

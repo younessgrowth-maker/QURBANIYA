@@ -27,6 +27,15 @@ function memoryLimited(key: string, max: number, windowMs: number): boolean {
   return recent.length > max;
 }
 
+/**
+ * Limite en mémoire seulement (par instance). Pour les endpoints à fort
+ * volume où une écriture en base par appel coûterait plus que l'abus
+ * qu'elle empêche (ex. /api/track). Approximative par nature.
+ */
+export function isRateLimitedInMemory(key: string, max: number, windowMs: number): boolean {
+  return memoryLimited(key.toLowerCase().slice(0, 200), max, windowMs);
+}
+
 export function getClientIp(req: NextRequest | Request): string {
   return (
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||

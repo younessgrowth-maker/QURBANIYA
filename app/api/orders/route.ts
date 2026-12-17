@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { orderSchema } from "@/lib/validations";
 import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
-import { getBaseUrl } from "@/lib/utils";
+import { getBaseUrl, canonicalEmail } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
 import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
@@ -141,6 +141,10 @@ export async function POST(req: NextRequest) {
               console.error("Self-promo reserve failed:", reserveErr);
             }
           }
+        } else if (canonicalEmail(owner.email) === canonicalEmail(data.email)) {
+          // ── Même boîte mail sous une autre écriture (suffixe +tag, points
+          // Gmail) : c'est le parrain lui-même. Ni remise filleul, ni
+          // filleul compté pour l'avoir du parrain.
         } else {
           // ── Rôle filleul : code d'un autre client ──
           referredByCode = requestedCode;
