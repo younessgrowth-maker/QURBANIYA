@@ -49,7 +49,7 @@ export default function CTAFinal() {
           }}
           className="text-white/70 text-lg mb-10 max-w-xl mx-auto font-light"
         >
-          Les places partent vite. Réservez maintenant pour être sûr d&apos;avoir votre mouton le jour J.
+          Le nombre de moutons est limité. Réservez maintenant pour être sûr d&apos;avoir le vôtre le jour J.
         </motion.p>
         <motion.div
           variants={{

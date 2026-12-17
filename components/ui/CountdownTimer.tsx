@@ -108,7 +108,7 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
         <FlipDigit value={timeLeft.seconds} label="sec" />
       </div>
       <p className="text-white/40 text-xs md:text-sm font-inter mt-3 text-center md:text-left">
-        Chaque jour qui passe, c&apos;est un mouton de moins disponible
+        Nombre de moutons limité · commandes ouvertes jusqu&apos;au jour de l&apos;Aïd
       </p>
     </div>
   );

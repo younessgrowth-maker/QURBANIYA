@@ -13,7 +13,7 @@ export default function ConfidentialitePage() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      updatedAt="28 mai 2026"
+      updatedAt="17 décembre 2026"
     >
       <p>
         La présente politique de confidentialité décrit la manière dont
@@ -45,7 +45,12 @@ export default function ConfidentialitePage() {
         </li>
         <li>
           <strong>Contact :</strong> adresse email, numéro de téléphone
-          (facultatif) ;
+          (facultatif), ville (facultative) ;
+        </li>
+        <li>
+          <strong>Liste d&apos;attente :</strong> prénom, adresse email et
+          numéro de téléphone (facultatif) lorsque vous demandez à être
+          prévenu(e) de l&apos;ouverture des réservations ;
         </li>
         <li>
           <strong>Transaction :</strong> identifiant de session Stripe, moyen
@@ -54,9 +59,10 @@ export default function ConfidentialitePage() {
           directement par Stripe) ;
         </li>
         <li>
-          <strong>Techniques :</strong> données de navigation anonymisées
-          (pages consultées, événements d&apos;interaction) à des fins de
-          statistiques d&apos;audience.
+          <strong>Techniques :</strong> données de navigation (pages
+          consultées, événements d&apos;interaction, site de provenance)
+          rattachées à un identifiant aléatoire, sans lien avec votre
+          identité, à des fins de statistiques d&apos;audience.
         </li>
       </ul>
 
@@ -124,16 +130,26 @@ export default function ConfidentialitePage() {
           Irlande ;
         </li>
         <li>
-          <strong>Supabase</strong> (base de données) — Supabase Inc.,
-          États-Unis (transferts encadrés par des clauses contractuelles
-          types) ;
+          <strong>Supabase</strong> (base de données et stockage des
+          vidéos) — Supabase Inc. ; les données sont hébergées dans
+          l&apos;Union européenne (Francfort, Allemagne) ;
         </li>
         <li>
           <strong>Resend</strong> (envoi d&apos;emails transactionnels) —
           Resend Inc., États-Unis ;
         </li>
         <li>
-          <strong>Vercel</strong> (hébergement) — Vercel Inc., États-Unis.
+          <strong>Vercel</strong> (hébergement) — Vercel Inc., États-Unis ;
+        </li>
+        <li>
+          <strong>Whapi.Cloud</strong> (envoi des messages WhatsApp : suivi
+          de commande et lien vers votre vidéo), lorsque vous avez indiqué
+          un numéro de téléphone ;
+        </li>
+        <li>
+          <strong>Notre équipe sur place</strong>, qui reçoit uniquement le
+          nom au nom duquel le sacrifice est accompli, afin de le prononcer
+          et de le faire figurer sur la vidéo.
         </li>
       </ul>
       <p>
@@ -175,10 +191,18 @@ export default function ConfidentialitePage() {
 
       <h2>8. Cookies</h2>
       <p>
-        Le site utilise des cookies strictement nécessaires à son
-        fonctionnement (session, préférences) et, le cas échéant, des cookies
-        de mesure d&apos;audience anonymisée. Aucun cookie publicitaire ou de
-        profilage n&apos;est déposé sans votre consentement.
+        Le site utilise uniquement des cookies strictement nécessaires à
+        son fonctionnement (session de connexion à votre espace client).
+        Aucun cookie publicitaire ou de profilage n&apos;est déposé.
+      </p>
+      <p>
+        La mesure d&apos;audience repose sur deux outils, sans cookie et
+        sans finalité publicitaire : notre propre compteur de visites, qui
+        conserve un identifiant aléatoire dans le stockage local de votre
+        navigateur (vous pouvez le supprimer à tout moment en effaçant les
+        données du site), et Vercel Analytics, fourni par notre hébergeur,
+        qui produit des statistiques agrégées de fréquentation et de
+        performance.
       </p>
       <p>
         Vous pouvez configurer votre navigateur pour refuser les cookies ou

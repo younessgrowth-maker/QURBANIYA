@@ -222,7 +222,7 @@ export default async function CommanderPage() {
 
           {/* Avis vérifiés — preuve sociale après le tunnel, juste avant la FAQ. */}
           {open && !isFull && (
-            <section className="mt-16" aria-label="Avis vérifiés de nos clients">
+            <section className="mt-16" aria-label="Avis de nos clients">
               <CommanderTrustStrip />
             </section>
           )}

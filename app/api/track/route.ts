@@ -28,6 +28,16 @@ function hashUserAgent(ua: string): string {
   return Math.abs(h).toString(36);
 }
 
+function sanitizePath(raw: string): string {
+  const [pathname, query = ""] = raw.split("#")[0].split("?", 2);
+  const kept = new URLSearchParams();
+  new URLSearchParams(query).forEach((value, key) => {
+    if (key.toLowerCase().startsWith("utm_")) kept.set(key, value);
+  });
+  const qs = kept.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -36,8 +46,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "invalid_event" }, { status: 400 });
     }
 
-    const path = body.path ? String(body.path).slice(0, 256) : null;
-    const referrer = body.referrer ? String(body.referrer).slice(0, 512) : null;
+    // Défense côté serveur (anciens navigateurs en cache, appels directs) :
+    // on ne garde que le chemin + utm_*, et le referrer sans ses paramètres.
+    const path = body.path ? sanitizePath(String(body.path)).slice(0, 256) : null;
+    const referrer = body.referrer
+      ? String(body.referrer).split(/[?#]/)[0].slice(0, 512)
+      : null;
     const session_id = body.session_id ? String(body.session_id).slice(0, 64) : null;
     const ua = request.headers.get("user-agent") || "";
     const user_agent_hash = ua ? hashUserAgent(ua) : null;

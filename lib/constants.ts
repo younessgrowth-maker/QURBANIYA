@@ -18,9 +18,12 @@ export const STATS = {
   mealsDistributed: 9000,   // 300 × MEALS_PER_SHEEP
   familiesFed: 1500,        // 300 × FAMILIES_PER_SHEEP
   rating: 5.0,              // = moyenne réelle Google (cf. lib/google-reviews)
-  yearsExperience: 5,
-  satisfactionRate: 100,
 } as const;
+
+// Année de lancement du service. Seule mention d'ancienneté autorisée sur le
+// site : « depuis {SERVICE_SINCE_YEAR} » (pas de « X ans », qui devient faux
+// chaque année, ni de taux de satisfaction non mesuré).
+export const SERVICE_SINCE_YEAR = 2022;
 
 // ═══ ÉDITION EN COURS — les seules valeurs à changer chaque année ═══════
 // Tout le reste (libellés de dates, année affichée, JSON-LD, emails,
@@ -264,7 +267,7 @@ export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
       daysUntilAid,
       short: `Aïd dans ${daysUntilAid} jours · Réservez`,
       long:
-        "L'Aïd approche — les places partent rapidement chaque semaine. Anticipez votre sacrifice pour éviter la dernière minute.",
+        "L'Aïd approche et le nombre de moutons est limité. Anticipez votre sacrifice pour éviter la dernière minute.",
     };
   }
   return {

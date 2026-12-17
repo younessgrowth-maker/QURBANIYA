@@ -24,12 +24,23 @@ function getSessionId(): string {
   }
 }
 
+function trackablePath(pathname: string, search: string): string {
+  const kept = new URLSearchParams();
+  new URLSearchParams(search).forEach((value, key) => {
+    if (key.toLowerCase().startsWith("utm_")) kept.set(key, value);
+  });
+  const qs = kept.toString();
+  return qs ? `${pathname}?${qs}` : pathname;
+}
+
 export function track(event_name: string, metadata?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
   try {
     const payload = JSON.stringify({
       event_name,
-      path: window.location.pathname + window.location.search,
+      // Chemin seul + paramètres utm_* : le reste de l'URL peut contenir
+      // un email ou un jeton (/unsubscribe?email=…, /confirmation?session_id=…).
+      path: trackablePath(window.location.pathname, window.location.search),
       referrer: document.referrer || null,
       session_id: getSessionId(),
       metadata: metadata || {},

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Shield, Video, GraduationCap, Star, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AID_DATE } from "@/lib/constants";
+import { AID_DATE, STATS, SERVICE_SINCE_YEAR } from "@/lib/constants";
 import { getAverageRating, getTotalReviews } from "@/lib/google-reviews";
 
 // Trust strip horizontal compact remplaçant l'ancienne carte 3-garanties
@@ -42,9 +42,9 @@ const COLS: Col[] = [
   },
   {
     icon: Star,
-    title: "+300 sacrifices · 5 ans",
+    title: `+${STATS.sacrificesCompleted} sacrifices · depuis ${SERVICE_SINCE_YEAR}`,
     // Dérivé de la vraie source (lib/google-reviews) pour ne jamais diverger.
-    subtitle: `${getAverageRating().toFixed(1)}/5 (${getTotalReviews()} avis) · 100% satisfaction`,
+    subtitle: `${getAverageRating().toFixed(1)}/5 sur Google (${getTotalReviews()} avis)`,
     accent: "gold",
   },
 ];
