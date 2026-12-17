@@ -409,5 +409,5 @@ export const fetchPulseStats = unstable_cache(
 );
 
 export async function invalidatePulseStatsCache() {
-  revalidateTag(PULSE_TAG);
+  revalidateTag(PULSE_TAG, "max");
 }

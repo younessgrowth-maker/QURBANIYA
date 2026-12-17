@@ -69,7 +69,6 @@ export default function MadagascarVideo() {
               </div>
             </button>
           ) : (
-            // eslint-disable-next-line jsx-a11y/media-has-caption
             <video
               src="/videos/madagascar-troupeau.mp4"
               poster="/videos/madagascar-poster.jpg"

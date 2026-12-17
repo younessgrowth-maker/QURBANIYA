@@ -8,7 +8,7 @@ import { isAdminEmail } from "@/lib/admin";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

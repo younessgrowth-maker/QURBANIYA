@@ -23,7 +23,7 @@ import { CURRENT_YEAR } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
   // Auth admin
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

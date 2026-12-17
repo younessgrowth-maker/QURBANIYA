@@ -12,7 +12,7 @@ import { isAdminEmail } from "@/lib/admin";
  * utilisateur connecté.
  */
 export async function requireAdmin(returnTo = "/admin") {
-  const supabase = createServerSupabaseClient();
+  const supabase = await createServerSupabaseClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

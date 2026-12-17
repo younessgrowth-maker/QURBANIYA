@@ -7,15 +7,12 @@ import Button from "@/components/ui/Button";
 import { X, Clock } from "lucide-react";
 import { getUrgencyMessage, SERVICE_SINCE_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
+import { useIsClient } from "@/lib/use-is-client";
 
 export default function ExitIntentPopup() {
   const [show, setShow] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const urgency = getUrgencyMessage();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     let triggered = false;

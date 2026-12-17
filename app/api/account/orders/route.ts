@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 // → pas d'IDOR. Le service role bypass la RLS, mais le filtre email reste
 // borné à l'utilisateur authentifié.
 export async function GET() {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

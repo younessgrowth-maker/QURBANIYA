@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Racine du projet explicite : un autre package-lock.json existe plus haut
+  // sur certaines machines et Turbopack le prendrait pour la racine.
+  turbopack: { root: import.meta.dirname },
   images: {
     remotePatterns: [
       {

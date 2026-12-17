@@ -114,7 +114,7 @@ async function relanceOne(
 }
 
 export async function POST(req: NextRequest) {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { AID_MONTH_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
-export const runtime = "edge";
 export const alt = `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
