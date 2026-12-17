@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
 import { AID_DATE, NEXT_AID_YEAR } from "@/lib/constants";
+import { getStockStatus } from "@/lib/stock";
 
 type Props = {
   inventory: { remaining: number; total: number };
@@ -60,23 +61,14 @@ export default function StickyTopBar({ inventory }: Props) {
   if (dismissed || timeLeft.isClosed) return null;
 
   const { remaining, total } = inventory;
-  const reserved = Math.max(0, total - remaining);
-  // Note : on n'expose pas le nombre exact de places restantes (les
-  // visiteurs reviendraient quotidiennement vérifier au lieu de réserver).
-  // On affiche un message qualitatif + une barre toujours visuellement
-  // "quasi pleine" pour signaler la rareté sans donner d'info exploitable.
-  void reserved;
-  // Sold-out réel : remaining = 0 OU presque (les pending Stripe peuvent
-  // créer un drift de quelques unités entre l'API inventory et la réalité
-  // — quand 99%+ du stock est consommé, on considère sold-out pour
-  // cohérence avec le Hero qui bascule en "Liste d'attente 2027").
-  const isSoldOut = remaining <= 5;
-  const stockCritical = remaining <= 50;
-  const stockLow = remaining <= 100;
-  // Barre toujours haute (92% min) pour transmettre l'urgence visuelle
-  // indépendamment du chiffre exact. 100% si sold-out, 96% si critical,
-  // 92% sinon.
-  const displayedFillPct = isSoldOut ? 100 : stockCritical ? 96 : 92;
+  // Message et jauge reflètent le stock réel (cf. lib/stock) : la barre
+  // montre la part réellement réservée, et on ne parle de rareté que
+  // lorsqu'elle est vraie. On n'affiche pas le nombre exact de places.
+  const stock = getStockStatus(remaining, total);
+  const isSoldOut = stock.level === "soldout";
+  const stockCritical = stock.level === "critical";
+  const stockLow = stock.level === "low";
+  const displayedFillPct = stock.reservedPct;
 
   // Format countdown
   const countdownDisplay =
@@ -140,17 +132,11 @@ export default function StickyTopBar({ inventory }: Props) {
                         </span>
                       </>
                     ) : (
-                      <>
-                        Stock quasi épuisé
-                        <span className="opacity-80 font-normal hidden md:inline">
-                          {" "}
-                          · Bientôt complet
-                        </span>
-                      </>
+                      <>{stock.label ?? "Réservations ouvertes"}</>
                     )}
                   </span>
                 </div>
-                {/* Barre d'urgence visuelle (pas une vraie jauge de stock) */}
+                {/* Jauge : part du stock réellement réservée */}
                 <div
                   className="h-1.5 bg-white/20 rounded-full overflow-hidden"
                   aria-hidden

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function CGVPage() {
   return (
-    <LegalPage title="Conditions Générales de Vente" updatedAt="28 mai 2026">
+    <LegalPage title="Conditions Générales de Vente" updatedAt="17 décembre 2026">
       <p>
         Les présentes Conditions Générales de Vente (ci-après « CGV »)
         s&apos;appliquent à toute commande passée sur le site{" "}
@@ -149,10 +149,18 @@ export default function CGVPage() {
 
       <h2>7. Politique de remboursement</h2>
       <p>
+        <strong>Tant que le sacrifice n&apos;a pas été accompli</strong>, le
+        Client peut annuler sa commande et obtenir un remboursement
+        intégral, sur simple demande par email à{" "}
+        <a href="mailto:support@qurbaniya.fr">support@qurbaniya.fr</a> ou par
+        WhatsApp. Le remboursement est effectué sur le moyen de paiement
+        utilisé lors de la commande.
+      </p>
+      <p>
         <strong>Aucun remboursement n&apos;est possible une fois le sacrifice
         accompli.</strong>
       </p>
-      <p>Un remboursement total ou partiel peut être accordé si :</p>
+      <p>Un remboursement total ou partiel peut également être accordé si :</p>
       <ul>
         <li>
           le service ne peut être exécuté en raison de circonstances

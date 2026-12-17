@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { getInventory } from "@/lib/supabase/queries";
-import { CURRENT_YEAR, AID_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, AID_YEAR, ORDER_CUTOFF_LABEL } from "@/lib/constants";
+import { getStockStatus } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
 interface InventoryStatusProps {
@@ -18,8 +19,8 @@ interface InventoryStatusProps {
 // - inventaire indisponible (Supabase down ou pas configuré) → null
 // - is_open = false → null (les commandes sont fermées)
 // - remaining <= 0 → bandeau "Complet → liste d'attente" pointant /commander
-// - remaining > 75 places → null (pas d'urgence à afficher)
-// - remaining ≤ 75 → bandeau visible, intensité visuelle selon le seuil
+// - moins de la moitié du stock réservée → null (rien à signaler)
+// - au-delà → bandeau dont le message dépend de la part réellement réservée
 export default async function InventoryStatus({
   variant = "banner",
   showCta = true,
@@ -77,13 +78,12 @@ export default async function InventoryStatus({
     );
   }
 
-  // Tant qu'on est en stock, on affiche le bandeau "quasi épuisé" (sans
-  // chiffre exact) à partir du moment où l'Aïd approche. On utilise
-  // remaining juste pour calibrer l'intensité visuelle, pas pour
-  // exposer un compteur que les visiteurs vérifieraient quotidiennement.
-  if (inv.remaining > 150) return null; // pas encore tendu, pas besoin
+  // Bandeau affiché seulement quand le stock réel le justifie (cf. lib/stock),
+  // sans chiffre exact : rien tant que moins de la moitié est réservée.
+  const stock = getStockStatus(inv.remaining, inv.total);
+  if (!stock.label || stock.level === "open") return null;
 
-  const isCritical = inv.remaining <= 50;
+  const isCritical = stock.level === "critical";
   const tone = isCritical
     ? "bg-urgency/10 border-urgency/30 text-urgency"
     : "bg-gold/10 border-gold/30 text-gold";
@@ -100,7 +100,7 @@ export default async function InventoryStatus({
         aria-live="polite"
       >
         <Package size={12} />
-        Stock quasi épuisé
+        {stock.label}
       </div>
     );
   }
@@ -121,12 +121,10 @@ export default async function InventoryStatus({
         />
         <div>
           <p className="font-bold text-sm md:text-base">
-            Stock quasi épuisé · Bientôt complet
+            {stock.label}
           </p>
           <p className="text-xs opacity-80 font-inter mt-0.5">
-            {isCritical
-              ? "Dernières réservations — ne tardez plus"
-              : "Les réservations se ferment dans les prochains jours"}
+            Clôture des commandes : {ORDER_CUTOFF_LABEL}
           </p>
         </div>
       </div>

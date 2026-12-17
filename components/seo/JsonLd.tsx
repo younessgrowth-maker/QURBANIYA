@@ -167,7 +167,7 @@ export function FAQPageJsonLd() {
         name: "Et si je change d'avis ?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Vous pouvez modifier ou annuler votre commande jusqu'à 7 jours avant l'Aïd pour un remboursement intégral. Après cette date, contactez-nous pour trouver une solution.",
+          text: "Tant que le sacrifice n'a pas eu lieu, vous pouvez modifier ou annuler votre commande : contactez-nous par email à support@qurbaniya.fr ou par WhatsApp et nous procédons au remboursement intégral. Une fois le sacrifice accompli, l'annulation n'est plus possible.",
         },
       },
       {

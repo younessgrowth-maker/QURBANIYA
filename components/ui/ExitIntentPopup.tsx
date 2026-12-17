@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { X, Clock } from "lucide-react";
-import { getUrgencyMessage } from "@/lib/constants";
+import { getUrgencyMessage, SERVICE_SINCE_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
 
 export default function ExitIntentPopup() {
@@ -134,7 +134,7 @@ export default function ExitIntentPopup() {
             </Link>
 
             <p className="text-text-muted-light text-xs mt-4 font-inter">
-              Service en activité depuis 2022 · Vidéo nominative garantie
+              Service en activité depuis {SERVICE_SINCE_YEAR} · Vidéo nominative garantie
             </p>
           </div>
         </div>

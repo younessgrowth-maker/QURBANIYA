@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -891,6 +892,17 @@ export default function OrderForm() {
         <p className="flex items-center justify-center gap-1.5 text-text-muted-light text-xs mt-3">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           Paiement 100% sécurisé · Données chiffrées SSL
+        </p>
+        <p className="text-text-muted-light text-xs mt-2 text-center leading-relaxed">
+          En validant votre commande, vous acceptez nos{" "}
+          <Link href="/cgv" target="_blank" className="underline hover:text-text-primary">
+            conditions générales de vente
+          </Link>{" "}
+          et notre{" "}
+          <Link href="/confidentialite" target="_blank" className="underline hover:text-text-primary">
+            politique de confidentialité
+          </Link>
+          .
         </p>
       </div>
     </form>

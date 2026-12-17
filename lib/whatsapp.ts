@@ -74,7 +74,7 @@ export function abandonedCartMessage(prenom: string, resumeUrl: string): string 
 
 Tu as commencé une commande pour le sacrifice de l'Aïd al-Adha sur Qurbaniya mais le paiement n'a pas été finalisé.
 
-L'Aïd c'est le ${AID_DATE_LONG}, in sha Allah. Il reste encore des places mais elles partent vite.
+L'Aïd c'est le ${AID_DATE_LONG}, in sha Allah. Il reste encore des places, mais leur nombre est limité.
 
 👉 Reprends ton paiement directement :
 ${resumeUrl}

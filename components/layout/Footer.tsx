@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ChevronDown, Mail, CreditCard, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SERVICE_SINCE_YEAR } from "@/lib/constants";
 
 const LINK_GROUPS = [
   {
@@ -64,7 +65,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. Depuis 5 ans au service des familles musulmanes.
+              Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. Au service des familles musulmanes depuis {SERVICE_SINCE_YEAR}.
             </p>
             <div className="flex items-center gap-3">
               <a

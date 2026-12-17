@@ -81,7 +81,11 @@ const nextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com",
+              // 'unsafe-eval' uniquement en dev : le rechargement à chaud de Next
+              // en a besoin, sans quoi rien ne s'hydrate sur localhost.
+              `script-src 'self' 'unsafe-inline'${
+                process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
+              } https://va.vercel-scripts.com`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://smhpeolksotaabdnfcxf.supabase.co https://images.unsplash.com",
               "media-src 'self' https://smhpeolksotaabdnfcxf.supabase.co",

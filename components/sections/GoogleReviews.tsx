@@ -8,6 +8,20 @@ import {
 } from "@/lib/google-reviews";
 import type { GoogleReview } from "@/lib/google-reviews";
 
+// Mois et année de publication. Les avis sont saisis à la main avec une
+// date relative (« il y a 3 jours ») qui devient fausse dès le lendemain :
+// on affiche la date réelle. Table écrite à la main (pas d'Intl) pour un
+// rendu identique serveur / navigateur.
+const REVIEW_MONTHS = [
+  "janvier", "février", "mars", "avril", "mai", "juin",
+  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+];
+function formatReviewMonth(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${REVIEW_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
 // Section "Avis Google" affichée sur la home avant `RealTestimonials`.
 //
 // Source : avis statiques en `lib/google-reviews.ts` collectés manuellement
@@ -106,7 +120,7 @@ function ReviewCard({ review }: { review: GoogleReview }) {
       </div>
       <div className="flex items-center gap-2 mb-3">
         <StarRow rating={review.rating} />
-        <span className="text-text-muted-light text-xs">{review.relativeDate}</span>
+        <span className="text-text-muted-light text-xs">{formatReviewMonth(review.postedAt)}</span>
       </div>
       <p className="text-text-primary text-sm leading-relaxed flex-1">
         {review.text}
@@ -125,7 +139,7 @@ export default function GoogleReviews() {
     <section className="bg-bg-secondary section-padding" id="avis-google">
       <div className="max-w-6xl mx-auto">
         <SectionTitle
-          title="AVIS VÉRIFIÉS DE NOS CLIENTS"
+          title="AVIS GOOGLE DE NOS CLIENTS"
           accent="VÉRIFIÉS"
           subtitle="Toutes les voix de la communauté qui nous a fait confiance"
         />
@@ -143,7 +157,7 @@ export default function GoogleReviews() {
               </div>
               <StarRow rating={Math.round(avg)} size={18} />
               <p className="text-text-muted text-sm mt-2">
-                {total} avis vérifiés
+                {total} avis Google
               </p>
             </div>
 
@@ -156,9 +170,9 @@ export default function GoogleReviews() {
                 </span>
               </div>
               <p className="text-text-primary text-base md:text-lg leading-relaxed max-w-md">
-                Chaque avis ci-dessous provient d&apos;une personne ayant
-                réellement utilisé notre service et publié son retour sur
-                notre fiche Google publique.
+                Une sélection d&apos;avis publiés sur notre fiche Google
+                publique, reproduits sans modification. Tous les avis sont
+                consultables sur Google.
               </p>
             </div>
           </div>
