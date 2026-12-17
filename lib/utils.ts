@@ -13,6 +13,23 @@ export function formatPrice(cents: number): string {
   }).format(cents / 100);
 }
 
+/**
+ * N'accepte qu'un chemin interne (`/mes-commandes`, `/admin/videos?x=1`).
+ * Refuse les URL absolues et les formes que le navigateur interprète comme
+ * un autre domaine (`//evil.com`, `/\\evil.com`, caractères de contrôle).
+ * À utiliser pour tout paramètre `redirect` / `next` venant de l'URL.
+ */
+export function safeRedirectPath(
+  input: string | null | undefined,
+  fallback = "/mes-commandes"
+): string {
+  if (!input) return fallback;
+  if (!input.startsWith("/")) return fallback;
+  if (input.startsWith("//") || input.startsWith("/\\")) return fallback;
+  if (/[\u0000-\u001f\\]/.test(input)) return fallback;
+  return input;
+}
+
 export function getBaseUrl(): string {
   return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 }

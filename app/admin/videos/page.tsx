@@ -3,6 +3,7 @@ import { CURRENT_YEAR } from "@/lib/constants";
 import { expandOrderToSacrifices, type SacrificeItem } from "@/lib/sacrifices";
 import type { Order } from "@/types";
 import VideosManager from "@/components/admin/VideosManager";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,8 @@ async function fetchSacrificeRows(): Promise<SacrificeRow[]> {
 }
 
 export default async function AdminVideosPage() {
+  await requireAdmin("/admin/videos");
+
   const rows = await fetchSacrificeRows();
   const ordersCount = new Set(rows.map((r) => r.orderId)).size;
 

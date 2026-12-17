@@ -24,7 +24,9 @@ import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
 import type { Intention, PaymentMethod, PaymentStatus } from "@/types";
 
 type OrderPublic = {
-  id: string;
+  // Absent en mode minimal (ancienne URL sans order_id) : l'API ne renvoie
+  // pas l'id quand on ne prouve que le session_id.
+  id?: string;
   prenom: string;
   email: string;
   niyyah: string;
@@ -259,7 +261,7 @@ function VirementView({ orderId }: { orderId: string | null }) {
   }, [orderId]);
 
   const waMessage = order
-    ? `Bonjour, j'ai fait un virement pour la commande ${orderRef(order.id)}. Pouvez-vous confirmer sa réception ?`
+    ? `Bonjour, j'ai fait un virement pour la commande ${orderRef(order.id ?? orderId ?? "")}. Pouvez-vous confirmer sa réception ?`
     : "Bonjour, j'ai fait un virement pour ma commande Qurbaniya.";
 
   return (
@@ -289,7 +291,7 @@ function VirementView({ orderId }: { orderId: string | null }) {
               <div className="pt-4 space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-text-muted">Référence à rappeler</span>
-                  <span className="text-gold font-mono font-bold">{orderRef(order.id)}</span>
+                  <span className="text-gold font-mono font-bold">{orderRef(order.id ?? orderId ?? "")}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-text-muted">Envoyé à</span>
@@ -300,7 +302,7 @@ function VirementView({ orderId }: { orderId: string | null }) {
                 <p className="text-xs text-text-muted-light leading-relaxed">
                   Les coordonnées IBAN/BIC et le montant exact sont dans l&apos;email que nous
                   venons de vous envoyer. Pensez à indiquer la référence{" "}
-                  <span className="text-gold font-mono">{orderRef(order.id)}</span> dans le motif
+                  <span className="text-gold font-mono">{orderRef(order.id ?? orderId ?? "")}</span> dans le motif
                   du virement.
                 </p>
               </div>
@@ -573,7 +575,7 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
         )}
       </div>
       <div className="pt-4 space-y-2 text-sm">
-        <RecapRow label="Commande" value={orderRef(order.id)} highlight />
+        {order.id && <RecapRow label="Commande" value={orderRef(order.id)} highlight />}
         {qty > 1 && (
           <RecapRow
             label="Nombre de moutons"

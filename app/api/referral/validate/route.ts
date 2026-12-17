@@ -3,6 +3,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sanitizeReferralCode, REFERRAL_DISCOUNT_EUR } from "@/lib/referral";
 import { computeSelfPromo, hasRedeemedSelfPromo } from "@/lib/self-promo";
 import { CURRENT_YEAR } from "@/lib/constants";
+import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 // Endpoint public — validation d'un code parrain pour affichage instantané
 // sur /commander. Ne révèle JAMAIS d'email/téléphone : juste le prénom du
@@ -18,6 +19,11 @@ export async function GET(req: NextRequest) {
       { valid: false, reason: "format" },
       { status: 200 }
     );
+  }
+
+  // Freine l'énumération des codes (6 caractères) et le test d'emails.
+  if (await isRateLimited(`refval:ip:${getClientIp(req)}`, 60, 10 * 60 * 1000)) {
+    return NextResponse.json({ valid: false, reason: "rate_limited" }, { status: 429 });
   }
 
   const supabase = createServiceRoleClient();

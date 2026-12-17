@@ -1,6 +1,7 @@
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { Star, MessageSquare, Clock, CheckCircle2, XCircle } from "lucide-react";
 import ReviewModerationButtons from "@/components/admin/ReviewModerationButtons";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -93,6 +94,8 @@ function ReviewCard({ review }: { review: Review }) {
 }
 
 export default async function AdminReviewsPage() {
+  await requireAdmin("/admin/reviews");
+
   const reviews = await fetchReviews();
   const pending = reviews.filter((r) => r.status === "pending");
   const approved = reviews.filter((r) => r.status === "approved");

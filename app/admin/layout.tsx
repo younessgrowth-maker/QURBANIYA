@@ -1,7 +1,5 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { isAdminEmail } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin-guard";
 import { LayoutDashboard, Package, LogOut, BarChart3 } from "lucide-react";
 
 export const metadata = {
@@ -10,18 +8,9 @@ export const metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login?redirect=/admin");
-  }
-
-  if (!isAdminEmail(user.email)) {
-    redirect("/");
-  }
+  // Confort d'affichage uniquement : la vraie garde est dans chaque page
+  // (voir lib/admin-guard.ts) et dans le middleware.
+  const user = await requireAdmin("/admin");
 
   return (
     <div className="min-h-screen bg-bg-primary">

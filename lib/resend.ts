@@ -715,7 +715,7 @@ export async function sendVideoDelivery(
     .map((v, i) => {
       const label = isMulti
         ? `<p style="margin:0 0 8px;color:#8C8279;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;text-align:center;">
-             ${i === 0 ? "1er" : `${i + 1}e`} sacrifice — au nom de <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;">${v.niyyah}</span>
+             ${i === 0 ? "1er" : `${i + 1}e`} sacrifice — au nom de <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;">${esc(v.niyyah)}</span>
            </p>`
         : "";
       return `${label}${goldButton(isMulti ? "VOIR CETTE VIDÉO" : "VOIR MA VIDÉO", v.url)}`;
@@ -724,7 +724,7 @@ export async function sendVideoDelivery(
 
   const intro = isMulti
     ? `Vos ${videos.length} sacrifices ont été accomplis dans le respect total de la Sunnah. Voici les preuves vidéos nominatives que nous vous avions promises.`
-    : `Votre sacrifice au nom de <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${firstNiyyah}</strong> a été accompli dans le respect total de la Sunnah. Voici la preuve vidéo nominative que nous vous avions promise.`;
+    : `Votre sacrifice au nom de <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(firstNiyyah)}</strong> a été accompli dans le respect total de la Sunnah. Voici la preuve vidéo nominative que nous vous avions promise.`;
 
   const title = isMulti
     ? `Vos vidéos sont prêtes, ${esc(order.prenom)}`

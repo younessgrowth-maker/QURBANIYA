@@ -62,5 +62,15 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
 
+  // Recherche par session_id seul : on ne renvoie PAS l'id de commande.
+  // Sinon il suffirait de rappeler l'endpoint avec session_id + cet id pour
+  // passer en mode "full" et obtenir prénom + email — la double preuve ne
+  // servirait à rien. (Recherche par order_id : l'appelant le connaît déjà.)
+  if (sessionId) {
+    const { id: _omitted, ...withoutId } = data;
+    void _omitted;
+    return NextResponse.json({ order: withoutId, minimal: true });
+  }
+
   return NextResponse.json({ order: data, minimal: true });
 }

@@ -3,6 +3,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { parseOrderReference, escapeLike, orderRef } from "@/lib/utils";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import { buildOrderSteps } from "@/lib/order-status";
+import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import type { Order } from "@/types";
 
 // ─── Recherche publique de la vidéo nominative ────────────────────────────
@@ -14,41 +15,26 @@ import type { Order } from "@/types";
 //      doivent matcher la MÊME commande → non énumérable.
 //   2. Réponse générique en cas d'échec : on ne révèle jamais si l'email
 //      existe ou si seul le numéro est faux.
-//   3. Rate-limit IP en défense de profondeur (cap les tentatives auto).
+//   3. Limite de débit par IP et par email (compteur partagé en base).
 //   4. URL signées à TTL court (2h) — bien plus court que les liens email/WA
 //      (90j) : si l'URL fuite depuis cette page publique, l'exposition est
 //      limitée.
 
 const SIGNED_URL_TTL_SECONDS = 2 * 60 * 60; // 2h
 
-/* ── Rate limit en mémoire : 15 tentatives / 10 min / IP ── */
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 15;
-const attempts = new Map<string, number[]>();
+/* ── Limites de débit (persistantes, cf. lib/rate-limit.ts) ──
+   Par IP : freine un script naïf. Par email : c'est la vraie protection,
+   car un attaquant qui change d'IP à chaque essai reste plafonné sur
+   l'email qu'il vise. */
+const WINDOW_IP_MS = 10 * 60 * 1000;
+const MAX_PER_IP = 15;
+const WINDOW_EMAIL_MS = 60 * 60 * 1000;
+const MAX_PER_EMAIL = 10;
 
-function getClientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown"
-  );
-}
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (attempts.get(ip) || []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS
-  );
-  recent.push(now);
-  attempts.set(ip, recent);
-  // Cleanup opportuniste pour éviter la croissance infinie de la Map.
-  if (attempts.size > 5000) {
-    Array.from(attempts.entries()).forEach(([key, ts]) => {
-      if (ts.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) attempts.delete(key);
-    });
-  }
-  return recent.length > RATE_LIMIT_MAX;
-}
+// Les confirmations envoyées jusqu'à l'édition 2026 portaient une référence
+// à 4 caractères (16 bits). On continue de l'accepter pour ces commandes-là,
+// mais plus pour les suivantes, qui ont toujours eu 8 caractères.
+const LEGACY_SHORT_REF_LAST_SEASON = 2026;
 
 // Réponse générique « introuvable » — volontairement identique que l'email
 // soit inconnu ou le numéro faux (anti-énumération).
@@ -61,16 +47,19 @@ const NOT_FOUND = NextResponse.json(
   { status: 404 }
 );
 
+const RATE_LIMITED = () =>
+  NextResponse.json(
+    {
+      status: "rate_limited",
+      message: "Trop de tentatives. Réessayez dans quelques minutes.",
+    },
+    { status: 429 }
+  );
+
 export async function POST(req: NextRequest) {
   try {
-    if (isRateLimited(getClientIp(req))) {
-      return NextResponse.json(
-        {
-          status: "rate_limited",
-          message: "Trop de tentatives. Réessayez dans quelques minutes.",
-        },
-        { status: 429 }
-      );
+    if (await isRateLimited(`video:ip:${getClientIp(req)}`, MAX_PER_IP, WINDOW_IP_MS)) {
+      return RATE_LIMITED();
     }
 
     const body = await req.json().catch(() => ({}));
@@ -82,6 +71,10 @@ export async function POST(req: NextRequest) {
     // Email plausible + référence exploitable. Sinon réponse générique.
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !refHex) {
       return NOT_FOUND;
+    }
+
+    if (await isRateLimited(`video:email:${email}`, MAX_PER_EMAIL, WINDOW_EMAIL_MS)) {
+      return RATE_LIMITED();
     }
 
     const supabase = createServiceRoleClient();
@@ -102,9 +95,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const order = (rows as Order[] | null)?.find((o) =>
-      o.id.replace(/-/g, "").toLowerCase().startsWith(refHex)
-    );
+    const order = (rows as Order[] | null)?.find((o) => {
+      if (refHex.length < 8 && (o.season ?? 2026) > LEGACY_SHORT_REF_LAST_SEASON) {
+        return false;
+      }
+      return o.id.replace(/-/g, "").toLowerCase().startsWith(refHex);
+    });
 
     if (!order) return NOT_FOUND;
 

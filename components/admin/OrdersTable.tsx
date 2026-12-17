@@ -430,7 +430,10 @@ function toCsv(orders: Order[]): string {
     ];
   });
   const escape = (v: string) => {
-    const s = String(v ?? "");
+    let s = String(v ?? "");
+    // Anti-injection de formule : un prénom ou une niyyah du type
+    // « =HYPERLINK(...) » s'exécuterait à l'ouverture dans Excel.
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     if (s.includes(",") || s.includes('"') || s.includes("\n")) {
       return `"${s.replace(/"/g, '""')}"`;
     }

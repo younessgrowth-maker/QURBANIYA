@@ -29,7 +29,9 @@ export async function GET() {
   // CSV escape — wrap fields containing comma/quote/newline with quotes
   // and double internal quotes (RFC 4180).
   const esc = (v: unknown) => {
-    const s = String(v ?? "");
+    let s = String(v ?? "");
+    // Anti-injection de formule (l'inscription à la liste est publique).
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
     return s;
   };
