@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { Package, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
-import { whatsappUrl } from "@/lib/constants";
+import { whatsappUrl, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 
 // Panneau "Réservations complètes — inscription liste d'attente" utilisé sur
 // /commander dans 2 cas :
 //   - variant="soldout"  → isFull = true mais cut-off pas atteint (place
 //                          peut se libérer si fournisseur débloque du stock)
 //   - variant="closed"   → cut-off dépassé, l'Aïd est passé. Inscription
-//                          pour ouverture 2027.
+//                          pour ouverture de l'édition suivante.
 //
 // Dans les deux cas, le formulaire est identique (prénom + email + téléphone)
 // et sauve dans la table waitlist. Seuls le titre, l'icône et le paragraphe
@@ -73,13 +73,13 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         <CheckCircle2 className="text-emerald mx-auto mb-5" size={48} />
         <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-4">
           {variant === "closed"
-            ? "Vous êtes inscrit(e) pour l’Aïd 2027"
+            ? `Vous êtes inscrit(e) pour l’Aïd ${NEXT_AID_YEAR}`
             : "Vous êtes sur la liste d’attente"}
         </h2>
         {variant === "closed" ? (
           <>
             <p className="text-text-muted leading-relaxed mb-2">
-              Nous vous écrivons <strong className="text-text-primary">dès que les réservations Aïd 2027 ouvriront</strong> (en général début d&apos;année), en priorité aux personnes inscrites.
+              Nous vous écrivons <strong className="text-text-primary">dès que les réservations Aïd {NEXT_AID_YEAR} ouvriront</strong> (en général début d&apos;année), en priorité aux personnes inscrites.
             </p>
             <p className="text-text-muted leading-relaxed mb-6">
               D&apos;ici là, gardez un œil sur votre boîte mail. Aucune relance entre temps.
@@ -94,7 +94,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
               Pour augmenter vos chances, contactez-nous aussi sur WhatsApp — la priorité va aux personnes que nous avons en direct.
             </p>
             <a
-              href={whatsappUrl("Salam, je suis sur la liste d'attente Aïd 2026, prévenez-moi en priorité si une place se libère 🙏")}
+              href={whatsappUrl(`Salam, je suis sur la liste d'attente Aïd ${AID_YEAR}, prévenez-moi en priorité si une place se libère 🙏`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-emerald hover:bg-emerald/90 text-white font-bold uppercase text-sm px-5 py-3 rounded-xl transition-colors font-inter"
@@ -119,14 +119,14 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         )}
         <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2">
           {isClosed
-            ? "Les réservations Aïd 2026 sont closes"
-            : "Réservations complètes pour l’Aïd 2026"}
+            ? `Les réservations Aïd ${AID_YEAR} sont closes`
+            : `Réservations complètes pour l’Aïd ${AID_YEAR}`}
         </h2>
         <p className="text-text-muted leading-relaxed">
           {isClosed ? (
             <>
-              L&apos;Aïd al-Adha 2026 est passé. Les commandes pour
-              l&apos;<strong className="text-text-primary">édition 2027</strong>{" "}
+              L&apos;Aïd al-Adha {AID_YEAR} est passé. Les commandes pour
+              l&apos;<strong className="text-text-primary">édition {NEXT_AID_YEAR}</strong>{" "}
               ouvriront en début d&apos;année prochaine. Inscrivez-vous
               ci-dessous pour être prévenu(e) en priorité dès l&apos;ouverture.
             </>
@@ -215,7 +215,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            href={whatsappUrl("Salam, je voudrais des nouvelles concernant la liste d'attente Aïd 2026")}
+            href={whatsappUrl(`Salam, je voudrais des nouvelles concernant la liste d'attente Aïd ${AID_YEAR}`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 border-2 border-emerald text-emerald hover:bg-emerald/5 font-bold uppercase text-xs px-4 py-2 rounded-xl transition-colors font-inter"
@@ -223,7 +223,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
             <MessageCircle size={14} /> WhatsApp
           </a>
           <a
-            href="mailto:support@qurbaniya.fr?subject=Liste%20d'attente%20A%C3%AFd%202026"
+            href={`mailto:support@qurbaniya.fr?subject=Liste%20d'attente%20A%C3%AFd%20${AID_YEAR}`}
             className="inline-flex items-center justify-center gap-2 border-2 border-gold text-gold hover:bg-gold/5 font-bold uppercase text-xs px-4 py-2 rounded-xl transition-colors font-inter"
           >
             <Mail size={14} /> support@qurbaniya.fr

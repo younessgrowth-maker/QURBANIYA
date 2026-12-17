@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import type { LucideIcon } from "lucide-react";
+import { NEXT_AID_YEAR } from "@/lib/constants";
 
 // ─── Lecture du cookie qrb_ref posé par le middleware ─────────────
 function readReferralCookie(): string {
@@ -773,7 +774,7 @@ export default function OrderForm() {
               <div className="text-sm text-text-muted">
                 <span className="font-semibold text-gold">Ce code est le vôtre</span> — il
                 n&apos;est pas cumulable sur votre propre commande. Partagez-le à vos proches :
-                ils ont −15€, et vous gagnez un avoir pour l&apos;Aïd 2027.
+                ils ont −15€, et vous gagnez un avoir pour l&apos;Aïd {NEXT_AID_YEAR}.
               </div>
             </motion.div>
           )}

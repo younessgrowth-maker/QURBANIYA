@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AID_YEAR } from "@/lib/constants";
 
 export default function BlogStickyCta() {
   return (
@@ -9,7 +10,7 @@ export default function BlogStickyCta() {
       className="fixed left-0 right-0 z-40 md:hidden"
       style={{ top: "60px" }}
       role="complementary"
-      aria-label="Réserver mon mouton pour l'Aïd 2026"
+      aria-label={`Réserver mon mouton pour l'Aïd ${AID_YEAR}`}
     >
       <Link
         href="/commander"
@@ -18,7 +19,7 @@ export default function BlogStickyCta() {
         <span className="flex items-center gap-2 text-sm font-medium">
           <span aria-hidden="true">🐑</span>
           <span>
-            Aïd 2026 · <strong className="font-bold">Réserver mon mouton — 140€</strong>
+            Aïd {AID_YEAR} · <strong className="font-bold">Réserver mon mouton — 140€</strong>
           </span>
         </span>
         <ArrowRight size={18} className="flex-shrink-0" aria-hidden="true" />

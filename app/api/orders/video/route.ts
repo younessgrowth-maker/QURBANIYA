@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { parseOrderReference, escapeLike } from "@/lib/utils";
+import { parseOrderReference, escapeLike, orderRef } from "@/lib/utils";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import { buildOrderSteps } from "@/lib/order-status";
 import type { Order } from "@/types";
 
 // ─── Recherche publique de la vidéo nominative ────────────────────────────
-// Le client saisit son email + son numéro de commande (QRB-2026-XXXXXXXX) et
+// Le client saisit son email + son numéro de commande (QRB-<saison>-XXXXXXXX) et
 // récupère, sans authentification, les URL signées de ses vidéos de sacrifice.
 //
 // Sécurité (page publique exposant une donnée perso forte = vidéo nominative) :
@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         status: "tracking",
         prenom: order.prenom,
-        reference: `QRB-2026-${order.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
+        reference: orderRef(order.id, order.season),
         orderId: order.id,
         steps: buildOrderSteps(order, new Date()),
       });
@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       status: "ready",
       prenom: order.prenom,
-      reference: `QRB-2026-${order.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
+      reference: orderRef(order.id, order.season),
       videos,
     });
   } catch (e) {

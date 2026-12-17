@@ -1,17 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AID_YEAR, aidDateIntl } from "@/lib/constants";
+
+// Dates de l'édition en cours, dérivées de lib/constants.
+const AID_LONG = aidDateIntl("es-ES", 0, "long");
+const AID_FULL = aidDateIntl("es-ES", 0, "full");
+const AID_WEEKDAY = aidDateIntl("es-ES", 0, "weekday");
 
 export const metadata: Metadata = {
-  title: "Sacrificio Eid al-Adha 2026 desde Francia — Servicio Qurbani Online",
+  title: `Sacrificio Eid al-Adha ${AID_YEAR} desde Francia — Servicio Qurbani Online`,
   description:
-    "Delegue su sacrificio del Eid al-Adha 2026 desde Francia (miércoles 27 de mayo). Cordero sacrificado en su nombre bajo supervisión de un sheikh en Madagascar, prueba en video por WhatsApp, carne distribuida a familias necesitadas. 140 € todo incluido.",
+    `Delegue su sacrificio del Eid al-Adha ${AID_YEAR} desde Francia (${AID_WEEKDAY}). Cordero sacrificado en su nombre bajo supervisión de un sheikh en Madagascar, prueba en video por WhatsApp, carne distribuida a familias necesitadas. 140 € todo incluido.`,
   keywords: [
-    "eid al adha 2026 francia",
-    "qurbani 2026",
+    `eid al adha ${AID_YEAR} francia`,
+    `qurbani ${AID_YEAR}`,
     "servicio qurbani online",
-    "sacrificio cordero eid 2026",
-    "qurban eid 2026 españa",
+    `sacrificio cordero eid ${AID_YEAR}`,
+    `qurban eid ${AID_YEAR} españa`,
     "delegar sacrificio eid",
     "cordero sacrificio online",
     "qurbani francia",
@@ -27,9 +33,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Eid al-Adha 2026 — Servicio Qurbani Online desde Francia",
+    title: `Eid al-Adha ${AID_YEAR} — Servicio Qurbani Online desde Francia`,
     description:
-      "Delegue su sacrificio del Eid al-Adha 2026: supervisión de sheikh, prueba en video personal, distribución de carne en Madagascar. 27 de mayo de 2026.",
+      `Delegue su sacrificio del Eid al-Adha ${AID_YEAR}: supervisión de sheikh, prueba en video personal, distribución de carne en Madagascar. ${AID_FULL}.`,
     url: "https://qurbaniya.fr/es",
     locale: "es",
     type: "website",
@@ -40,13 +46,13 @@ export default function EsHomePage() {
   return (
     <article className="max-w-3xl mx-auto px-4">
       <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-6 text-text-primary">
-        Eid al-Adha 2026 desde Francia — Servicio{" "}
+        Eid al-Adha {AID_YEAR} desde Francia — Servicio{" "}
         <span className="text-gold">Qurbani Online</span>
       </h1>
 
       <p className="text-lg text-text-muted leading-relaxed mb-8 border-l-4 border-gold pl-4">
-        El Eid al-Adha 2026 cae el{" "}
-        <strong className="text-text-primary">miércoles 27 de mayo de 2026</strong>.
+        El Eid al-Adha {AID_YEAR} cae el{" "}
+        <strong className="text-text-primary">{AID_LONG}</strong>.
         ¿Vive en Francia o Europa y no puede realizar el sacrificio usted mismo?
         Qurbaniya delega el sacrificio en su nombre bajo supervisión de un
         sheikh en Madagascar, le envía pruebas personales en video vía WhatsApp,

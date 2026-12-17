@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { track } from "@/lib/track";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 
 // Sticky bottom CTA mobile-only. Apparaît après 500px de scroll.
 // Masqué sur /commander (déjà sur la page d'achat) et /confirmation.
@@ -49,12 +50,12 @@ export default function MobileStickyCTA() {
               <div className="flex items-center gap-1.5">
                 <AlertTriangle size={12} className="text-urgency flex-shrink-0" />
                 <span className="text-[11px] font-bold text-urgency uppercase tracking-wide leading-none">
-                  {isSoldOut ? "Complet pour 2026" : "Stock quasi épuisé"}
+                  {isSoldOut ? `Complet pour ${AID_YEAR}` : "Stock quasi épuisé"}
                 </span>
               </div>
               <div className="text-[13px] text-text-primary font-semibold leading-tight mt-1">
                 {isSoldOut ? (
-                  <>Réservez votre place pour <span className="text-gold">Aïd 2027</span></>
+                  <>Réservez votre place pour <span className="text-gold">Aïd {NEXT_AID_YEAR}</span></>
                 ) : (
                   <>Sacrifice à <span className="text-gold">140€</span> · <span className="text-text-muted font-normal">Vidéo garantie</span></>
                 )}

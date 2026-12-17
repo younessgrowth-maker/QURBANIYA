@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Gift, ArrowRight, Check } from "lucide-react";
 import { REFERRAL_DISCOUNT_EUR, REFERRER_REWARD_EUR } from "@/lib/referral";
+import { AID_YEAR } from "@/lib/constants";
 
 function readReferralCookie(): string {
   if (typeof document === "undefined") return "";
@@ -62,7 +63,7 @@ export default function ReferralBanner() {
           </div>
           <div>
             <p className="text-sm font-bold text-text-primary leading-tight">
-              Programme parrainage Aïd 2026
+              Programme parrainage Aïd {AID_YEAR}
             </p>
             <p className="text-xs text-text-muted">
               Filleuls : <strong className="text-text-primary">−{REFERRAL_DISCOUNT_EUR}€</strong> sans limite · Parrain : <strong className="text-text-primary">{REFERRER_REWARD_EUR}€</strong> de cashback (une fois)

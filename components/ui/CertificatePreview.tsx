@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
+import { AID_YEAR } from "@/lib/constants";
 
 export default function CertificatePreview() {
   const [name, setName] = useState("");
@@ -69,7 +70,7 @@ export default function CertificatePreview() {
                   <div className="w-16 h-px bg-gold/30 mx-auto mb-4" />
 
                   <p className="text-text-muted text-sm">
-                    Aïd al-Adha 2026 · Conforme à la Sunnah
+                    Aïd al-Adha {AID_YEAR} · Conforme à la Sunnah
                   </p>
 
                   {/* Decorative corners */}

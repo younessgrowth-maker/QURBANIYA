@@ -5,6 +5,7 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { Zap } from "lucide-react";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { NEXT_AID_YEAR } from "@/lib/constants";
 
 export default function CTAFinal() {
   const { isSoldOut } = useInventory();
@@ -58,7 +59,7 @@ export default function CTAFinal() {
         >
           <Link href="/commander">
             <Button size="lg" variant="secondary" className="text-lg px-10 py-5 uppercase glow-pulse">
-              {isSoldOut ? "Liste d'attente Aïd 2027" : "Réserver mon sacrifice — 140€"}
+              {isSoldOut ? `Liste d'attente Aïd ${NEXT_AID_YEAR}` : "Réserver mon sacrifice — 140€"}
             </Button>
           </Link>
         </motion.div>

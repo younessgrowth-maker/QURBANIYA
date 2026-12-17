@@ -10,6 +10,10 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { reviewSchema, type ReviewFormValues } from "@/lib/validations";
 import { cn } from "@/lib/utils";
+import { CURRENT_YEAR } from "@/lib/constants";
+
+// Éditions proposées dans le formulaire d'avis : de l'édition en cours à 2022.
+const REVIEW_YEARS = Array.from({ length: CURRENT_YEAR - 2022 + 1 }, (_, i) => CURRENT_YEAR - i);
 
 // text-base (16px) — anti zoom auto iOS Safari sur tap input.
 const inputClass =
@@ -235,11 +239,9 @@ export default function AvisPage() {
                 defaultValue=""
               >
                 <option value="">— Choisir une année —</option>
-                <option value="2026">Aïd 2026</option>
-                <option value="2025">Aïd 2025</option>
-                <option value="2024">Aïd 2024</option>
-                <option value="2023">Aïd 2023</option>
-                <option value="2022">Aïd 2022</option>
+                {REVIEW_YEARS.map((y) => (
+                  <option key={y} value={y}>Aïd {y}</option>
+                ))}
               </select>
             </div>
 

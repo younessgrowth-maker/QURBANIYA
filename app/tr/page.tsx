@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay } from "@/lib/constants";
+
+// Dates de l'édition en cours, dérivées de lib/constants.
+const AID_LONG = aidDateIntl("tr-TR", 0, "long");
+const AID_FULL = aidDateIntl("tr-TR", 0, "full");
+const AID_WEEKDAY = aidDateIntl("tr-TR", 0, "weekday");
+const AID_DAY_NUM = aidDay(0).getUTCDate();
+const TASHRIQ_END_FULL = aidDateIntl("tr-TR", 3, "full");
 
 export const metadata: Metadata = {
-  title: "Kurban Bayramı 2026 Fransa — Online Kurban Hizmeti",
+  title: `Kurban Bayramı ${AID_YEAR} Fransa — Online Kurban Hizmeti`,
   description:
-    "Kurban Bayramı 2026 (27 Mayıs Çarşamba) için Fransa'dan kurbanınızı vekâleten kestirin. Şeyh denetiminde kesim, isminize özel video, Madagaskar'daki ihtiyaç sahibi ailelere dağıtım. 140€ her şey dahil.",
+    `Kurban Bayramı ${AID_YEAR} (${AID_WEEKDAY}) için Fransa'dan kurbanınızı vekâleten kestirin. Şeyh denetiminde kesim, isminize özel video, Madagaskar'daki ihtiyaç sahibi ailelere dağıtım. 140€ her şey dahil.`,
   keywords: [
-    "kurban bayramı 2026",
-    "kurban bayramı 2026 fransa",
-    "online kurban 2026",
+    `kurban bayramı ${AID_YEAR}`,
+    `kurban bayramı ${AID_YEAR} fransa`,
+    `online kurban ${AID_YEAR}`,
     "vekaletle kurban",
-    "kurbanlik koyun fiyati 2026",
-    "adaklik koyun fiyatları 2026",
+    `kurbanlik koyun fiyati ${AID_YEAR}`,
+    `adaklik koyun fiyatları ${AID_YEAR}`,
     "kurban kesim hizmeti",
     "fransa kurban kesimi",
   ],
@@ -26,9 +34,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Kurban Bayramı 2026 Fransa — Online Kurban Hizmeti",
+    title: `Kurban Bayramı ${AID_YEAR} Fransa — Online Kurban Hizmeti`,
     description:
-      "Fransa'dan vekâletle kurban kesimi: şeyh denetimi, isminize özel video kanıt, ihtiyaç sahiplerine dağıtım. 27 Mayıs 2026.",
+      `Fransa'dan vekâletle kurban kesimi: şeyh denetimi, isminize özel video kanıt, ihtiyaç sahiplerine dağıtım. ${AID_FULL}.`,
     url: "https://qurbaniya.fr/tr",
     locale: "tr_TR",
     type: "website",
@@ -53,11 +61,11 @@ export default function TrHomePage() {
 
       {/* Hero */}
       <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-6 text-text-primary">
-        Kurban Bayramı 2026 Fransa — <span className="text-gold">Vekâletle Kurban</span> Hizmeti
+        Kurban Bayramı {AID_YEAR} Fransa — <span className="text-gold">Vekâletle Kurban</span> Hizmeti
       </h1>
 
       <p className="text-lg text-text-muted leading-relaxed mb-8 border-l-4 border-gold pl-4">
-        Kurban Bayramı 2026, <strong className="text-text-primary">27 Mayıs Çarşamba</strong> günü idrak edilecek. Fransa&apos;dan ya da Avrupa&apos;dan vekâlet vererek kurbanınızı kestirebilirsiniz: kesim şeyh denetiminde, isminize özel video kanıtı ile, et Madagaskar&apos;daki ihtiyaç sahibi ailelere dağıtılır.
+        Kurban Bayramı {AID_YEAR}, <strong className="text-text-primary">{AID_WEEKDAY}</strong> günü idrak edilecek. Fransa&apos;dan ya da Avrupa&apos;dan vekâlet vererek kurbanınızı kestirebilirsiniz: kesim şeyh denetiminde, isminize özel video kanıtı ile, et Madagaskar&apos;daki ihtiyaç sahibi ailelere dağıtılır.
       </p>
 
       {/* 3 key bullets */}
@@ -105,9 +113,9 @@ export default function TrHomePage() {
 
         <div className="space-y-5">
           <div>
-            <h3 className="font-bold text-text-primary mb-2">Kurban Bayramı 2026 ne zaman?</h3>
+            <h3 className="font-bold text-text-primary mb-2">Kurban Bayramı {AID_YEAR} ne zaman?</h3>
             <p className="text-text-muted leading-relaxed">
-              27 Mayıs 2026 Çarşamba (10 Zilhicce 1447). Kesim 27-30 Mayıs 2026 tarihleri arasında geçerlidir.
+              {AID_LONG} (10 Zilhicce {AID_HIJRI_YEAR}). Kesim {AID_DAY_NUM}-{TASHRIQ_END_FULL} tarihleri arasında geçerlidir.
             </p>
           </div>
 

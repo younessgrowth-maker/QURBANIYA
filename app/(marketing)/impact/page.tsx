@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NEXT_AID_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Nos actions — L'impact de vos sacrifices | Qurbaniya",
@@ -163,7 +164,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      {/* CTA waitlist 2027 */}
+      {/* CTA waitlist édition suivante */}
       <section className="pb-20">
         <div className="max-w-2xl mx-auto px-4 text-center">
           <p className="text-text-muted mb-4">
@@ -173,7 +174,7 @@ export default function ImpactPage() {
             href="/commander"
             className="inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
           >
-            S&apos;inscrire pour l&apos;Aïd 2027
+            S&apos;inscrire pour l&apos;Aïd {NEXT_AID_YEAR}
           </Link>
         </div>
       </section>

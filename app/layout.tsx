@@ -7,6 +7,7 @@ import "./globals.css";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 import Tracker from "@/components/analytics/Tracker";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
+import { AID_YEAR } from "@/lib/constants";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -24,24 +25,24 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL("https://qurbaniya.fr"),
   title: {
-    default: "Sacrifice mouton Aïd al-Adha 2026 — Vidéo nominative | Qurbaniya",
+    default: `Sacrifice mouton Aïd al-Adha ${AID_YEAR} — Vidéo nominative | Qurbaniya`,
     template: "%s | Qurbaniya",
   },
   description:
-    "Déléguez votre sacrifice de l'Aïd al-Adha 2026. Mouton sacrifié en votre nom à Madagascar, conforme à la Sunnah, preuve vidéo nominative. 140€ tout compris.",
+    `Déléguez votre sacrifice de l'Aïd al-Adha ${AID_YEAR}. Mouton sacrifié en votre nom à Madagascar, conforme à la Sunnah, preuve vidéo nominative. 140€ tout compris.`,
   keywords: [
-    "sacrifice aid 2026",
+    `sacrifice aid ${AID_YEAR}`,
     "mouton aid en ligne",
     "qurban france",
     "oudhiya en ligne",
     "sacrifice aid al adha",
     "aqiqa en ligne",
     "sacrifice mouton en ligne",
-    "aid el kebir 2026 sacrifice",
+    `aid el kebir ${AID_YEAR} sacrifice`,
     "sacrifice aid al adha pas cher",
     "déléguer sacrifice aid",
     "sacrifice conforme sounnah",
-    "fête du mouton 2026",
+    `fête du mouton ${AID_YEAR}`,
     "qurban en ligne france",
   ],
   authors: [{ name: "Qurbaniya" }],
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "Sacrifice Aïd al-Adha 2026 — Mouton + Vidéo nominative | Qurbaniya",
+    title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
       "Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par WhatsApp, à partir de 140€.",
     url: "https://qurbaniya.fr",
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sacrifice Aïd al-Adha 2026 — Mouton + Vidéo nominative",
+    title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative`,
     description:
       "Déléguez votre sacrifice en toute confiance. Vidéo nominative, conforme à la Sounnah, à partir de 140€.",
   },

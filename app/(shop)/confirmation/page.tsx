@@ -20,7 +20,7 @@ import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
 import ReferralCard from "@/components/ui/ReferralCard";
 import { orderRef } from "@/lib/utils";
-import { whatsappUrl } from "@/lib/constants";
+import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
 import type { Intention, PaymentMethod, PaymentStatus } from "@/types";
 
 type OrderPublic = {
@@ -591,7 +591,7 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
         ) : (
           <RecapRow label="Intention" value={intentionLabel(order.intention)} />
         )}
-        <RecapRow label="Année" value="Aïd el-Kébir 2026" />
+        <RecapRow label="Année" value={`Aïd el-Kébir ${CURRENT_YEAR}`} />
         {discount > 0 && (
           <RecapRow
             label="Réduction appliquée"

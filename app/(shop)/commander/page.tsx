@@ -8,7 +8,17 @@ import SoldOutPanel from "@/components/sections/SoldOutPanel";
 import CommanderTrustStrip from "@/components/sections/CommanderTrustStrip";
 import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import { CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
+import {
+  CURRENT_YEAR,
+  isOrderingOpen,
+  AID_DATE_FULL,
+  AID_DATE_LONG,
+  AID_DATE_SHORT,
+  AID_DATE_WEEKDAY,
+  AID_YEAR,
+  ORDER_CUTOFF_LABEL,
+  NEXT_AID_YEAR,
+} from "@/lib/constants";
 import { getInventory } from "@/lib/supabase/queries";
 
 // Revalidation courte pour que la bascule "complet" se propage rapidement
@@ -16,26 +26,26 @@ import { getInventory } from "@/lib/supabase/queries";
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: "Réserver mon mouton pour l'Aïd al-Adha 2026 (27 mai) — 140€",
+  title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) — 140€`,
   description:
-    "Commander / réserver votre mouton pour l'Aïd al-Adha 2026 (mercredi 27 mai). Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. 140€ tout inclus, partout en France.",
+    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. 140€ tout inclus, partout en France.`,
   keywords: [
-    "commander mouton aid 2026",
-    "reserver mouton aid 2026",
-    "reservation mouton aid 2026",
-    "mouton pour aid 2026",
-    "sacrifice mouton aid 2026",
-    "mouton aid al adha 2026",
+    `commander mouton aid ${AID_YEAR}`,
+    `reserver mouton aid ${AID_YEAR}`,
+    `reservation mouton aid ${AID_YEAR}`,
+    `mouton pour aid ${AID_YEAR}`,
+    `sacrifice mouton aid ${AID_YEAR}`,
+    `mouton aid al adha ${AID_YEAR}`,
     "qurbani france",
-    "tabaski 2026 france",
+    `tabaski ${AID_YEAR} france`,
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/commander",
   },
   openGraph: {
-    title: "Réserver mon mouton pour l'Aïd al-Adha 2026 — 140€ | Qurbaniya",
+    title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — 140€ | Qurbaniya`,
     description:
-      "Commandez votre sacrifice pour le 27 mai 2026. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, 140€ tout inclus.",
+      `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, 140€ tout inclus.`,
     url: "https://qurbaniya.fr/commander",
   },
 };
@@ -47,15 +57,15 @@ function CommanderFaqJsonLd() {
     mainEntity: [
       {
         "@type": "Question",
-        name: "Comment réserver mon mouton pour l'Aïd al-Adha 2026 ?",
+        name: `Comment réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Remplissez le formulaire de commande sur cette page (2 minutes), réglez 140€ par carte, et recevez votre confirmation par email. Votre sacrifice sera effectué le mercredi 27 mai 2026, jour de l'Aïd al-Adha, en votre nom.",
+          text: `Remplissez le formulaire de commande sur cette page (2 minutes), réglez 140€ par carte, et recevez votre confirmation par email. Votre sacrifice sera effectué le ${AID_DATE_LONG}, jour de l'Aïd al-Adha, en votre nom.`,
         },
       },
       {
         "@type": "Question",
-        name: "Combien coûte un mouton pour l'Aïd 2026 chez Qurbaniya ?",
+        name: `Combien coûte un mouton pour l'Aïd ${AID_YEAR} chez Qurbaniya ?`,
         acceptedAnswer: {
           "@type": "Answer",
           text: "Le prix est de 140€ tout inclus : achat de l'animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux.",
@@ -79,10 +89,10 @@ function CommanderFaqJsonLd() {
       },
       {
         "@type": "Question",
-        name: "Jusqu'à quand puis-je commander pour l'Aïd 2026 ?",
+        name: `Jusqu'à quand puis-je commander pour l'Aïd ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Les commandes sont ouvertes jusqu'à épuisement du stock, et au plus tard la nuit du 26 au 27 mai 2026 à 3h du matin (quelques heures avant le sacrifice de l'Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s'épuisent rapidement à l'approche de l'Aïd.",
+          text: `Les commandes sont ouvertes jusqu'à épuisement du stock, et au plus tard ${ORDER_CUTOFF_LABEL} (quelques heures avant le sacrifice de l'Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s'épuisent rapidement à l'approche de l'Aïd.`,
         },
       },
       {
@@ -136,15 +146,15 @@ export default async function CommanderPage() {
             <h1 className="text-3xl md:text-4xl font-black uppercase mb-2">
               {isFull ? (
                 <>
-                  RÉSERVATIONS <span className="text-gold">AÏD 2026 COMPLÈTES</span>
+                  RÉSERVATIONS <span className="text-gold">AÏD {AID_YEAR} COMPLÈTES</span>
                 </>
               ) : open ? (
                 <>
-                  COMMANDER MON MOUTON <span className="text-gold">POUR L&apos;AÏD 2026</span>
+                  COMMANDER MON MOUTON <span className="text-gold">POUR L&apos;AÏD {AID_YEAR}</span>
                 </>
               ) : (
                 <>
-                  RÉSERVATIONS <span className="text-gold">AÏD 2026 CLOSES</span>
+                  RÉSERVATIONS <span className="text-gold">AÏD {AID_YEAR} CLOSES</span>
                 </>
               )}
             </h1>
@@ -155,11 +165,11 @@ export default async function CommanderPage() {
                 </>
               ) : open ? (
                 <>
-                  Sacrifice le <strong className="text-text-primary">mercredi 27 mai 2026</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
+                  Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
                 </>
               ) : (
                 <>
-                  L&apos;Aïd al-Adha 2026 est passé. Les commandes pour l&apos;édition 2027 ouvriront en début d&apos;année prochaine.
+                  L&apos;Aïd al-Adha {AID_YEAR} est passé. Les commandes pour l&apos;édition {NEXT_AID_YEAR} ouvriront en début d&apos;année prochaine.
                 </>
               )}
             </p>
@@ -192,7 +202,7 @@ export default async function CommanderPage() {
             /* État fermé (Aïd passé / cut-off dépassé) : on réutilise le
                SoldOutPanel en mode "closed" qui propose le même formulaire
                de waitlist (prénom + email + tel) mais avec un copy adapté
-               (inscription pour l'édition 2027 vs sold-out 2026). Les
+               (inscription pour l'édition suivante vs sold-out de l'édition en cours). Les
                inscriptions atterrissent dans la même table `waitlist`
                avec source="commander_closed", utile pour segmenter ensuite. */
             <>
@@ -200,7 +210,7 @@ export default async function CommanderPage() {
               <div className="max-w-2xl mx-auto mt-6 text-center">
                 <p className="text-sm text-text-muted-light">
                   Une question ?{" "}
-                  <a href="mailto:support@qurbaniya.fr?subject=A%C3%AFd%202027" className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
+                  <a href={`mailto:support@qurbaniya.fr?subject=A%C3%AFd%20${NEXT_AID_YEAR}`} className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
                   {" · "}
                   <Link href="/blog" className="text-gold hover:underline font-semibold">blog</Link>
                   {" · "}
@@ -226,21 +236,21 @@ export default async function CommanderPage() {
             <div className="space-y-5">
               <details className="group bg-white border border-gray-100/80 rounded-card p-5 shadow-soft">
                 <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between">
-                  Comment réserver mon mouton pour l&apos;Aïd al-Adha 2026 ?
+                  Comment réserver mon mouton pour l&apos;Aïd al-Adha {AID_YEAR} ?
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Remplissez le formulaire ci-dessus (2 minutes), réglez 140€ par carte bancaire, et recevez votre confirmation par email. Votre sacrifice sera effectué le <strong className="text-text-primary">mercredi 27 mai 2026</strong>, jour de l&apos;Aïd al-Adha, en votre nom.
+                  Remplissez le formulaire ci-dessus (2 minutes), réglez 140€ par carte bancaire, et recevez votre confirmation par email. Votre sacrifice sera effectué le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, jour de l&apos;Aïd al-Adha, en votre nom.
                 </p>
               </details>
 
               <details className="group bg-white border border-gray-100/80 rounded-card p-5 shadow-soft">
                 <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between">
-                  Combien coûte un mouton pour l&apos;Aïd 2026 chez Qurbaniya ?
+                  Combien coûte un mouton pour l&apos;Aïd {AID_YEAR} chez Qurbaniya ?
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  <strong className="text-text-primary">140€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France 2026</Link>.
+                  <strong className="text-text-primary">140€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France {AID_YEAR}</Link>.
                 </p>
               </details>
 
@@ -266,11 +276,11 @@ export default async function CommanderPage() {
 
               <details className="group bg-white border border-gray-100/80 rounded-card p-5 shadow-soft">
                 <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between">
-                  Jusqu&apos;à quand puis-je commander pour l&apos;Aïd 2026 ?
+                  Jusqu&apos;à quand puis-je commander pour l&apos;Aïd {AID_YEAR} ?
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Les commandes sont ouvertes jusqu&apos;à épuisement du stock, et au plus tard <strong className="text-text-primary">la nuit du 26 au 27 mai 2026 à 3h du matin</strong> (quelques heures avant le sacrifice de l&apos;Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s&apos;épuisent rapidement à l&apos;approche de l&apos;Aïd.
+                  Les commandes sont ouvertes jusqu&apos;à épuisement du stock, et au plus tard <strong className="text-text-primary">{ORDER_CUTOFF_LABEL}</strong> (quelques heures avant le sacrifice de l&apos;Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s&apos;épuisent rapidement à l&apos;approche de l&apos;Aïd.
                 </p>
               </details>
 

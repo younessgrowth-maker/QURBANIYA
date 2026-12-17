@@ -6,7 +6,7 @@ import StockGauge from "@/components/ui/StockGauge";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { getUrgencyMessage } from "@/lib/constants";
+import { getUrgencyMessage, AID_YEAR } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const inclusions = [
@@ -48,7 +48,7 @@ export default function Offer() {
             {/* Top label */}
             <div className="bg-gold/10 border-b border-gold/20 px-6 py-3 text-center">
               <span className="text-gold text-sm font-bold uppercase tracking-wider">
-                Offre Aïd el-Kébir 2026
+                Offre Aïd el-Kébir {AID_YEAR}
               </span>
             </div>
 

@@ -1,4 +1,4 @@
-import { AID_DATE } from "@/lib/constants";
+import { AID_DATE, AID_DATE_LONG } from "@/lib/constants";
 import type { Order } from "@/types";
 
 // ─── Étapes de suivi d'une commande (partagé) ──────────────────────────────
@@ -52,7 +52,7 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
       label: "Sacrifice effectué",
       description: aidPassed
         ? "Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah."
-        : "Sacrifice prévu le mercredi 27 mai 2026, jour de l'Aïd al-Adha.",
+        : `Sacrifice prévu le ${AID_DATE_LONG}, jour de l'Aïd al-Adha.`,
       status: aidPassed ? "done" : "pending",
       doneAt: aidPassed ? AID_DATE.toISOString() : null,
     },

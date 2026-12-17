@@ -1,19 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { AID_YEAR, AID_HIJRI_YEAR, aidDateIntl, aidDay } from "@/lib/constants";
+
+// Dates de l'édition en cours, dérivées de lib/constants.
+const AID_LONG = aidDateIntl("ar-u-nu-latn", 0, "long");
+const AID_DAY_NUM = aidDay(0).getUTCDate();
+const TASHRIQ_END_FULL = aidDateIntl("ar-u-nu-latn", 3, "full");
 
 export const metadata: Metadata = {
-  title: "تسجيل أضحية العيد 2026 من فرنسا",
+  title: `تسجيل أضحية العيد ${AID_YEAR} من فرنسا`,
   description:
-    "احجز أضحية عيد الأضحى 2026 من فرنسا. ذبح الكبش بإشراف شيخ، فيديو باسمك، توزيع اللحم على العائلات المحتاجة في مدغشقر. 140€ شامل كل شيء.",
+    `احجز أضحية عيد الأضحى ${AID_YEAR} من فرنسا. ذبح الكبش بإشراف شيخ، فيديو باسمك، توزيع اللحم على العائلات المحتاجة في مدغشقر. 140€ شامل كل شيء.`,
   keywords: [
-    "تسجيل في أضاحي العيد 2026",
+    `تسجيل في أضاحي العيد ${AID_YEAR}`,
     "كيفية تسجيل اضحية العيد",
-    "موقع تسجيل الاضاحي 2026",
+    `موقع تسجيل الاضاحي ${AID_YEAR}`,
     "حجز الاضحية",
     "سعر الكبش في فرنسا",
     "كيف احجز اضحية العيد",
-    "اضحية عيد الأضحى 2026 فرنسا",
+    `اضحية عيد الأضحى ${AID_YEAR} فرنسا`,
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/ar",
@@ -25,7 +31,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "تسجيل أضحية عيد الأضحى 2026 — قرباني",
+    title: `تسجيل أضحية عيد الأضحى ${AID_YEAR} — قرباني`,
     description:
       "احجز أضحيتك من فرنسا، ذبح بإشراف شيخ، فيديو شخصي، توزيع على العائلات المحتاجة.",
     url: "https://qurbaniya.fr/ar",
@@ -52,11 +58,11 @@ export default function ArHomePage() {
 
       {/* Hero */}
       <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-6 text-text-primary">
-        تسجيل أضحية عيد الأضحى <span className="text-gold">2026</span> من فرنسا
+        تسجيل أضحية عيد الأضحى <span className="text-gold">{AID_YEAR}</span> من فرنسا
       </h1>
 
       <p className="text-lg text-text-muted leading-relaxed mb-8 border-r-4 border-gold pr-4">
-        احجز أضحيتك لعيد الأضحى <strong className="text-text-primary">يوم الأربعاء 27 مايو 2026</strong>. قرباني خدمة موثوقة من فرنسا: نذبح الكبش باسمك بإشراف شيخ، نرسل لك فيديو شخصي، ونوزع اللحم على العائلات المحتاجة في مدغشقر.
+        احجز أضحيتك لعيد الأضحى <strong className="text-text-primary">يوم {AID_LONG}</strong>. قرباني خدمة موثوقة من فرنسا: نذبح الكبش باسمك بإشراف شيخ، نرسل لك فيديو شخصي، ونوزع اللحم على العائلات المحتاجة في مدغشقر.
       </p>
 
       {/* 3 key bullets */}
@@ -104,9 +110,9 @@ export default function ArHomePage() {
 
         <div className="space-y-5">
           <div>
-            <h3 className="font-bold text-text-primary mb-2">متى عيد الأضحى 2026؟</h3>
+            <h3 className="font-bold text-text-primary mb-2">متى عيد الأضحى {AID_YEAR}؟</h3>
             <p className="text-text-muted leading-relaxed">
-              يوم الأربعاء 27 مايو 2026 (10 ذو الحجة 1447). الذبح صحيح من 27 إلى 30 مايو 2026.
+              يوم {AID_LONG} (10 ذو الحجة {AID_HIJRI_YEAR}). الذبح صحيح من {AID_DAY_NUM} إلى {TASHRIQ_END_FULL}.
             </p>
           </div>
 

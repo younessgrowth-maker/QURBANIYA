@@ -22,16 +22,141 @@ export const STATS = {
   satisfactionRate: 100,
 } as const;
 
-// ─── Dates ───
-export const AID_DATE = new Date("2026-05-27T06:00:00+01:00");
-export const AID_YEAR = "2026";
+// ═══ ÉDITION EN COURS — les seules valeurs à changer chaque année ═══════
+// Tout le reste (libellés de dates, année affichée, JSON-LD, emails,
+// référence commande, pages villes, landings traduites…) en est dérivé.
+// Checklist passage à l'édition suivante :
+//   1. Mettre à jour les 5 valeurs ci-dessous.
+//   2. Créer la ligne `inventory` de la nouvelle année dans Supabase.
+//   3. Ajouter l'année dans AID_DATES (lib/stripe-analytics.ts) et HIJRI
+//      (app/api/admin/labels/route.ts) si absente.
 export const CURRENT_YEAR = 2026;
+export const AID_HIJRI_YEAR = 1447; // 10 Dhul Hijjah de cette année hégirienne
+export const AID_DATE = new Date("2026-05-27T06:00:00+01:00");
 
 // Cut-off réel des commandes — date communiquée publiquement. Initialement
 // fixée à la veille de l'Aïd 23h59, étendue le 24 mai (J-3) à 03h00 le matin
 // de l'Aïd pour donner quelques heures supplémentaires aux clients tout en
 // laissant 3h au cheikh pour finaliser la liste avant le sacrifice (06h).
 export const ORDER_CUTOFF_DATE = new Date("2026-05-27T03:00:00+01:00");
+
+// Ouverture de la fenêtre de réservation (sert à la jauge de progression).
+export const BOOKING_START_DATE = new Date("2026-04-01T00:00:00Z");
+// ═════════════════════════════════════════════════════════════════════════
+
+// ─── Dérivés (ne pas modifier à la main) ───
+export const AID_YEAR = String(CURRENT_YEAR);
+// Édition suivante : utilisée par les textes « liste d'attente » hors saison.
+export const NEXT_AID_YEAR = String(CURRENT_YEAR + 1);
+
+// Jour calendaire de l'Aïd (heure de Paris), ramené à midi UTC pour que
+// les décalages en jours et le formatage soient insensibles au fuseau.
+const AID_DAY_UTC = (() => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(AID_DATE);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"), 12);
+})();
+
+/** Date à J+offset de l'Aïd (0 = jour de l'Aïd, -1 = Arafat, +1..+3 = tachriq). */
+export function aidDay(offsetDays = 0): Date {
+  return new Date(AID_DAY_UTC + offsetDays * 86_400_000);
+}
+
+/** Format ISO court `YYYY-MM-DD` à J+offset de l'Aïd. */
+export function aidIso(offsetDays = 0): string {
+  return aidDay(offsetDays).toISOString().slice(0, 10);
+}
+
+const FR_WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const FR_MONTHS = [
+  "janvier", "février", "mars", "avril", "mai", "juin",
+  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+];
+
+// "long"    → mercredi 27 mai 2026      "full"  → 27 mai 2026
+// "weekday" → mercredi 27 mai           "short" → 27 mai
+export type AidDateStyle = "long" | "full" | "weekday" | "short";
+
+/**
+ * Libellé français d'une date relative à l'Aïd. Tables écrites à la main
+ * (pas d'Intl) : rendu strictement identique serveur / navigateur, donc
+ * aucun risque d'erreur d'hydratation dans les composants client.
+ */
+export function aidDateFr(offsetDays = 0, style: AidDateStyle = "full"): string {
+  const d = aidDay(offsetDays);
+  const weekday = FR_WEEKDAYS[d.getUTCDay()];
+  const dayMonth = `${d.getUTCDate()} ${FR_MONTHS[d.getUTCMonth()]}`;
+  switch (style) {
+    case "long":
+      return `${weekday} ${dayMonth} ${d.getUTCFullYear()}`;
+    case "weekday":
+      return `${weekday} ${dayMonth}`;
+    case "short":
+      return dayMonth;
+    default:
+      return `${dayMonth} ${d.getUTCFullYear()}`;
+  }
+}
+
+/**
+ * Même chose pour les landings traduites (en-GB, es-ES, ar, tr-TR…).
+ * À n'utiliser que dans des composants serveur (Intl peut varier d'un
+ * navigateur à l'autre).
+ */
+export function aidDateIntl(
+  locale: string,
+  offsetDays = 0,
+  style: AidDateStyle = "full"
+): string {
+  const opts: Intl.DateTimeFormatOptions = { timeZone: "UTC", day: "numeric", month: "long" };
+  if (style === "long" || style === "weekday") opts.weekday = "long";
+  if (style === "long" || style === "full") opts.year = "numeric";
+  return new Intl.DateTimeFormat(locale, opts)
+    .format(aidDay(offsetDays))
+    .replace(/[,،]\s*/g, " ");
+}
+
+export const AID_DATE_ISO = aidIso(0);                      // 2026-05-27
+export const AID_DATE_LONG = aidDateFr(0, "long");          // mercredi 27 mai 2026
+export const AID_DATE_FULL = aidDateFr(0, "full");          // 27 mai 2026
+export const AID_DATE_WEEKDAY = aidDateFr(0, "weekday");    // mercredi 27 mai
+export const AID_DATE_SHORT = aidDateFr(0, "short");        // 27 mai
+export const ARAFAT_DATE_SHORT = aidDateFr(-1, "short");    // 26 mai
+export const TASHRIQ_END_ISO = aidIso(3);                   // 2026-05-30
+export const TASHRIQ_END_SHORT = aidDateFr(3, "short");     // 30 mai
+
+const AID_MONTH_NAME = FR_MONTHS[aidDay(0).getUTCMonth()];
+// « Mai 2026 » (badge Hero, image OG)
+export const AID_MONTH_YEAR = `${AID_MONTH_NAME.charAt(0).toUpperCase()}${AID_MONTH_NAME.slice(1)} ${AID_YEAR}`;
+
+// Les 3 jours de tachriq : « 28, 29 et 30 mai » / « du 28 au 30 mai ».
+// Si la période chevauche deux mois, chaque jour porte son mois.
+const tashriqSameMonth = aidDay(1).getUTCMonth() === aidDay(3).getUTCMonth();
+export const TASHRIQ_DAYS_LABEL = tashriqSameMonth
+  ? `${aidDay(1).getUTCDate()}, ${aidDay(2).getUTCDate()} et ${aidDateFr(3, "short")}`
+  : `${aidDateFr(1, "short")}, ${aidDateFr(2, "short")} et ${aidDateFr(3, "short")}`;
+export const TASHRIQ_RANGE_LABEL = tashriqSameMonth
+  ? `du ${aidDay(1).getUTCDate()} au ${aidDateFr(3, "short")}`
+  : `du ${aidDateFr(1, "short")} au ${aidDateFr(3, "short")}`;
+// Période de validité du sacrifice : « du 27 au 30 mai ».
+export const SACRIFICE_RANGE_LABEL =
+  aidDay(0).getUTCMonth() === aidDay(3).getUTCMonth()
+    ? `du ${aidDay(0).getUTCDate()} au ${aidDateFr(3, "short")}`
+    : `du ${aidDateFr(0, "short")} au ${aidDateFr(3, "short")}`;
+
+// Cut-off communiqué : « la nuit du 26 au 27 mai 2026 à 3h du matin ».
+// L'heure reste un texte : si ORDER_CUTOFF_DATE change d'heure, l'adapter ici.
+export const ORDER_CUTOFF_HOUR_LABEL = "3h du matin";
+export const ORDER_CUTOFF_LABEL = `la nuit du ${
+  aidDay(-1).getUTCMonth() === aidDay(0).getUTCMonth()
+    ? aidDay(-1).getUTCDate()
+    : aidDateFr(-1, "short")
+} au ${AID_DATE_FULL} à ${ORDER_CUTOFF_HOUR_LABEL}`;
 
 // Hard cutoff pour les commandes — on n'accepte plus aucun paiement à partir
 // du cut-off communiqué. Avant ça, le sacrifice est sourcé et préparé. Après,
@@ -43,14 +168,14 @@ export function isOrderingOpen(now: Date = new Date()): boolean {
 // ─── Contact ───
 export const WHATSAPP_NUMBER = "33744798883";
 export const WHATSAPP_DEFAULT_MESSAGE =
-  "Salam, j'ai une question concernant le sacrifice de l'Aïd 2026";
+  `Salam, j'ai une question concernant le sacrifice de l'Aïd ${AID_YEAR}`;
 export const whatsappUrl = (message: string = WHATSAPP_DEFAULT_MESSAGE) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
 // ─── Urgency message public (basé sur la vraie date de l'Aïd) ────────────
 // Retourne un message d'urgence qui évolue naturellement à mesure que
 // l'Aïd approche. Aucun chiffre inventé — la pression temporelle vient
-// uniquement de la date réelle (27 mai 2026). Tous les visiteurs voient
+// uniquement de la date réelle (AID_DATE). Tous les visiteurs voient
 // le même message à une date donnée.
 //
 // Niveaux :
@@ -128,8 +253,8 @@ export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
   return {
     tier: "low",
     daysUntilAid,
-    short: "Aïd al-Adha · 27 mai 2026",
+    short: `Aïd al-Adha · ${AID_DATE_FULL}`,
     long:
-      "Anticipez votre sacrifice de l'Aïd al-Adha 2026 : réservez dès maintenant et confiez-nous l'essentiel en toute sérénité.",
+      `Anticipez votre sacrifice de l'Aïd al-Adha ${AID_YEAR} : réservez dès maintenant et confiez-nous l'essentiel en toute sérénité.`,
   };
 }

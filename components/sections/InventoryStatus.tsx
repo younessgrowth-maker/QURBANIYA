@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { getInventory } from "@/lib/supabase/queries";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, AID_YEAR } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 interface InventoryStatusProps {
@@ -58,7 +58,7 @@ export default async function InventoryStatus({
           <Package size={20} className="flex-shrink-0" />
           <div>
             <p className="font-bold text-sm md:text-base">
-              Réservations complètes pour l&apos;Aïd al-Adha 2026
+              Réservations complètes pour l&apos;Aïd al-Adha {AID_YEAR}
             </p>
             <p className="text-xs opacity-80 font-inter mt-0.5">
               Inscrivez-vous sur la liste d&apos;attente — une place peut se libérer
