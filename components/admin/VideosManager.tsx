@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CheckCircle2, Upload, Loader2, XCircle, Send, Video, Trash2 } from "lucide-react";
-import type { SacrificeRow } from "@/app/admin/videos/page";
+import type { SacrificeRow } from "@/app/(fr)/admin/videos/page";
 import type { Worker as TesseractWorker } from "tesseract.js";
 
 type Status =

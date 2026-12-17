@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { RefreshCw } from "lucide-react";
-import { refreshAnalytics } from "@/app/admin/analytics/actions";
+import { refreshAnalytics } from "@/app/(fr)/admin/analytics/actions";
 
 export default function RefreshButton() {
   const [pending, startTransition] = useTransition();
