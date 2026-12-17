@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import "./globals.css";
+import "@/app/globals.css";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 import Tracker from "@/components/analytics/Tracker";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
@@ -22,7 +22,17 @@ const playfair = Playfair_Display({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
+// Image de partage, générée par app/opengraph-image.tsx. Déclarée ici car
+// le fichier n'est plus rattaché automatiquement aux pages depuis qu'il y a
+// un layout racine par langue.
+const OG_IMAGE = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`,
+};
+
+export const rootMetadata: Metadata = {
   metadataBase: new URL("https://qurbaniya.fr"),
   title: {
     default: `Sacrifice mouton Aïd al-Adha ${AID_YEAR} — Vidéo nominative | Qurbaniya`,
@@ -55,6 +65,7 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
+    images: [OG_IMAGE],
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
       `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par WhatsApp, à partir de ${PRICE_AMOUNT}€.`,
@@ -65,6 +76,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: [OG_IMAGE.url],
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative`,
     description:
       `Déléguez votre sacrifice en toute confiance. Vidéo nominative, conforme à la Sounnah, à partir de ${PRICE_AMOUNT}€.`,
@@ -89,21 +101,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+// Coquille <html> commune à tous les layouts racine. La langue est fixée
+// par le layout qui l'appelle (app/(fr), app/en, app/ar, app/es, app/tr) :
+// plus besoin de lire les en-têtes de la requête, donc les pages peuvent
+// être rendues statiquement.
+export default function RootShell({
+  lang,
+  dir = "ltr",
   children,
 }: Readonly<{
+  lang: string;
+  dir?: "ltr" | "rtl";
   children: React.ReactNode;
 }>) {
-  // Lit la locale détectée par le middleware (header x-locale).
-  // Avant ce fix : `lang="fr"` en dur sur toutes les pages, y compris /en
-  // /ar /es /tr → Google indexait dans la mauvaise langue, screen readers
-  // lisaient l'arabe en voix française, RTL non appliqué pour AR.
-  const { headers } = await import("next/headers");
-  const h = await headers();
-  const lang = h.get("x-locale") || "fr";
-  const dir = (h.get("x-locale-dir") as "ltr" | "rtl") || "ltr";
   return (
     <html lang={lang} dir={dir} className={`${inter.variable} ${playfair.variable}`}>
+      {/* eslint-disable-next-line @next/next/no-head-element -- ce composant est la coquille des layouts racine */}
       <head>
         {/* Preconnect to critical origins */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

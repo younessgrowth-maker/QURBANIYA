@@ -1,11 +1,16 @@
 import { ImageResponse } from "next/og";
-import { AID_MONTH_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { AID_MONTH_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
-export const alt = `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// Image de partage servie à /opengraph-image (référencée par les
+// métadonnées de components/layout/RootShell.tsx et par le JSON-LD).
+// Route classique plutôt que la convention de fichier `opengraph-image` :
+// celle-ci doit être rattachée à un layout, et il y en a un par langue.
+const size = { width: 1200, height: 630 };
 
-export default async function OgImage() {
+export const dynamic = "force-static";
+export const revalidate = 86400;
+
+export async function GET() {
   return new ImageResponse(
     (
       <div

@@ -24,7 +24,6 @@
 
 - Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes.
 - Relecture juridique des CGV (article 7) et de la politique de confidentialité.
-- Le layout racine lit `headers()` pour la langue, ce qui rend toutes les pages dynamiques (coût et vitesse).
 - `supabase/schema.sql` est un instantané obsolète : la source de vérité est `supabase/migrations/`.
 
 ---
@@ -44,12 +43,13 @@ Tout le reste en est dérivé : libellés de dates, année affichée, emails, Wh
 
 ```
 app/
+  (fr)/             Layout racine français ; contient tous les dossiers ci-dessous sauf api/, auth/ et en/ es/ ar/ tr/
   (marketing)/      Accueil, /impact, /cgv, /confidentialite, /mentions-legales
   (shop)/           /commander, /confirmation, /ma-commande/[orderId], /ma-video
   (account)/        /login (magic link), /mes-commandes
   admin/            Dashboard (sélecteur d'édition ?saison=), analytics, vidéos, avis, liste d'attente
   avis/  faq/  unsubscribe/  blog/
-  en/ es/ ar/ tr/   Landings et blog traduits
+  en/ es/ ar/ tr/   Landings et blog traduits, chacun avec son layout racine (langue de <html>)
   mouton-aid-<ville>/   18 pages villes (SEO local)
   api/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
@@ -102,6 +102,7 @@ Le fichier `.env.local` de développement pointe sur la **base de production** :
 - **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded` et libère ses places.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Parrainage** : le filleul a une remise, le parrain un avoir. Le système fonctionne, ne pas le supprimer.
+- **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).
 
 ---

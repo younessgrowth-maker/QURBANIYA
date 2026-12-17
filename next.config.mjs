@@ -3,6 +3,9 @@ const nextConfig = {
   // Racine du projet explicite : un autre package-lock.json existe plus haut
   // sur certaines machines et Turbopack le prendrait pour la racine.
   turbopack: { root: import.meta.dirname },
+  // 404 globale (app/global-not-found.tsx) : nécessaire avec un layout
+  // racine par langue.
+  experimental: { globalNotFound: true },
   images: {
     remotePatterns: [
       {
