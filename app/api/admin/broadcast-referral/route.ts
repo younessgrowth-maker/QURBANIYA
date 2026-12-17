@@ -3,6 +3,7 @@ import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supab
 import { isAdminEmail } from "@/lib/admin";
 import { sendReferralLaunchEmail } from "@/lib/resend";
 import type { Order } from "@/types";
+import { CURRENT_YEAR } from "@/lib/constants";
 
 // POST /api/admin/broadcast-referral
 // Body: { dry_run?: boolean, target_email?: string }
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
     .select("*")
     .eq("payment_status", "paid")
     .not("referral_code", "is", null)
+    .eq("season", CURRENT_YEAR)
     .is("referral_broadcast_sent_at", null);
 
   if (targetEmail) {

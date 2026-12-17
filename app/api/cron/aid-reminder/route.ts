@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendAidReminder } from "@/lib/resend";
 import type { Order } from "@/types";
-import { aidDay } from "@/lib/constants";
+import { CURRENT_YEAR, daysUntilAidParis } from "@/lib/constants";
 
 // Cron Vercel — envoie un rappel "sacrifice imminent + confirme WhatsApp"
 // aux commandes payées non encore rappelées.
@@ -20,12 +20,12 @@ import { aidDay } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
-// Jour de l'Aïd (dérivé de lib/constants) à midi UTC pour éviter la dérive TZ.
-const AID_DATE = aidDay(0);
-
+// Jours calendaires (heure de Paris) jusqu'à l'Aïd : 7 = J-7, 1 = veille,
+// 0 = jour de l'Aïd. L'ancien calcul (arrondi supérieur d'un écart en heures)
+// donnait encore 1 le matin de l'Aïd : le rappel « votre sacrifice approche »
+// partait alors après le sacrifice.
 function daysUntilAid(now: Date): number {
-  const ms = AID_DATE.getTime() - now.getTime();
-  return Math.ceil(ms / (1000 * 60 * 60 * 24));
+  return daysUntilAidParis(now);
 }
 
 export async function GET(req: NextRequest) {
@@ -55,6 +55,9 @@ export async function GET(req: NextRequest) {
     .from("orders")
     .select("*")
     .eq("payment_status", "paid")
+    // Uniquement l'édition en cours : sinon les commandes des éditions
+    // passées restées sans rappel le recevraient l'année suivante.
+    .eq("season", CURRENT_YEAR)
     .is("aid_reminder_sent_at", null);
 
   if (error) {

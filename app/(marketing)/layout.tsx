@@ -18,12 +18,15 @@ async function fetchInventorySnapshot(): Promise<{
 }> {
   try {
     const supabase = createServiceRoleClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("inventory")
       .select("total_slots, reserved_slots")
       .eq("year", CURRENT_YEAR)
       .maybeSingle();
-    if (!data) return { remaining: 53, total: 200 };
+    if (error) return { remaining: 53, total: 200 };
+    // Ligne absente = édition non configurée : rien à vendre (les CTA
+    // basculent sur la liste d'attente) plutôt qu'un stock inventé.
+    if (!data) return { remaining: 0, total: 0 };
     const total = data.total_slots ?? 200;
     const reserved = data.reserved_slots ?? 0;
     return { remaining: Math.max(0, total - reserved), total };

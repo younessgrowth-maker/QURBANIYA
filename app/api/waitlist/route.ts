@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import { escapeLike } from "@/lib/utils";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
@@ -42,11 +42,17 @@ export async function POST(req: Request) {
 
     const supabase = createServiceRoleClient();
 
+    // La liste d'attente vaut toujours pour l'édition SUIVANTE : c'est ce
+    // qu'affiche le site (« Liste d'attente {NEXT_AID_YEAR} »), que les
+    // commandes soient closes ou complètes. Les inscriptions antérieures à
+    // ce correctif portent encore l'année de l'édition en cours.
+    const waitlistYear = NEXT_AID_YEAR;
+
     // Dédup soft : on regarde si on a déjà cet email pour l'année en cours
     const { data: existing } = await supabase
       .from("waitlist")
       .select("id")
-      .eq("year", CURRENT_YEAR)
+      .in("year", [CURRENT_YEAR, waitlistYear])
       .ilike("email", escapeLike(data.email))
       .limit(1)
       .maybeSingle();
@@ -58,7 +64,7 @@ export async function POST(req: Request) {
     }
 
     const { error } = await supabase.from("waitlist").insert({
-      year: CURRENT_YEAR,
+      year: waitlistYear,
       prenom: data.prenom,
       email: data.email,
       telephone: data.telephone ?? null,

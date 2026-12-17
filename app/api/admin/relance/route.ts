@@ -5,6 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import { sendAbandonedCartReminder } from "@/lib/resend";
 import { abandonedCartMessage, normalizePhone, sendWhatsAppText } from "@/lib/whatsapp";
 import type { Order } from "@/types";
+import { CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
 
 // POST /api/admin/relance
 // Body:
@@ -121,6 +122,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  // Commandes closes : on n'envoie plus de lien de paiement.
+  if (!isOrderingOpen()) {
+    return NextResponse.json(
+      { error: "Les commandes sont closes : aucune relance de paiement n'est envoyée." },
+      { status: 409 }
+    );
+  }
+
   const body = (await req.json().catch(() => ({}))) as {
     order_id?: string;
     all?: boolean;
@@ -164,6 +173,7 @@ export async function POST(req: NextRequest) {
     .select("*")
     .eq("payment_status", "pending")
     .eq("payment_method", "stripe")
+    .eq("season", CURRENT_YEAR)
     .not("stripe_session_id", "is", null)
     .is("reminder_sent_at", null)
     .order("created_at", { ascending: false });

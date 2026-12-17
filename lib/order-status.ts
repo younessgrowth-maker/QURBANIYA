@@ -1,4 +1,4 @@
-import { AID_DATE, AID_DATE_LONG } from "@/lib/constants";
+import { AID_DATE, AID_DATE_LONG, CURRENT_YEAR } from "@/lib/constants";
 import type { Order } from "@/types";
 
 // ─── Étapes de suivi d'une commande (partagé) ──────────────────────────────
@@ -21,7 +21,12 @@ export interface OrderStep {
 }
 
 export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
-  const aidPassed = now.getTime() >= AID_DATE.getTime();
+  // AID_DATE est la date de l'édition EN COURS. Une commande d'une édition
+  // précédente a forcément déjà eu son sacrifice : sans ce test, après le
+  // passage des constantes à l'année suivante, son suivi serait revenu à
+  // « sacrifice prévu le … » avec la date de la nouvelle édition.
+  const isPastSeason = (order.season ?? CURRENT_YEAR) < CURRENT_YEAR;
+  const aidPassed = isPastSeason || now.getTime() >= AID_DATE.getTime();
   const isPaid = order.payment_status === "paid";
   const videoSent = order.video_sent === true;
   // Robuste multi-mouton : vidéo "prête" si au moins un path uploadé
@@ -54,7 +59,7 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
         ? "Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah."
         : `Sacrifice prévu le ${AID_DATE_LONG}, jour de l'Aïd al-Adha.`,
       status: aidPassed ? "done" : "pending",
-      doneAt: aidPassed ? AID_DATE.toISOString() : null,
+      doneAt: aidPassed && !isPastSeason ? AID_DATE.toISOString() : null,
     },
     {
       id: "video",

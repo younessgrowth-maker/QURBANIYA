@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { sendAbandonedCartReminder } from "@/lib/resend";
 import { escapeLike } from "@/lib/utils";
 import type { Order } from "@/types";
+import { CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
 
 // Cron Vercel — relance les paniers Stripe abandonnés.
 // - Cherche les orders payment_status='pending' créés entre 1h et 24h
@@ -25,11 +26,33 @@ import type { Order } from "@/types";
 
 export const dynamic = "force-dynamic";
 
+/** Expire une session Checkout encore ouverte. `false` si elle ne l'est plus. */
+async function expireCheckoutSession(
+  stripe: ReturnType<typeof getStripe>,
+  sessionId: string
+): Promise<boolean> {
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.payment_status === "paid") return false;
+    if (session.status === "expired") return true;
+    if (session.status !== "open") return false;
+    await stripe.checkout.sessions.expire(sessionId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(req: NextRequest) {
   const auth = req.headers.get("authorization");
   const expected = `Bearer ${process.env.CRON_SECRET}`;
   if (!process.env.CRON_SECRET || auth !== expected) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Commandes closes : on n'envoie plus aucun lien de paiement.
+  if (!isOrderingOpen()) {
+    return NextResponse.json({ ok: true, skipped: "ordering-closed" });
   }
 
   const supabase = createServiceRoleClient();
@@ -42,6 +65,7 @@ export async function GET(req: NextRequest) {
     .select("*")
     .eq("payment_status", "pending")
     .eq("payment_method", "stripe")
+    .eq("season", CURRENT_YEAR)
     .is("reminder_sent_at", null)
     .lte("created_at", oneHourAgo)
     .gte("created_at", twentyFourHoursAgo);
@@ -74,15 +98,29 @@ export async function GET(req: NextRequest) {
       // On inclut `refunded` car un client remboursé qui recevrait un
       // email de relance avec lien Stripe encore "open" pourrait re-payer
       // par accident → litige garanti.
+      //
+      // Limité à la MÊME saison : sans ce filtre, tout client d'une édition
+      // précédente voyait sa nouvelle commande passée en `failed` dès le
+      // premier passage du cron.
       const { data: alreadyPaid } = await supabase
         .from("orders")
         .select("id")
         .ilike("email", escapeLike(order.email))
         .in("payment_status", ["paid", "refunded"])
+        .eq("season", order.season ?? CURRENT_YEAR)
         .limit(1)
         .maybeSingle();
 
       if (alreadyPaid) {
+        // On ferme d'abord la session Stripe : sinon le client pourrait
+        // encore payer une commande qu'on vient de marquer `failed`, et le
+        // webhook ne la retrouverait pas. Si elle n'est plus ouverte
+        // (payée ou expirée entre-temps), on laisse le webhook décider.
+        const closed = await expireCheckoutSession(stripe, order.stripe_session_id);
+        if (!closed) {
+          skipped++;
+          continue;
+        }
         await supabase
           .from("orders")
           .update({

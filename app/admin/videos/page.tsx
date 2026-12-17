@@ -19,15 +19,14 @@ export interface SacrificeRow extends SacrificeItem {
 
 async function fetchSacrificeRows(): Promise<SacrificeRow[]> {
   const supabase = createServiceRoleClient();
-  const yearStart = new Date(`${CURRENT_YEAR}-01-01T00:00:00Z`).toISOString();
-  const yearEnd = new Date(`${CURRENT_YEAR + 1}-01-01T00:00:00Z`).toISOString();
 
   const { data, error } = await supabase
     .from("orders")
     .select("*")
     .eq("payment_status", "paid")
-    .gte("created_at", yearStart)
-    .lt("created_at", yearEnd)
+    // Même critère que les étiquettes (saison, pas année civile) : la
+    // numérotation doit rester identique entre le PDF et cette page.
+    .eq("season", CURRENT_YEAR)
     .order("created_at", { ascending: true });
 
   if (error || !data) return [];
