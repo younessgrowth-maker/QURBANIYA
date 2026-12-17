@@ -1,3 +1,4 @@
+import { AID_DATE_FULL, AID_YEAR, CURRENT_YEAR, TASHRIQ_DAYS_LABEL, AID_DATE_ISO, TASHRIQ_END_ISO } from "@/lib/constants";
 export function OrganizationJsonLd() {
   const schema = {
     "@context": "https://schema.org",
@@ -66,9 +67,9 @@ export async function ProductJsonLd() {
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: "Sacrifice Aïd al-Adha 2026 — Mouton avec vidéo nominative",
+    name: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton avec vidéo nominative`,
     description:
-      "Mouton sacrifié en votre nom lors de l'Aïd al-Adha 2026, conforme à la Sounnah. Vidéo nominative envoyée par WhatsApp. Viande distribuée aux nécessiteux.",
+      `Mouton sacrifié en votre nom lors de l'Aïd al-Adha ${AID_YEAR}, conforme à la Sounnah. Vidéo nominative envoyée par WhatsApp. Viande distribuée aux nécessiteux.`,
     image: "https://qurbaniya.fr/opengraph-image",
     brand: {
       "@type": "Brand",
@@ -80,13 +81,13 @@ export async function ProductJsonLd() {
       priceCurrency: "EUR",
       price: "140",
       availability: "https://schema.org/LimitedAvailability",
-      validFrom: "2026-01-01",
-      // Prolongé jusqu'à la prochaine édition (Aïd 2027) : une date passée
+      validFrom: `${CURRENT_YEAR}-01-01`,
+      // Prolongé jusqu'à la prochaine édition : une date passée
       // fait considérer l'offre comme expirée par Google → perte du rich
       // snippet prix/disponibilité. La fermeture réelle des commandes est
       // gérée applicativement par isOrderingOpen() sur /commander.
-      validThrough: "2027-06-30",
-      priceValidUntil: "2027-06-30",
+      validThrough: `${CURRENT_YEAR + 1}-06-30`,
+      priceValidUntil: `${CURRENT_YEAR + 1}-06-30`,
     },
   };
 
@@ -131,10 +132,10 @@ export function FAQPageJsonLd() {
       },
       {
         "@type": "Question",
-        name: "Quelle est la date de l'Aïd al-Adha 2026 ?",
+        name: `Quelle est la date de l'Aïd al-Adha ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: "L'Aïd al-Adha 2026 est prévu pour le 27 mai 2026 du calendrier grégorien, suivi de 3 jours de tachriq les 28, 29 et 30 mai 2026.",
+          text: `L'Aïd al-Adha ${AID_YEAR} est prévu pour le ${AID_DATE_FULL} du calendrier grégorien, suivi de 3 jours de tachriq les ${TASHRIQ_DAYS_LABEL} ${AID_YEAR}.`,
         },
       },
       {
@@ -192,16 +193,16 @@ export function EventJsonLd() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: "Aïd al-Adha 2026 — Sacrifice en ligne avec Qurbaniya",
-    startDate: "2026-05-27",
-    endDate: "2026-05-30",
+    name: `Aïd al-Adha ${AID_YEAR} — Sacrifice en ligne avec Qurbaniya`,
+    startDate: AID_DATE_ISO,
+    endDate: TASHRIQ_END_ISO,
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     location: {
       "@type": "VirtualLocation",
       url: "https://qurbaniya.fr",
     },
     description:
-      "Réservez votre sacrifice de l'Aïd al-Adha 2026 en ligne. Mouton sacrifié en votre nom avec vidéo nominative.",
+      `Réservez votre sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.`,
     organizer: {
       "@type": "Organization",
       name: "Qurbaniya",

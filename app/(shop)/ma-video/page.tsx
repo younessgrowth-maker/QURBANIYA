@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import VideoFinder from "./VideoFinder";
+import { AID_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Voir ma vidéo de sacrifice",
   description:
-    "Retrouvez votre vidéo nominative de sacrifice pour l'Aïd al-Adha 2026 avec votre email et votre numéro de commande.",
+    `Retrouvez votre vidéo nominative de sacrifice pour l'Aïd al-Adha ${AID_YEAR} avec votre email et votre numéro de commande.`,
   robots: { index: false, follow: false }, // page privée (donnée perso)
 };
 
@@ -18,7 +19,7 @@ export default function MaVideoPage() {
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
             <span className="text-gold text-xs font-bold uppercase tracking-[0.2em] mb-2 block font-inter">
-              Aïd al-Adha 2026
+              Aïd al-Adha {AID_YEAR}
             </span>
             <h1 className="text-3xl md:text-4xl font-black mb-3">
               Voir ma <span className="text-gold">vidéo nominative</span>

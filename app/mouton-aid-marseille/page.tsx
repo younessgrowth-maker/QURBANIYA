@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import CityLanding, { CityFaqJsonLd, CityServiceJsonLd } from "@/components/sections/CityLanding";
 import { CITIES } from "@/lib/cities";
+import { AID_DATE_WEEKDAY, AID_YEAR } from "@/lib/constants";
 
 const city = CITIES.marseille;
 
 export const metadata: Metadata = {
-  title: "Mouton Aïd al-Adha 2026 à Marseille — Sacrifice + vidéo nominative",
+  title: `Mouton Aïd al-Adha ${AID_YEAR} à Marseille — Sacrifice + vidéo nominative`,
   description:
-    "Sacrifice du mouton de l'Aïd al-Adha 2026 (mercredi 27 mai) pour les habitants de Marseille et des Bouches-du-Rhône. Conforme à la Sounnah, vidéo nominative WhatsApp, 140€ tout inclus.",
+    `Sacrifice du mouton de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}) pour les habitants de Marseille et des Bouches-du-Rhône. Conforme à la Sounnah, vidéo nominative WhatsApp, 140€ tout inclus.`,
   keywords: [
     "mouton aid marseille",
-    "mouton aid 2026 marseille",
+    `mouton aid ${AID_YEAR} marseille`,
     "sacrifice aid marseille",
     "mouton aid bouches du rhone",
     "qurbani marseille",
@@ -21,9 +22,9 @@ export const metadata: Metadata = {
     canonical: "https://qurbaniya.fr/mouton-aid-marseille",
   },
   openGraph: {
-    title: "Mouton Aïd al-Adha 2026 à Marseille — 140€ tout inclus | Qurbaniya",
+    title: `Mouton Aïd al-Adha ${AID_YEAR} à Marseille — 140€ tout inclus | Qurbaniya`,
     description:
-      "Pour les habitants de Marseille : sacrifice de l'Aïd 2026 conforme à la Sounnah, vidéo nominative WhatsApp, sans contrainte logistique.",
+      `Pour les habitants de Marseille : sacrifice de l'Aïd ${AID_YEAR} conforme à la Sounnah, vidéo nominative WhatsApp, sans contrainte logistique.`,
     url: "https://qurbaniya.fr/mouton-aid-marseille",
   },
 };

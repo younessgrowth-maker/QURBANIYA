@@ -16,6 +16,7 @@ import CertificatePreview from "@/components/ui/CertificatePreview";
 import WhyActNow from "@/components/sections/WhyActNow";
 import FAQ from "@/components/sections/FAQ";
 import CTAFinal from "@/components/sections/CTAFinal";
+import { AID_YEAR } from "@/lib/constants";
 
 function Divider() {
   return <div className="section-divider" />;
@@ -30,7 +31,7 @@ export default function HomePage() {
       <EventJsonLd />
       <BreadcrumbJsonLd items={[
         { name: "Accueil", url: "https://qurbaniya.fr" },
-        { name: "Sacrifice Aïd 2026", url: "https://qurbaniya.fr/commander" },
+        { name: `Sacrifice Aïd ${AID_YEAR}`, url: "https://qurbaniya.fr/commander" },
       ]} />
       {/* 1. ACCROCHE — Emotion + CTA principal
            Le Hero inclut maintenant le trust strip horizontal compact

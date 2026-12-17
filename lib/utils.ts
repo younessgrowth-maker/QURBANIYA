@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { CURRENT_YEAR } from "@/lib/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -16,13 +17,17 @@ export function getBaseUrl(): string {
   return process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 }
 
-// Référence client lisible : QRB-2026-<8 hex du uuid>. 8 caractères ≈
+// Référence client lisible : QRB-<saison>-<8 hex du uuid>. 8 caractères ≈
 // 4,3 milliards de combinaisons → non énumérable sur une page publique
 // (recherche vidéo par email + numéro). Avant 2026-06 : 4 caractères ;
 // les confirmations déjà envoyées avec un ref à 4 car. restent reconnues
 // par parseOrderReference (préfixe du même uuid).
-export function orderRef(orderId: string): string {
-  return `QRB-2026-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+// `season` = colonne orders.season (année d'édition de la commande). À
+// passer dès qu'on a la commande sous la main : une commande 2026 doit
+// garder sa référence QRB-2026-… même une fois CURRENT_YEAR passé à 2027.
+// Sans saison connue (commande tout juste créée), on prend l'édition en cours.
+export function orderRef(orderId: string, season?: number | null): string {
+  return `QRB-${season ?? CURRENT_YEAR}-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
 /**

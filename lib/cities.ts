@@ -1,3 +1,4 @@
+import { AID_YEAR } from "@/lib/constants";
 export type CitySlug =
   | "paris"
   | "lyon"
@@ -47,7 +48,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "520 000",
     agglomeration: "1,4 million",
     intro:
-      "Lyon, deuxième aire urbaine de France, abrite une communauté musulmane dynamique répartie entre la ville et son agglomération. À l'approche de l'Aïd al-Adha 2026, la demande pour un sacrifice conforme à la Sounnah explose, et les solutions locales ne suffisent pas toujours.",
+      `Lyon, deuxième aire urbaine de France, abrite une communauté musulmane dynamique répartie entre la ville et son agglomération. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la demande pour un sacrifice conforme à la Sounnah explose, et les solutions locales ne suffisent pas toujours.`,
     challenge:
       "À Lyon, comme dans toute la métropole, sacrifier soi-même est illégal hors abattoir agréé. Les bouchers halal de la Croix-Rousse, de Vaulx-en-Velin ou de Villeurbanne sont saturés à l'approche de l'Aïd. Le sacrifice délégué en ligne permet de contourner cette friction : commande en 2 minutes, sacrifice effectué en votre nom, vidéo nominative envoyée par WhatsApp.",
   },
@@ -58,7 +59,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "490 000",
     agglomeration: "1 million",
     intro:
-      "Toulouse, ville rose et quatrième commune de France, accueille une communauté musulmane forte et active. À l'approche de l'Aïd al-Adha 2026, la question revient chaque année : où trouver un sacrifice conforme, sans devoir gérer la logistique d'un mouton vivant ?",
+      `Toulouse, ville rose et quatrième commune de France, accueille une communauté musulmane forte et active. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la question revient chaque année : où trouver un sacrifice conforme, sans devoir gérer la logistique d'un mouton vivant ?`,
     challenge:
       "À Toulouse, comme partout en France, le sacrifice à domicile est strictement interdit (art. R214-78 du Code rural). Les abattoirs agréés pour l'abattage rituel sont peu nombreux, et les bouchers halal du Mirail, d'Empalot ou de la Reynerie affichent rapidement complet. Le sacrifice délégué en ligne offre une alternative simple et conforme à la Sounnah, sans déplacement ni stockage.",
   },
@@ -80,7 +81,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "235 000",
     agglomeration: "1,06 million",
     intro:
-      "Lille et la métropole lilloise — Roubaix, Tourcoing, Wattrelos — abritent l'une des communautés musulmanes les plus enracinées du Nord. À l'approche de l'Aïd al-Adha 2026, des milliers de familles cherchent chaque année une solution conforme et accessible pour accomplir le sacrifice.",
+      `Lille et la métropole lilloise — Roubaix, Tourcoing, Wattrelos — abritent l'une des communautés musulmanes les plus enracinées du Nord. À l'approche de l'Aïd al-Adha ${AID_YEAR}, des milliers de familles cherchent chaque année une solution conforme et accessible pour accomplir le sacrifice.`,
     challenge:
       "Dans la métropole lilloise, l'accès à un abattoir agréé pratiquant l'abattage rituel est très limité, et les bouchers halal de Roubaix, Wazemmes ou Lille-Sud affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux habitants du Nord une alternative simple : commande en 2 minutes, sacrifice nominatif effectué par notre cheikh, vidéo de preuve par WhatsApp le jour de l'Aïd.",
   },
@@ -102,7 +103,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "260 000",
     agglomeration: "1,2 million",
     intro:
-      "Bordeaux Métropole — incluant Cenon, Lormont, Floirac et Talence — abrite une communauté musulmane en forte croissance. À l'approche de l'Aïd al-Adha 2026, la demande locale pour un sacrifice conforme à la Sounnah dépasse l'offre disponible des bouchers halal et abattoirs agréés.",
+      `Bordeaux Métropole — incluant Cenon, Lormont, Floirac et Talence — abrite une communauté musulmane en forte croissance. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la demande locale pour un sacrifice conforme à la Sounnah dépasse l'offre disponible des bouchers halal et abattoirs agréés.`,
     challenge:
       "En Gironde, les abattoirs pratiquant l'abattage rituel sont rares, et les bouchers halal de Saint-Michel, Bacalan ou de la rive droite affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Bordelais une solution clé en main : commande en 2 minutes, sacrifice effectué en votre nom par notre cheikh, vidéo nominative envoyée par WhatsApp.",
   },
@@ -124,7 +125,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "300 000",
     agglomeration: "500 000",
     intro:
-      "Montpellier, septième commune de France, accueille une communauté musulmane jeune et en croissance, présente notamment dans la Mosson, La Paillade, Petit Bard et Celleneuve. À l'approche de l'Aïd al-Adha 2026, la question du sacrifice conforme et accessible se pose chaque année.",
+      `Montpellier, septième commune de France, accueille une communauté musulmane jeune et en croissance, présente notamment dans la Mosson, La Paillade, Petit Bard et Celleneuve. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la question du sacrifice conforme et accessible se pose chaque année.`,
     challenge:
       "Dans l'Hérault, les abattoirs agréés pour l'abattage rituel sont peu nombreux, et les bouchers halal de la Mosson ou du Petit Bard affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Montpelliérains une alternative simple et conforme : un cheikh diplômé sacrifie en votre nom, vous recevez la vidéo nominative par WhatsApp le jour même.",
   },
@@ -135,7 +136,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "220 000",
     agglomeration: "750 000",
     intro:
-      "Rennes et sa métropole accueillent une communauté musulmane jeune et en croissance, présente notamment au Blosne, à Maurepas et à Villejean. À l'approche de l'Aïd al-Adha 2026, la question d'un sacrifice conforme et accessible se pose chaque année.",
+      `Rennes et sa métropole accueillent une communauté musulmane jeune et en croissance, présente notamment au Blosne, à Maurepas et à Villejean. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la question d'un sacrifice conforme et accessible se pose chaque année.`,
     challenge:
       "En Ille-et-Vilaine, les abattoirs agréés pour l'abattage rituel sont rares, et les bouchers halal du Blosne ou de Maurepas affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Rennais une solution clé en main : commande en 2 minutes, sacrifice nominatif par notre cheikh, vidéo de preuve par WhatsApp le jour de l'Aïd.",
   },
@@ -146,7 +147,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "320 000",
     agglomeration: "1 million",
     intro:
-      "Nantes Métropole abrite une communauté musulmane importante, présente notamment à Malakoff, Bellevue et au Breil. À l'approche de l'Aïd al-Adha 2026, des milliers de familles nantaises cherchent une solution simple pour accomplir le sacrifice sans gérer la logistique d'un mouton vivant.",
+      `Nantes Métropole abrite une communauté musulmane importante, présente notamment à Malakoff, Bellevue et au Breil. À l'approche de l'Aïd al-Adha ${AID_YEAR}, des milliers de familles nantaises cherchent une solution simple pour accomplir le sacrifice sans gérer la logistique d'un mouton vivant.`,
     challenge:
       "En Loire-Atlantique, l'accès à un abattoir agréé pratiquant l'abattage rituel est très limité, et les bouchers halal de Bellevue ou de Malakoff saturent à l'approche de l'Aïd. Sacrifier soi-même est strictement interdit en France. Le sacrifice délégué en ligne permet aux Nantais d'accomplir leur udhiyah en toute sérénité : commande en 2 minutes, sacrifice nominatif par notre cheikh, vidéo de preuve par WhatsApp.",
   },
@@ -157,7 +158,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "160 000",
     agglomeration: "690 000",
     intro:
-      "Grenoble et son agglomération accueillent une communauté musulmane enracinée, marquée par les diasporas maghrébine et comorienne, présente notamment à la Villeneuve, à Mistral et à Échirolles. La demande pour un sacrifice conforme à l'Aïd al-Adha 2026 dépasse l'offre locale.",
+      `Grenoble et son agglomération accueillent une communauté musulmane enracinée, marquée par les diasporas maghrébine et comorienne, présente notamment à la Villeneuve, à Mistral et à Échirolles. La demande pour un sacrifice conforme à l'Aïd al-Adha ${AID_YEAR} dépasse l'offre locale.`,
     challenge:
       "En Isère, les abattoirs agréés pour l'abattage rituel sont peu nombreux, et les bouchers halal de la Villeneuve ou d'Échirolles affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Grenoblois une alternative simple et conforme : un cheikh diplômé sacrifie en votre nom, vous recevez la vidéo nominative par WhatsApp le jour même.",
   },
@@ -179,7 +180,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "170 000",
     agglomeration: "520 000",
     intro:
-      "Saint-Étienne et sa métropole abritent une communauté musulmane enracinée, présente notamment à Montreynaud, au Crêt-de-Roc et à Tarentaize. À l'approche de l'Aïd al-Adha 2026, la demande pour un sacrifice conforme dépasse l'offre locale.",
+      `Saint-Étienne et sa métropole abritent une communauté musulmane enracinée, présente notamment à Montreynaud, au Crêt-de-Roc et à Tarentaize. À l'approche de l'Aïd al-Adha ${AID_YEAR}, la demande pour un sacrifice conforme dépasse l'offre locale.`,
     challenge:
       "Dans la Loire, les abattoirs agréés pour l'abattage rituel sont peu nombreux, et les bouchers halal de Montreynaud ou de Tarentaize affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Stéphanois une alternative simple et conforme : un cheikh diplômé sacrifie en votre nom, vous recevez la vidéo nominative par WhatsApp.",
   },
@@ -201,7 +202,7 @@ export const CITIES: Record<CitySlug, City> = {
     population: "160 000",
     agglomeration: "390 000",
     intro:
-      "Dijon Métropole accueille une communauté musulmane enracinée, présente notamment aux Grésilles, à la Fontaine-d'Ouche et à Chenôve. À l'approche de l'Aïd al-Adha 2026, des familles dijonnaises cherchent chaque année une solution conforme et accessible.",
+      `Dijon Métropole accueille une communauté musulmane enracinée, présente notamment aux Grésilles, à la Fontaine-d'Ouche et à Chenôve. À l'approche de l'Aïd al-Adha ${AID_YEAR}, des familles dijonnaises cherchent chaque année une solution conforme et accessible.`,
     challenge:
       "En Côte-d'Or, les abattoirs agréés pour l'abattage rituel sont rares, et les bouchers halal des Grésilles ou de la Fontaine-d'Ouche affichent complet plusieurs semaines avant l'Aïd. Le sacrifice à domicile reste strictement interdit en France (art. R214-78 du Code rural). Le sacrifice délégué en ligne offre aux Dijonnais une solution clé en main : commande en 2 minutes, sacrifice nominatif par notre cheikh, vidéo de preuve par WhatsApp.",
   },

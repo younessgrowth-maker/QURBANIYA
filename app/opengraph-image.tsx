@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
+import { AID_MONTH_YEAR, AID_YEAR } from "@/lib/constants";
 
 export const runtime = "edge";
-export const alt = "Qurbaniya — Sacrifice Aïd al-Adha 2026 avec vidéo nominative";
+export const alt = `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -69,7 +70,7 @@ export default async function OgImage() {
               color: "#C9A84C",
             }}
           >
-            Aïd al-Adha · Mai 2026
+            Aïd al-Adha · {AID_MONTH_YEAR}
           </div>
           <div
             style={{

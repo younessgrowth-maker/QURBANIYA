@@ -3,17 +3,17 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
-import { AID_DATE, getUrgencyMessage } from "@/lib/constants";
+import { AID_DATE, getUrgencyMessage, AID_DATE_FULL, BOOKING_START_DATE } from "@/lib/constants";
 
 interface StockGaugeProps {
   className?: string;
   variant?: "default" | "compact";
 }
 
-// Période de réservation : du 1er avril 2026 jusqu'au jour de l'Aïd.
+// Période de réservation : de BOOKING_START_DATE jusqu'au jour de l'Aïd.
 // La barre remplit progressivement en fonction de la date réelle — zéro
 // chiffre inventé, la pression temporelle vient uniquement du calendrier.
-const WINDOW_START = new Date("2026-04-01T00:00:00Z");
+const WINDOW_START = BOOKING_START_DATE;
 
 function computeWindowProgress(): { percent: number; daysLeft: number } {
   const now = Date.now();
@@ -78,7 +78,7 @@ export default function StockGauge({
               : "bg-emerald/10 text-emerald"
           )}
         >
-          27 mai 2026
+          {AID_DATE_FULL}
         </span>
       </div>
 

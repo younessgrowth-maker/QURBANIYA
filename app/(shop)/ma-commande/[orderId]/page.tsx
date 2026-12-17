@@ -5,7 +5,7 @@ import { MessageCircle } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { whatsappUrl } from "@/lib/constants";
+import { whatsappUrl, AID_YEAR } from "@/lib/constants";
 import { orderRef } from "@/lib/utils";
 import { buildOrderSteps } from "@/lib/order-status";
 import OrderTimeline from "@/components/orders/OrderTimeline";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Suivi de mon sacrifice",
   description:
-    "Suivez l'avancement de votre sacrifice pour l'Aïd al-Adha 2026 : paiement, sourcing de l'animal, sacrifice, vidéo nominative.",
+    `Suivez l'avancement de votre sacrifice pour l'Aïd al-Adha ${AID_YEAR} : paiement, sourcing de l'animal, sacrifice, vidéo nominative.`,
   robots: { index: false, follow: false }, // page privée par commande
 };
 
@@ -72,7 +72,7 @@ export default async function OrderTrackingPage({
         ? "Pour votre famille"
         : "En sadaqa";
 
-  const ref = orderRef(typed.id);
+  const ref = orderRef(typed.id, typed.season);
 
   return (
     <>
@@ -88,7 +88,7 @@ export default async function OrderTrackingPage({
               Bonjour <span className="text-gold">{typed.prenom}</span>
             </h1>
             <p className="text-text-muted">
-              Voici l&apos;avancement de votre sacrifice pour l&apos;Aïd al-Adha 2026.
+              Voici l&apos;avancement de votre sacrifice pour l&apos;Aïd al-Adha {typed.season ?? AID_YEAR}.
             </p>
           </div>
 

@@ -5,7 +5,7 @@ import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
-import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
+import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import {
   sanitizeReferralCode,
   REFERRAL_DISCOUNT_EUR,
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "Les réservations pour l'Aïd al-Adha 2026 sont closes. La prochaine édition ouvrira début 2027.",
+            `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont closes. La prochaine édition ouvrira début ${NEXT_AID_YEAR}.`,
           code: "aid_closed",
         },
         { status: 403 }
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (inventory && (!inventory.isOpen || inventory.remaining <= 0)) {
       return NextResponse.json(
         {
-          error: "Les réservations pour l'Aïd 2026 sont complètes. Contactez-nous pour être inscrit sur liste d'attente.",
+          error: `Les réservations pour l'Aïd ${AID_YEAR} sont complètes. Contactez-nous pour être inscrit sur liste d'attente.`,
           code: "inventory_full",
         },
         { status: 403 }
@@ -185,8 +185,8 @@ export async function POST(req: NextRequest) {
                   : `Sacrifice ${quantity} Moutons — Qurbaniya`,
               description:
                 quantity === 1
-                  ? `Sacrifice au nom de ${data.sacrifices[0]?.niyyah ?? ""} · Aïd el-Kébir 2026`
-                  : `${quantity} sacrifices · Aïd el-Kébir 2026 · noms : ${data.sacrifices
+                  ? `Sacrifice au nom de ${data.sacrifices[0]?.niyyah ?? ""} · Aïd el-Kébir ${AID_YEAR}`
+                  : `${quantity} sacrifices · Aïd el-Kébir ${AID_YEAR} · noms : ${data.sacrifices
                       .map((s) => s.niyyah)
                       .join(", ")}`,
             },

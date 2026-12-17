@@ -7,7 +7,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, Zap } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
-import { getUrgencyMessage } from "@/lib/constants";
+import { getUrgencyMessage, NEXT_AID_YEAR } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const NAV_LINKS = [
@@ -157,7 +157,7 @@ export default function Header() {
             {/* CTA — bascule en liste d'attente quand sold-out */}
             <Link href="/commander" className="hidden sm:block">
               <Button size="sm" variant="primary">
-                {isSoldOut ? "LISTE D'ATTENTE 2027" : "COMMANDER — 140€"}
+                {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : "COMMANDER — 140€"}
               </Button>
             </Link>
 
@@ -233,7 +233,7 @@ export default function Header() {
               >
                 <Link href="/commander" onClick={() => setOpen(false)}>
                   <Button size="lg" variant="primary">
-                    {isSoldOut ? "LISTE D'ATTENTE 2027" : "COMMANDER MON SACRIFICE — 140€"}
+                    {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : "COMMANDER MON SACRIFICE — 140€"}
                   </Button>
                 </Link>
               </motion.div>

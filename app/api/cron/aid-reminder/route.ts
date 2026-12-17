@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendAidReminder } from "@/lib/resend";
 import type { Order } from "@/types";
+import { aidDay } from "@/lib/constants";
 
 // Cron Vercel — envoie un rappel "sacrifice imminent + confirme WhatsApp"
 // aux commandes payées non encore rappelées.
@@ -19,8 +20,8 @@ import type { Order } from "@/types";
 
 export const dynamic = "force-dynamic";
 
-// Aïd al-Adha 2026 — mercredi 27 mai 2026 (UTC midi pour éviter dérive TZ)
-const AID_DATE = new Date("2026-05-27T12:00:00Z");
+// Jour de l'Aïd (dérivé de lib/constants) à midi UTC pour éviter la dérive TZ.
+const AID_DATE = aidDay(0);
 
 function daysUntilAid(now: Date): number {
   const ms = AID_DATE.getTime() - now.getTime();

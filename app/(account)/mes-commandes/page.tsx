@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import { cn, orderRef } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/types";
+import { CURRENT_YEAR } from "@/lib/constants";
 
 /* ── Status config ── */
 const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> = {
@@ -69,7 +70,7 @@ function StatusTimeline({ status }: { status: string }) {
 /* ── Order Card ── */
 function OrderCard({ order }: { order: Order }) {
   const status = STATUS_MAP[order.payment_status] || STATUS_MAP.pending;
-  const orderNum = orderRef(order.id);
+  const orderNum = orderRef(order.id, order.season);
 
   return (
     <motion.div
@@ -80,7 +81,7 @@ function OrderCard({ order }: { order: Order }) {
       <div className="flex items-start justify-between mb-4">
         <div>
           <h3 className="text-text-primary font-bold flex items-center gap-2">
-            Sacrifice Mouton · Aïd 2026
+            Sacrifice Mouton · Aïd {order.season ?? CURRENT_YEAR}
           </h3>
           <p className="text-text-muted-light text-sm mt-0.5">Commande #{orderNum}</p>
         </div>

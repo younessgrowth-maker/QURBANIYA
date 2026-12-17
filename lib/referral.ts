@@ -1,3 +1,4 @@
+import { AID_YEAR } from "@/lib/constants";
 // ─── Système de parrainage — helpers client-safe ────────────────────
 // Constantes + sanitize + helpers de partage. SANS dépendance Node.
 // La génération du code (qui utilise node:crypto) vit dans
@@ -50,14 +51,14 @@ export function shareUrl(code: string, base = "https://qurbaniya.fr"): string {
 export function shareWhatsAppMessage(code: string, prenom?: string): string {
   const url = shareUrl(code);
   const intro = prenom
-    ? `Salam ! C'est ${prenom}. J'ai commandé mon sacrifice de l'Aïd 2026 sur Qurbaniya — je te recommande, ils sont sérieux.`
-    : `Salam ! Je te recommande Qurbaniya pour ton sacrifice de l'Aïd 2026, ils sont sérieux.`;
+    ? `Salam ! C'est ${prenom}. J'ai commandé mon sacrifice de l'Aïd ${AID_YEAR} sur Qurbaniya — je te recommande, ils sont sérieux.`
+    : `Salam ! Je te recommande Qurbaniya pour ton sacrifice de l'Aïd ${AID_YEAR}, ils sont sérieux.`;
   return `${intro} Avec mon code, tu as -${REFERRAL_DISCOUNT_EUR}€ sur ta commande : ${url}`;
 }
 
 /** Sujet email pour partage. */
 export function shareEmailSubject(): string {
-  return `Mon code pour ton sacrifice de l'Aïd 2026 (-${REFERRAL_DISCOUNT_EUR}€)`;
+  return `Mon code pour ton sacrifice de l'Aïd ${AID_YEAR} (-${REFERRAL_DISCOUNT_EUR}€)`;
 }
 
 /** Corps email pour partage. */
@@ -66,7 +67,7 @@ export function shareEmailBody(code: string, prenom?: string): string {
   const sig = prenom ? `\n\n${prenom}` : "";
   return `Salam,
 
-J'ai commandé mon sacrifice de l'Aïd al-Adha 2026 sur Qurbaniya — sacrifice conforme à la Sounnah à Madagascar, vidéo nominative envoyée par WhatsApp, distribution aux familles dans le besoin.
+J'ai commandé mon sacrifice de l'Aïd al-Adha ${AID_YEAR} sur Qurbaniya — sacrifice conforme à la Sounnah à Madagascar, vidéo nominative envoyée par WhatsApp, distribution aux familles dans le besoin.
 
 Si tu n'as pas encore commandé ton mouton, voici mon code : ${code}
 Tu auras -${REFERRAL_DISCOUNT_EUR}€ sur ta commande en l'utilisant.

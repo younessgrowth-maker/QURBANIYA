@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AID_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Page introuvable — Qurbaniya",
-  description: "La page que vous cherchez n'existe pas. Découvrez nos offres de sacrifice pour l'Aïd al-Adha 2026.",
+  description: `La page que vous cherchez n'existe pas. Découvrez nos offres de sacrifice pour l'Aïd al-Adha ${AID_YEAR}.`,
 };
 
 export default function NotFound() {
@@ -16,7 +17,7 @@ export default function NotFound() {
         </h1>
         <p className="text-text-muted mb-8 leading-relaxed">
           La page que vous cherchez n&apos;existe pas ou a été déplacée.
-          Découvrez nos offres de sacrifice pour l&apos;Aïd al-Adha 2026.
+          Découvrez nos offres de sacrifice pour l&apos;Aïd al-Adha {AID_YEAR}.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link

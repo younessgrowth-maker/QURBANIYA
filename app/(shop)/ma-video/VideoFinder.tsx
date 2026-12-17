@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Video, Download, AlertCircle, MessageCircle } from "lucide-react";
-import { whatsappUrl } from "@/lib/constants";
+import { whatsappUrl, AID_YEAR } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { OrderStep } from "@/lib/order-status";
 import OrderTimeline from "@/components/orders/OrderTimeline";
@@ -74,7 +74,7 @@ export default function VideoFinder() {
             required
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="QRB-2026-XXXXXXXX"
+            placeholder={`QRB-${AID_YEAR}-XXXXXXXX`}
             className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 font-mono uppercase text-text-primary focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-colors placeholder:font-mono placeholder:normal-case"
           />
           <p className="text-xs text-text-muted-light mt-1.5">

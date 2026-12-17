@@ -1,3 +1,4 @@
+import { AID_DATE_LONG, AID_YEAR } from "@/lib/constants";
 // ─── Helpers WhatsApp via Whapi.cloud ────────────────────────────────
 // Whapi expose une API REST simple : POST /messages/text avec un token
 // Bearer. Le compte WhatsApp utilisé est celui connecté côté Whapi via
@@ -73,7 +74,7 @@ export function abandonedCartMessage(prenom: string, resumeUrl: string): string 
 
 Tu as commencé une commande pour le sacrifice de l'Aïd al-Adha sur Qurbaniya mais le paiement n'a pas été finalisé.
 
-L'Aïd c'est le mercredi 27 mai 2026, in sha Allah. Il reste encore des places mais elles partent vite.
+L'Aïd c'est le ${AID_DATE_LONG}, in sha Allah. Il reste encore des places mais elles partent vite.
 
 👉 Reprends ton paiement directement :
 ${resumeUrl}
@@ -133,7 +134,7 @@ Taqabbal Allahou minna wa minkoum.
 export function referralLaunchMessage(prenom: string, code: string): string {
   return `Salam ${prenom} 🌙
 
-On a lancé le programme parrainage Qurbaniya pour l'Aïd 2026 (un email t'a aussi été envoyé, au cas où tu serais passé à côté).
+On a lancé le programme parrainage Qurbaniya pour l'Aïd ${AID_YEAR} (un email t'a aussi été envoyé, au cas où tu serais passé à côté).
 
 🎁 Ton code : *${code}*
 

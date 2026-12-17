@@ -4,6 +4,17 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import type { City } from "@/lib/cities";
+import {
+  AID_DATE_FULL,
+  AID_DATE_LONG,
+  AID_DATE_WEEKDAY,
+  AID_YEAR,
+  ORDER_CUTOFF_LABEL,
+  ARAFAT_DATE_SHORT,
+  TASHRIQ_RANGE_LABEL,
+  SACRIFICE_RANGE_LABEL,
+  AID_DATE_ISO,
+} from "@/lib/constants";
 
 export default function CityLanding({ city }: { city: City }) {
   return (
@@ -16,13 +27,13 @@ export default function CityLanding({ city }: { city: City }) {
           {/* Hero */}
           <section className="text-center mb-12 mt-4">
             <span className="text-gold text-xs font-bold uppercase tracking-[0.2em] mb-3 block font-inter">
-              Aïd al-Adha 2026 · {city.region}
+              Aïd al-Adha {AID_YEAR} · {city.region}
             </span>
             <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-5">
-              Sacrifice mouton de l&apos;Aïd al-Adha 2026 à <span className="text-gold">{city.name}</span>
+              Sacrifice mouton de l&apos;Aïd al-Adha {AID_YEAR} à <span className="text-gold">{city.name}</span>
             </h1>
             <p className="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
-              Habitant·e à <strong className="text-text-primary">{city.name}</strong> ? Accomplissez votre sacrifice de l&apos;Aïd al-Adha 2026 sans contrainte logistique. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
+              Habitant·e à <strong className="text-text-primary">{city.name}</strong> ? Accomplissez votre sacrifice de l&apos;Aïd al-Adha {AID_YEAR} sans contrainte logistique. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
             </p>
             <Link
               href="/commander"
@@ -37,7 +48,7 @@ export default function CityLanding({ city }: { city: City }) {
             <div className="flex items-start gap-3">
               <Calendar className="text-gold flex-shrink-0 mt-1" size={22} />
               <div>
-                <h2 className="text-base font-bold text-text-primary mb-1">L&apos;Aïd al-Adha 2026 tombe le mercredi 27 mai 2026</h2>
+                <h2 className="text-base font-bold text-text-primary mb-1">L&apos;Aïd al-Adha {AID_YEAR} tombe le {AID_DATE_LONG}</h2>
                 <p className="text-sm text-text-muted leading-relaxed">
                   Pour les habitants de {city.name} et de la {city.region}, la date du sacrifice est la même qu&apos;ailleurs en France. Réservez tôt : chaque année, les places s&apos;épuisent à l&apos;approche de l&apos;Aïd. <Link href="/blog/date-aid-al-adha-2026" className="text-gold hover:underline">Voir le calendrier complet</Link>.
                 </p>
@@ -105,7 +116,7 @@ export default function CityLanding({ city }: { city: City }) {
               <li className="flex gap-4">
                 <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gold/15 text-gold text-sm font-bold flex items-center justify-center">3</span>
                 <div>
-                  <p className="font-bold text-text-primary text-sm mb-1">Sacrifice le 27 mai 2026</p>
+                  <p className="font-bold text-text-primary text-sm mb-1">Sacrifice le {AID_DATE_FULL}</p>
                   <p className="text-text-muted text-sm leading-relaxed">Votre mouton est sacrifié en votre nom le jour de l&apos;Aïd, par un cheikh diplômé.</p>
                 </div>
               </li>
@@ -173,11 +184,11 @@ export default function CityLanding({ city }: { city: City }) {
 
               <details className="group bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
                 <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between text-sm">
-                  Quand dois-je commander pour l&apos;Aïd 2026 depuis {city.name} ?
+                  Quand dois-je commander pour l&apos;Aïd {AID_YEAR} depuis {city.name} ?
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Au plus tard <strong className="text-text-primary">la nuit du 26 au 27 mai 2026 à 3h du matin</strong> (quelques heures avant le sacrifice). Mais nous recommandons de réserver le plus tôt possible : chaque année, les places s&apos;épuisent dans la dernière semaine.
+                  Au plus tard <strong className="text-text-primary">{ORDER_CUTOFF_LABEL}</strong> (quelques heures avant le sacrifice). Mais nous recommandons de réserver le plus tôt possible : chaque année, les places s&apos;épuisent dans la dernière semaine.
                 </p>
               </details>
 
@@ -187,7 +198,7 @@ export default function CityLanding({ city }: { city: City }) {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">140€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix 2026</Link>.
+                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">140€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix {AID_YEAR}</Link>.
                 </p>
               </details>
             </div>
@@ -198,10 +209,10 @@ export default function CityLanding({ city }: { city: City }) {
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
               <li><Link href="/commander" className="text-text-primary hover:text-gold transition-colors">→ Commander mon sacrifice (140€ tout inclus)</Link></li>
-              <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha 2026 : c&apos;est le mercredi 27 mai</Link></li>
-              <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûte un mouton de l&apos;Aïd 2026 en France ?</Link></li>
+              <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR} : c&apos;est le {AID_DATE_WEEKDAY}</Link></li>
+              <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûte un mouton de l&apos;Aïd {AID_YEAR} en France ?</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
-              <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ FAQ Aïd al-Adha 2026</Link></li>
+              <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ FAQ Aïd al-Adha {AID_YEAR}</Link></li>
             </ul>
           </section>
         </div>
@@ -234,7 +245,7 @@ export function CityFaqJsonLd({ city }: { city: City }) {
       },
       {
         "@type": "Question",
-        name: `Combien coûte un mouton de l'Aïd al-Adha 2026 à ${city.name} ?`,
+        name: `Combien coûte un mouton de l'Aïd al-Adha ${AID_YEAR} à ${city.name} ?`,
         acceptedAnswer: {
           "@type": "Answer",
           text: `Avec Qurbaniya, le prix est de 140€ tout inclus, partout en France. Cela couvre l'achat de l'animal, l'abattage rituel, la vidéo nominative et la distribution de la viande. Les autres options à ${city.name} (boucherie halal, mouton vivant + abattoir) coûtent généralement entre 200€ et 450€.`,
@@ -242,10 +253,10 @@ export function CityFaqJsonLd({ city }: { city: City }) {
       },
       {
         "@type": "Question",
-        name: `Quand l'Aïd al-Adha 2026 tombe-t-il à ${city.name} ?`,
+        name: `Quand l'Aïd al-Adha ${AID_YEAR} tombe-t-il à ${city.name} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `L'Aïd al-Adha 2026 tombe le mercredi 27 mai 2026, partout en France et donc à ${city.name}. Le jour d'Arafat est le 26 mai et les jours de tachriq vont du 28 au 30 mai. Le sacrifice est valide du 27 au 30 mai inclus.`,
+          text: `L'Aïd al-Adha ${AID_YEAR} tombe le ${AID_DATE_LONG}, partout en France et donc à ${city.name}. Le jour d'Arafat est le ${ARAFAT_DATE_SHORT} et les jours de tachriq vont ${TASHRIQ_RANGE_LABEL}. Le sacrifice est valide ${SACRIFICE_RANGE_LABEL} inclus.`,
         },
       },
     ],
@@ -263,8 +274,8 @@ export function CityServiceJsonLd({ city }: { city: City }) {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: `Sacrifice mouton Aïd al-Adha 2026 — ${city.name}`,
-    description: `Service de sacrifice délégué en ligne pour l'Aïd al-Adha 2026, accessible aux habitants de ${city.name} (${city.region}). Vidéo nominative, conforme à la Sounnah, 140€ tout inclus.`,
+    name: `Sacrifice mouton Aïd al-Adha ${AID_YEAR} — ${city.name}`,
+    description: `Service de sacrifice délégué en ligne pour l'Aïd al-Adha ${AID_YEAR}, accessible aux habitants de ${city.name} (${city.region}). Vidéo nominative, conforme à la Sounnah, 140€ tout inclus.`,
     provider: {
       "@type": "Organization",
       name: "Qurbaniya",
@@ -280,7 +291,7 @@ export function CityServiceJsonLd({ city }: { city: City }) {
       price: "140",
       priceCurrency: "EUR",
       availability: "https://schema.org/LimitedAvailability",
-      validThrough: "2026-05-27",
+      validThrough: AID_DATE_ISO,
     },
   };
 

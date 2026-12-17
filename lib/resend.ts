@@ -8,6 +8,8 @@ import {
 } from "@/lib/referral";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR } from "@/lib/constants";
+import { orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
  *
@@ -147,7 +149,7 @@ function stepItem(num: string, title: string, text: string): string {
 
 /* ── Helper: référence commande ── */
 function orderRef(order: Order): string {
-  return `QRB-2026-${order.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+  return formatOrderRef(order.id, order.season);
 }
 
 /* ── Helper: bloc parrainage (email confirmation) ── */
@@ -359,8 +361,8 @@ export async function sendOrderConfirmation(order: Order) {
     to: order.email,
     headers: unsubscribeHeaders(order.email),
     subject: qty > 1
-      ? `✅ Vos ${qty} sacrifices Aïd 2026 sont confirmés — Qurbaniya`
-      : `✅ Votre sacrifice Aïd 2026 est confirmé — Qurbaniya`,
+      ? `✅ Vos ${qty} sacrifices Aïd ${AID_YEAR} sont confirmés — Qurbaniya`
+      : `✅ Votre sacrifice Aïd ${AID_YEAR} est confirmé — Qurbaniya`,
     html,
   });
 
@@ -387,7 +389,7 @@ export async function sendOrderConfirmation(order: Order) {
         </h1>
         <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
           <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert un sacrifice
-          de l'Aïd al-Adha 2026 via Qurbaniya — qu'Allah récompense cette générosité.
+          de l'Aïd al-Adha ${AID_YEAR} via Qurbaniya — qu'Allah récompense cette générosité.
         </p>
         ${personalMessage ? `
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
@@ -397,7 +399,7 @@ export async function sendOrderConfirmation(order: Order) {
           </td></tr>
         </table>` : ""}
         <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
-          Le sacrifice est programmé pour le <strong>mercredi 27 mai 2026</strong>,
+          Le sacrifice est programmé pour le <strong>${AID_DATE_LONG}</strong>,
           jour de l'Aïd. Vous recevrez la vidéo nominative directement sur cet
           email dans les 48 heures suivantes.
         </p>
@@ -410,7 +412,7 @@ export async function sendOrderConfirmation(order: Order) {
         from: FROM,
         to: order.recipient_email,
         headers: unsubscribeHeaders(order.recipient_email),
-        subject: `🎁 ${esc(order.prenom)} vous offre un sacrifice Aïd 2026`,
+        subject: `🎁 ${esc(order.prenom)} vous offre un sacrifice Aïd ${AID_YEAR}`,
         html: giftHtml,
       });
       console.log("Email gift recipient sent:", giftResult.data?.id ?? "ok");
@@ -612,7 +614,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
       ${introSentence}
-      Aïd 2026 approche (le 27 mai) et les places se remplissent vite.
+      Aïd ${AID_YEAR} approche (le ${AID_DATE_SHORT}) et les places se remplissent vite.
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">
@@ -620,7 +622,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
         <p style="margin:0 0 12px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Récap de votre commande</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${qty > 1 ? `${qty} sacrifices mouton` : "Sacrifice mouton"} — Aïd 2026</td>
+            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${qty > 1 ? `${qty} sacrifices mouton` : "Sacrifice mouton"} — Aïd ${AID_YEAR}</td>
             <td style="color:#1A1A18;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">${qty > 1 ? `${qty} × ${fmt(order.amount)}` : fmt(order.amount)}</td>
           </tr>
           ${discount > 0 ? `
@@ -687,7 +689,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `${esc(order.prenom)}, votre sacrifice Aïd 2026 vous attend`,
+    subject: `${esc(order.prenom)}, votre sacrifice Aïd ${AID_YEAR} vous attend`,
     html,
   });
 
@@ -828,7 +830,7 @@ export async function sendReviewRequest(order: Order) {
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `⭐ Un retour rapide sur votre Aïd 2026 ? — Qurbaniya`,
+    subject: `⭐ Un retour rapide sur votre Aïd ${AID_YEAR} ? — Qurbaniya`,
     html,
     replyTo: SUPPORT_EMAIL,
   });
@@ -912,7 +914,7 @@ export async function sendReferralLaunchEmail(order: Order) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-left:4px solid #B8860B;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;">
-          L'Aïd al-Adha 2026 est dans quelques jours. Chaque sacrifice supplémentaire = une famille nourrie de plus à Madagascar. Votre partage compte.
+          L'Aïd al-Adha ${AID_YEAR} est dans quelques jours. Chaque sacrifice supplémentaire = une famille nourrie de plus à Madagascar. Votre partage compte.
         </p>
       </td></tr>
     </table>
@@ -991,7 +993,7 @@ export async function sendAidReminder(order: Order) {
     </h1>
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      L'Aïd al-Adha sera célébré le <strong style="color:#1A1A18;">mercredi 27 mai 2026</strong>, in sha Allah. ${introSentence}
+      L'Aïd al-Adha sera célébré le <strong style="color:#1A1A18;">${AID_DATE_LONG}</strong>, in sha Allah. ${introSentence}
     </p>
 
     <!-- Récap commande -->
@@ -1003,7 +1005,7 @@ export async function sendAidReminder(order: Order) {
           ${qty > 1 ? `<strong>Nombre de moutons&nbsp;:</strong> ${qty}<br>` : ""}
           ${niyyahsBlock}
           ${giftLine}
-          <strong>Date du sacrifice&nbsp;:</strong> mercredi 27 mai 2026
+          <strong>Date du sacrifice&nbsp;:</strong> ${AID_DATE_LONG}
         </p>
       </td></tr>
     </table>
@@ -1015,7 +1017,7 @@ export async function sendAidReminder(order: Order) {
           📱 Confirmez votre numéro WhatsApp
         </p>
         <p style="margin:0 0 4px;color:#1B4332;font-size:13px;line-height:1.6;">
-          La vidéo nominative de votre sacrifice vous sera envoyée par WhatsApp une fois le sacrifice accompli — nous visons le 27 mai (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Vérifiez que votre numéro est correct&nbsp;:
+          La vidéo nominative de votre sacrifice vous sera envoyée par WhatsApp une fois le sacrifice accompli — nous visons le ${AID_DATE_SHORT} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Vérifiez que votre numéro est correct&nbsp;:
         </p>
         <p style="margin:8px 0 0;color:#1A1A18;font-size:15px;font-weight:bold;font-family:monospace;">
           ${order.telephone || "—"}
@@ -1028,7 +1030,7 @@ export async function sendAidReminder(order: Order) {
 
     <!-- Étapes restantes -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-      ${stepItem("1", "Jour de l'Aïd — 27 mai", qty > 1 ? `Le cheikh effectue ${qty > 1 ? `vos ${qty} sacrifices` : "votre sacrifice"} en votre nom, dans le respect total de la Sunnah.` : "Le cheikh effectue le sacrifice en votre nom, dans le respect total de la Sunnah.")}
+      ${stepItem("1", `Jour de l'Aïd — ${AID_DATE_SHORT}`, qty > 1 ? `Le cheikh effectue ${qty > 1 ? `vos ${qty} sacrifices` : "votre sacrifice"} en votre nom, dans le respect total de la Sunnah.` : "Le cheikh effectue le sacrifice en votre nom, dans le respect total de la Sunnah.")}
       ${stepItem("2", qty > 1 ? "Vidéos nominatives" : "Vidéo nominative", qty > 1 ? `Vous recevez vos ${qty} vidéos par WhatsApp une fois les sacrifices accomplis — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.` : "Vous la recevez par WhatsApp une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.")}
     </table>
 
@@ -1049,8 +1051,8 @@ export async function sendAidReminder(order: Order) {
     to: order.email,
     headers: unsubscribeHeaders(order.email),
     subject: qty > 1
-      ? `🐑 ${esc(order.prenom)}, vos ${qty} sacrifices du 27 mai approchent`
-      : `🐑 ${esc(order.prenom)}, votre sacrifice du 27 mai approche`,
+      ? `🐑 ${esc(order.prenom)}, vos ${qty} sacrifices du ${AID_DATE_SHORT} approchent`
+      : `🐑 ${esc(order.prenom)}, votre sacrifice du ${AID_DATE_SHORT} approche`,
     html,
     replyTo: SUPPORT_EMAIL,
   });
