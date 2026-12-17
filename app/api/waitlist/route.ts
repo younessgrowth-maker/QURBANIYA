@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { CURRENT_YEAR } from "@/lib/constants";
+import { escapeLike } from "@/lib/utils";
+import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -30,6 +32,14 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const data = schema.parse(body);
+
+    if (await isRateLimited(`waitlist:ip:${getClientIp(req)}`, 10, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { ok: false, error: "Trop de tentatives. Réessayez dans quelques minutes." },
+        { status: 429 }
+      );
+    }
+
     const supabase = createServiceRoleClient();
 
     // Dédup soft : on regarde si on a déjà cet email pour l'année en cours
@@ -37,11 +47,14 @@ export async function POST(req: Request) {
       .from("waitlist")
       .select("id")
       .eq("year", CURRENT_YEAR)
-      .ilike("email", data.email)
+      .ilike("email", escapeLike(data.email))
+      .limit(1)
       .maybeSingle();
 
+    // Réponse identique que l'email soit déjà inscrit ou non : sinon
+    // l'endpoint permettrait de tester si une adresse est sur la liste.
     if (existing) {
-      return NextResponse.json({ ok: true, already: true });
+      return NextResponse.json({ ok: true });
     }
 
     const { error } = await supabase.from("waitlist").insert({
@@ -55,7 +68,7 @@ export async function POST(req: Request) {
     if (error) {
       console.error("waitlist insert failed", error);
       return NextResponse.json(
-        { ok: false, error: "Erreur d'enregistrement. Réessaie dans quelques instants." },
+        { ok: false, error: "Erreur d'enregistrement. Réessayez dans quelques instants." },
         { status: 500 }
       );
     }
@@ -64,7 +77,7 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof z.ZodError) {
       return NextResponse.json(
-        { ok: false, error: "Vérifie ton prénom et ton email." },
+        { ok: false, error: "Vérifiez votre prénom et votre email." },
         { status: 400 }
       );
     }

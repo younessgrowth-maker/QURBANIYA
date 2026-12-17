@@ -8,6 +8,7 @@ import { fetchPulseStats } from "@/lib/pulse-stats";
 import { buildForecast, type ForecastResult } from "@/lib/forecasting";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AID_DATE, CURRENT_YEAR } from "@/lib/constants";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -139,7 +140,9 @@ function LoadingSkeleton() {
   );
 }
 
-export default function AdminAnalyticsPage() {
+export default async function AdminAnalyticsPage() {
+  await requireAdmin("/admin/analytics");
+
   return (
     <div>
       <div className="mb-6 flex items-start justify-between flex-wrap gap-3">

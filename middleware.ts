@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdminEmail } from "@/lib/admin";
 
 const PROTECTED_ROUTES = ["/mes-commandes", "/admin"];
 
@@ -102,6 +103,12 @@ export async function middleware(request: NextRequest) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  // /admin : être connecté ne suffit pas, il faut être dans la whitelist.
+  // Défense en profondeur : chaque page admin revérifie (lib/admin-guard.ts).
+  if (pathname.startsWith("/admin") && !isAdminEmail(user.email)) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return response;

@@ -12,6 +12,7 @@ import AnalyticsSection from "@/components/admin/AnalyticsSection";
 import { fetchAnalyticsSummary, EMPTY_ANALYTICS } from "@/lib/analytics-queries";
 import { STATS, CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import type { Order, Inventory } from "@/types";
+import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +84,8 @@ async function fetchData(): Promise<{
 }
 
 export default async function AdminDashboardPage() {
+  await requireAdmin("/admin");
+
   const [{ orders, inventory, affiliates }, analytics] = await Promise.all([
     fetchData(),
     fetchAnalyticsSummary().catch(() => EMPTY_ANALYTICS),

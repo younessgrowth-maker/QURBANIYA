@@ -12,6 +12,7 @@ import {
 } from "@/lib/referral";
 import { computeSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
+import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   // Déclarés en portée fonction pour que le catch puisse relâcher une
@@ -36,6 +37,23 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const data = orderSchema.parse(body);
+
+    // Anti-abus : chaque appel crée une session Stripe live et une ligne
+    // `pending` que le cron de relance emailera ensuite. Seuils larges pour
+    // ne jamais gêner un vrai client (réseau partagé, plusieurs essais).
+    const ip = getClientIp(req);
+    if (
+      (await isRateLimited(`orders:ip:${ip}`, 30, 10 * 60 * 1000)) ||
+      (await isRateLimited(`orders:email:${data.email}`, 8, 60 * 60 * 1000))
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Trop de tentatives en peu de temps. Réessayez dans quelques minutes ou contactez-nous sur WhatsApp.",
+        },
+        { status: 429 }
+      );
+    }
 
     // Garde-fou : refuser la commande si les réservations sont closes ou complètes.
     // Fail-open si Supabase injoignable (inventory null) — on préfère accepter une

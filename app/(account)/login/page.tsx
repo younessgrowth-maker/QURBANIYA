@@ -8,6 +8,7 @@ import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import Button from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { safeRedirectPath } from "@/lib/utils";
 
 export default function LoginPage() {
   return (
@@ -22,7 +23,7 @@ function LoginContent() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/mes-commandes";
+  const redirect = safeRedirectPath(searchParams.get("redirect"));
   const callbackError = searchParams.get("error") === "auth";
   const [error, setError] = useState(
     callbackError ? "Le lien de connexion a expiré ou est invalide. Veuillez en demander un nouveau." : ""

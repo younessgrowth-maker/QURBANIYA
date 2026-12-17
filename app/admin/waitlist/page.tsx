@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
-import { isAdminEmail } from "@/lib/admin";
-import { redirect } from "next/navigation";
+import { createServiceRoleClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import { Users, Mail, Phone, Download, ArrowLeft } from "lucide-react";
 
 // ─── Liste d'attente Aïd 2027 ────────────────────────────────────────────
@@ -23,12 +22,7 @@ type WaitlistRow = {
 };
 
 export default async function AdminWaitlistPage() {
-  // Auth admin
-  const authClient = createServerSupabaseClient();
-  const { data: { user } } = await authClient.auth.getUser();
-  if (!user || !isAdminEmail(user.email)) {
-    redirect("/login?redirect=/admin/waitlist");
-  }
+  await requireAdmin("/admin/waitlist");
 
   const supabase = createServiceRoleClient();
   const { data: rows } = await supabase
