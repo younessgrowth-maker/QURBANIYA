@@ -6,6 +6,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 import Card from "@/components/ui/Card";
 import InlineCTA from "@/components/ui/InlineCTA";
 import type { LucideIcon } from "lucide-react";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 const easeOutExpo = [0.16, 1, 0.3, 1] as const;
 
@@ -107,7 +108,7 @@ export default function ProblemSolution() {
 
         <InlineCTA
           variant="primary"
-          text="Accomplir mon sacrifice — 140€"
+          text={`Accomplir mon sacrifice — ${PRICE_AMOUNT}€`}
           subtitle="Simple, conforme et traçable."
         />
       </div>

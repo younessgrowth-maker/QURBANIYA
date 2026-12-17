@@ -7,7 +7,7 @@ import "./globals.css";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 import Tracker from "@/components/analytics/Tracker";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
-import { AID_YEAR } from "@/lib/constants";
+import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: "%s | Qurbaniya",
   },
   description:
-    `Déléguez votre sacrifice de l'Aïd al-Adha ${AID_YEAR}. Mouton sacrifié en votre nom à Madagascar, conforme à la Sunnah, preuve vidéo nominative. 140€ tout compris.`,
+    `Déléguez votre sacrifice de l'Aïd al-Adha ${AID_YEAR}. Mouton sacrifié en votre nom à Madagascar, conforme à la Sunnah, preuve vidéo nominative. ${PRICE_AMOUNT}€ tout compris.`,
   keywords: [
     `sacrifice aid ${AID_YEAR}`,
     "mouton aid en ligne",
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
-      "Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par WhatsApp, à partir de 140€.",
+      `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par WhatsApp, à partir de ${PRICE_AMOUNT}€.`,
     url: "https://qurbaniya.fr",
     siteName: "Qurbaniya",
     locale: "fr_FR",
@@ -67,18 +67,12 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative`,
     description:
-      "Déléguez votre sacrifice en toute confiance. Vidéo nominative, conforme à la Sounnah, à partir de 140€.",
+      `Déléguez votre sacrifice en toute confiance. Vidéo nominative, conforme à la Sounnah, à partir de ${PRICE_AMOUNT}€.`,
   },
-  alternates: {
-    canonical: "https://qurbaniya.fr",
-    languages: {
-      "fr-FR": "https://qurbaniya.fr",
-      "en": "https://qurbaniya.fr/en",
-      "ar": "https://qurbaniya.fr/ar",
-      "tr": "https://qurbaniya.fr/tr",
-      "x-default": "https://qurbaniya.fr",
-    },
-  },
+  // Pas de `alternates` ici : défini dans le layout racine, il serait hérité
+  // par toutes les pages sans canonical propre, qui se déclareraient alors
+  // comme des doublons de l'accueil. La canonical et les hreflang de
+  // l'accueil sont dans app/(marketing)/page.tsx.
   robots: {
     index: true,
     follow: true,
@@ -114,16 +108,11 @@ export default async function RootLayout({
         {/* Preconnect to critical origins */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://images.unsplash.com" />
         {/* DNS prefetch for non-critical origins */}
         <link rel="dns-prefetch" href="https://wa.me" />
-        {/* Preload hero image for LCP optimization */}
-        <link
-          rel="preload"
-          as="image"
-          href="https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=1600&q=80"
-          fetchPriority="high"
-        />
+        {/* L'image du hero est préchargée par next/image (`priority`) sur
+            l'accueil : pas de préchargement manuel ici, il téléchargeait
+            l'original Unsplash sur toutes les pages sans jamais servir. */}
         <meta name="theme-color" content="#1B4332" />
       </head>
       <body className="antialiased">

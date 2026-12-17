@@ -11,7 +11,7 @@ import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import type { LucideIcon } from "lucide-react";
-import { NEXT_AID_YEAR } from "@/lib/constants";
+import { NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 // ─── Lecture du cookie qrb_ref posé par le middleware ─────────────
 function readReferralCookie(): string {
@@ -461,7 +461,7 @@ export default function OrderForm() {
                 </div>
                 <div className="mt-3 pt-2 border-t border-current/15">
                   <span className="text-lg font-black tabular-nums">
-                    {pack.qty * 140}€
+                    {pack.qty * PRICE_AMOUNT}€
                   </span>
                   {pack.qty > 1 && (
                     <span
@@ -469,7 +469,7 @@ export default function OrderForm() {
                         selected ? "text-white/70" : "text-text-muted-light"
                       }`}
                     >
-                      {pack.qty} × 140€
+                      {pack.qty} × {PRICE_AMOUNT}€
                     </span>
                   )}
                 </div>
@@ -812,7 +812,7 @@ export default function OrderForm() {
         <div className="mt-3 flex items-center justify-between p-3 rounded-lg bg-bg-secondary border border-gold/20">
           <span className="text-sm text-text-muted">
             {quantity > 1
-              ? `Total · ${quantity} moutons à 140€`
+              ? `Total · ${quantity} moutons à ${PRICE_AMOUNT}€`
               : "Total"}
             {referralState.status === "valid" && (
               <span className="text-text-muted-light">
@@ -825,11 +825,11 @@ export default function OrderForm() {
           <span className="font-bold text-text-primary text-lg tabular-nums">
             {referralState.status === "valid" && (
               <span className="text-text-muted-light line-through mr-2 font-normal text-sm">
-                {quantity * 140}€
+                {quantity * PRICE_AMOUNT}€
               </span>
             )}
             <span className={referralState.status === "valid" ? "text-emerald" : ""}>
-              {quantity * 140 - (referralState.status === "valid" ? referralState.discountEur : 0)}€
+              {quantity * PRICE_AMOUNT - (referralState.status === "valid" ? referralState.discountEur : 0)}€
             </span>
           </span>
         </div>
@@ -878,7 +878,7 @@ export default function OrderForm() {
           ) : (
             <Button type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
               {(() => {
-                const baseTotal = quantity * 140;
+                const baseTotal = quantity * PRICE_AMOUNT;
                 const finalTotal =
                   baseTotal -
                   (referralState.status === "valid"

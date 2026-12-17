@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ProductJsonLd, EventJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Hero from "@/components/sections/Hero";
 import TrustBar from "@/components/ui/TrustBar";
@@ -12,7 +13,6 @@ import ComparisonTable from "@/components/sections/ComparisonTable";
 import Offer from "@/components/sections/Offer";
 import ImpactCalculator from "@/components/ui/ImpactCalculator";
 import CertificatePreview from "@/components/ui/CertificatePreview";
-// import SacrificeQuiz from "@/components/ui/SacrificeQuiz";
 import WhyActNow from "@/components/sections/WhyActNow";
 import FAQ from "@/components/sections/FAQ";
 import CTAFinal from "@/components/sections/CTAFinal";
@@ -23,6 +23,22 @@ function Divider() {
 }
 
 export const revalidate = 60;
+
+// Canonical et hreflang propres à l'accueil (le reste des métadonnées vient
+// du layout racine).
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "https://qurbaniya.fr",
+    languages: {
+      "fr-FR": "https://qurbaniya.fr",
+      en: "https://qurbaniya.fr/en",
+      ar: "https://qurbaniya.fr/ar",
+      tr: "https://qurbaniya.fr/tr",
+      es: "https://qurbaniya.fr/es",
+      "x-default": "https://qurbaniya.fr",
+    },
+  },
+};
 
 export default function HomePage() {
   return (

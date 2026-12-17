@@ -7,7 +7,7 @@ import { Lock, Zap, ArrowDown, Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
-import { getUrgencyMessage, AID_MONTH_YEAR, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { getUrgencyMessage, AID_MONTH_YEAR, AID_YEAR, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 interface HeroProps {
@@ -120,7 +120,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 mb-5">
               <Link href="/commander">
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto uppercase glow-pulse">
-                  {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : `RÉSERVER MON SACRIFICE — 140€`}
+                  {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : `RÉSERVER MON SACRIFICE — ${PRICE_AMOUNT}€`}
                 </Button>
               </Link>
               <Link href="#comment-ca-marche">

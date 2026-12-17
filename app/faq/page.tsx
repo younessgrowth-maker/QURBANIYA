@@ -4,12 +4,12 @@ import Footer from "@/components/layout/Footer";
 import FAQ from "@/components/sections/FAQ";
 import { FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: `FAQ Aïd al-Adha ${AID_YEAR} — Sacrifice mouton en ligne (conformité, vidéo, prix)`,
   description:
-    `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative WhatsApp, paiement sécurisé, annulation, distribution de la viande. 140€ tout inclus.`,
+    `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative WhatsApp, paiement sécurisé, annulation, distribution de la viande. ${PRICE_AMOUNT}€ tout inclus.`,
   keywords: [
     `faq aid al adha ${AID_YEAR}`,
     "questions sacrifice aid",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `FAQ Aïd al-Adha ${AID_YEAR} — Sacrifice mouton en ligne | Qurbaniya`,
     description:
-      `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne : conformité, vidéo nominative WhatsApp, paiement, annulation. 140€ tout inclus.`,
+      `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne : conformité, vidéo nominative WhatsApp, paiement, annulation. ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/faq",
   },
 };

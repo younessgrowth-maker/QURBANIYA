@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { AID_YEAR, aidDateIntl } from "@/lib/constants";
+import { AID_YEAR, aidDateIntl, PRICE_AMOUNT } from "@/lib/constants";
 
 // Dates de l'édition en cours, dérivées de lib/constants.
 const AID_LONG = aidDateIntl("es-ES", 0, "long");
@@ -11,7 +11,7 @@ const AID_WEEKDAY = aidDateIntl("es-ES", 0, "weekday");
 export const metadata: Metadata = {
   title: `Sacrificio Eid al-Adha ${AID_YEAR} desde Francia — Servicio Qurbani Online`,
   description:
-    `Delegue su sacrificio del Eid al-Adha ${AID_YEAR} desde Francia (${AID_WEEKDAY}). Cordero sacrificado en su nombre bajo supervisión de un sheikh en Madagascar, prueba en video por WhatsApp, carne distribuida a familias necesitadas. 140 € todo incluido.`,
+    `Delegue su sacrificio del Eid al-Adha ${AID_YEAR} desde Francia (${AID_WEEKDAY}). Cordero sacrificado en su nombre bajo supervisión de un sheikh en Madagascar, prueba en video por WhatsApp, carne distribuida a familias necesitadas. ${PRICE_AMOUNT} € todo incluido.`,
   keywords: [
     `eid al adha ${AID_YEAR} francia`,
     `qurbani ${AID_YEAR}`,
@@ -87,7 +87,7 @@ export default function EsHomePage() {
 
       <div className="bg-bg-secondary rounded-card p-6 md:p-8 border border-gold/20 mb-10">
         <p className="text-text-muted leading-relaxed mb-5">
-          <strong className="text-text-primary">140 € todo incluido.</strong>{" "}
+          <strong className="text-text-primary">{PRICE_AMOUNT} € todo incluido.</strong>{" "}
           Reserva en 2 minutos, pago por tarjeta seguro vía Stripe.
         </p>
         <Link

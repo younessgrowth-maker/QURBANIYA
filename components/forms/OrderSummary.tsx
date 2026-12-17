@@ -1,5 +1,5 @@
 import { Check, CreditCard, Shield } from "lucide-react";
-import { AID_YEAR } from "@/lib/constants";
+import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inclusions = [
   "Preuve vidéo incluse",
@@ -22,7 +22,7 @@ export default function OrderSummary() {
             <p className="text-text-primary font-medium text-[15px]">Mouton</p>
             <p className="text-text-muted-light text-xs">Aïd el-Kébir {AID_YEAR}</p>
           </div>
-          <span className="text-text-primary font-semibold">140,00€</span>
+          <span className="text-text-primary font-semibold">{PRICE_AMOUNT},00€</span>
         </div>
         <p className="text-text-muted-light text-[11px] mt-2">
           Prix unitaire · Le total selon le nombre de moutons s&apos;affiche

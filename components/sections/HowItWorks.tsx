@@ -5,6 +5,7 @@ import { ShoppingCart, Calendar, Video, Mail } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import InlineCTA from "@/components/ui/InlineCTA";
 import type { LucideIcon } from "lucide-react";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 interface Step {
   num: string;
@@ -133,7 +134,7 @@ export default function HowItWorks() {
         </div>
 
         <InlineCTA
-          text="Commencer maintenant — 140€"
+          text={`Commencer maintenant — ${PRICE_AMOUNT}€`}
           subtitle="Moins de 2 minutes pour réserver votre sacrifice."
         />
       </div>

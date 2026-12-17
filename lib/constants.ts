@@ -4,8 +4,7 @@ export const FAMILIES_PER_SHEEP = 5;
 
 // ─── Pricing ───
 export const PRICE_AMOUNT = 140;
-export const PRICE_DISPLAY = "140€";
-export const PRICE_CENTS = 14000; // Stripe amount in cents
+export const PRICE_DISPLAY = `${PRICE_AMOUNT}€`;
 
 // ─── Multi-moutons par commande ───
 // Le formulaire permet de commander 1 à 5 moutons en une transaction.
@@ -31,8 +30,9 @@ export const SERVICE_SINCE_YEAR = 2022;
 // Checklist passage à l'édition suivante :
 //   1. Mettre à jour les 5 valeurs ci-dessous.
 //   2. Créer la ligne `inventory` de la nouvelle année dans Supabase.
-//   3. Ajouter l'année dans AID_DATES (lib/stripe-analytics.ts) et HIJRI
-//      (app/api/admin/labels/route.ts) si absente.
+//      Sans cette ligne, le site reste fermé (liste d'attente).
+//   3. Figer la date de l'édition qui se termine dans PAST_AID_DATES
+//      (lib/stripe-analytics.ts).
 export const CURRENT_YEAR = 2026;
 export const AID_HIJRI_YEAR = 1447; // 10 Dhul Hijjah de cette année hégirienne
 export const AID_DATE = new Date("2026-05-27T06:00:00+01:00");

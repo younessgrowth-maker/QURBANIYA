@@ -6,7 +6,7 @@ import StockGauge from "@/components/ui/StockGauge";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { getUrgencyMessage, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { getUrgencyMessage, AID_YEAR, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const inclusions = [
@@ -56,7 +56,7 @@ export default function Offer() {
               {/* Price */}
               <div className="text-center mb-8">
                 <div className="text-[72px] md:text-[80px] font-black leading-none text-gradient-gold">
-                  140€
+                  {PRICE_AMOUNT}€
                 </div>
                 <p className="text-text-muted text-sm mt-2">
                   Tout inclus · TVA incluse

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { AID_MONTH_YEAR, AID_YEAR } from "@/lib/constants";
+import { AID_MONTH_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 export const runtime = "edge";
 export const alt = `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`;
@@ -104,7 +104,7 @@ export default async function OgImage() {
               marginTop: 8,
             }}
           >
-            Mouton conforme à la Sunnah · Vidéo nominative WhatsApp · 140€
+            Mouton conforme à la Sunnah · Vidéo nominative WhatsApp · {PRICE_AMOUNT}€
           </div>
         </div>
 

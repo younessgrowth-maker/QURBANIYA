@@ -18,6 +18,7 @@ import {
   AID_YEAR,
   ORDER_CUTOFF_LABEL,
   NEXT_AID_YEAR,
+  PRICE_AMOUNT,
 } from "@/lib/constants";
 import { getInventory } from "@/lib/supabase/queries";
 
@@ -26,9 +27,9 @@ import { getInventory } from "@/lib/supabase/queries";
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) — 140€`,
+  title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) — ${PRICE_AMOUNT}€`,
   description:
-    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. 140€ tout inclus, partout en France.`,
+    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. ${PRICE_AMOUNT}€ tout inclus, partout en France.`,
   keywords: [
     `commander mouton aid ${AID_YEAR}`,
     `reserver mouton aid ${AID_YEAR}`,
@@ -43,9 +44,9 @@ export const metadata: Metadata = {
     canonical: "https://qurbaniya.fr/commander",
   },
   openGraph: {
-    title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — 140€ | Qurbaniya`,
+    title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — ${PRICE_AMOUNT}€ | Qurbaniya`,
     description:
-      `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, 140€ tout inclus.`,
+      `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/commander",
   },
 };
@@ -60,7 +61,7 @@ function CommanderFaqJsonLd() {
         name: `Comment réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Remplissez le formulaire de commande sur cette page (2 minutes), réglez 140€ par carte, et recevez votre confirmation par email. Votre sacrifice sera effectué le ${AID_DATE_LONG}, jour de l'Aïd al-Adha, en votre nom.`,
+          text: `Remplissez le formulaire de commande sur cette page (2 minutes), réglez ${PRICE_AMOUNT}€ par carte, et recevez votre confirmation par email. Votre sacrifice sera effectué le ${AID_DATE_LONG}, jour de l'Aïd al-Adha, en votre nom.`,
         },
       },
       {
@@ -68,7 +69,7 @@ function CommanderFaqJsonLd() {
         name: `Combien coûte un mouton pour l'Aïd ${AID_YEAR} chez Qurbaniya ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Le prix est de 140€ tout inclus : achat de l'animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux.",
+          text: `Le prix est de ${PRICE_AMOUNT}€ tout inclus : achat de l'animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux.`,
         },
       },
       {
@@ -165,7 +166,7 @@ export default async function CommanderPage() {
                 </>
               ) : open ? (
                 <>
-                  Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">140€ tout inclus.</strong>
+                  Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
                 </>
               ) : (
                 <>
@@ -240,7 +241,7 @@ export default async function CommanderPage() {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Remplissez le formulaire ci-dessus (2 minutes), réglez 140€ par carte bancaire, et recevez votre confirmation par email. Votre sacrifice sera effectué le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, jour de l&apos;Aïd al-Adha, en votre nom.
+                  Remplissez le formulaire ci-dessus (2 minutes), réglez {PRICE_AMOUNT}€ par carte bancaire, et recevez votre confirmation par email. Votre sacrifice sera effectué le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, jour de l&apos;Aïd al-Adha, en votre nom.
                 </p>
               </details>
 
@@ -250,7 +251,7 @@ export default async function CommanderPage() {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  <strong className="text-text-primary">140€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France {AID_YEAR}</Link>.
+                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France {AID_YEAR}</Link>.
                 </p>
               </details>
 

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Check, Quote } from "lucide-react";
 import Badge from "@/components/ui/Badge";
 import InlineCTA from "@/components/ui/InlineCTA";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 export default function Sheikh() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -103,7 +104,7 @@ export default function Sheikh() {
         </div>
 
         <InlineCTA
-          text="Confier mon sacrifice au cheikh — 140€"
+          text={`Confier mon sacrifice au cheikh — ${PRICE_AMOUNT}€`}
         />
       </div>
     </section>
