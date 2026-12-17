@@ -6,7 +6,7 @@ import { sendOrderConfirmation } from "@/lib/resend";
 import { generateReferralCode } from "@/lib/referral-server";
 import { normalizePhone } from "@/lib/whatsapp";
 import type { Order } from "@/types";
-import { PRICE_AMOUNT } from "@/lib/constants";
+import { PRICE_AMOUNT, CURRENT_YEAR } from "@/lib/constants";
 
 // ─── Génération du code parrain unique (anti-collision) ────────────
 // Espace 30^6 ≈ 729M combinaisons, collision quasi-impossible. On boucle
@@ -312,6 +312,79 @@ export async function POST(req: NextRequest) {
             supabase,
             (expired as { id: string }).id
           );
+        }
+        break;
+      }
+
+      // Remboursement émis depuis le dashboard Stripe (ou par l'admin du
+      // site : dans ce cas la commande est déjà `refunded` et ce bloc ne
+      // fait rien). On ne traite que le remboursement INTÉGRAL : un
+      // remboursement partiel laisse la commande payée et la place réservée.
+      case "charge.refunded": {
+        const charge = event.data.object;
+        const paymentIntentId =
+          typeof charge.payment_intent === "string"
+            ? charge.payment_intent
+            : charge.payment_intent?.id;
+
+        if (!charge.refunded) {
+          console.log("Partial refund ignored:", charge.id, charge.amount_refunded);
+          break;
+        }
+        if (!paymentIntentId) {
+          console.error("charge.refunded without payment_intent:", charge.id);
+          break;
+        }
+
+        // La commande est liée à la session Checkout, pas au paiement :
+        // on retrouve la session à partir du paiement.
+        const sessions = await getStripe().checkout.sessions.list({
+          payment_intent: paymentIntentId,
+          limit: 1,
+        });
+        const session = sessions.data[0];
+        if (!session) {
+          console.error("charge.refunded: no checkout session for", paymentIntentId);
+          break;
+        }
+
+        const refunds = await getStripe().refunds.list({ charge: charge.id, limit: 1 });
+        const refundId = refunds.data[0]?.id ?? null;
+
+        // Le filtre sur `paid` rend l'opération rejouable : une commande déjà
+        // remboursée (par l'admin ou par un event rejoué) n'est pas retouchée
+        // et ses places ne sont pas libérées une seconde fois.
+        const now = new Date().toISOString();
+        const { data: refunded, error: refundError } = await supabase
+          .from("orders")
+          .update({
+            payment_status: "refunded",
+            refunded_at: now,
+            refund_reason: "Remboursement émis depuis Stripe",
+            stripe_refund_id: refundId,
+            updated_at: now,
+          })
+          .eq("stripe_session_id", session.id)
+          .eq("payment_status", "paid")
+          .select("id, quantity, season")
+          .maybeSingle();
+
+        if (refundError) {
+          console.error("Order update failed on refund:", session.id, refundError);
+          await unmarkEvent();
+          return NextResponse.json({ error: "Refund sync failed" }, { status: 500 });
+        }
+        if (!refunded) break;
+
+        const row = refunded as { id: string; quantity: number | null; season: number | null };
+        const { error: invErr } = await supabase.rpc("release_slots", {
+          target_year: row.season ?? CURRENT_YEAR,
+          n: row.quantity ?? 1,
+        });
+        if (invErr) {
+          console.error("Inventory release failed on refund:", row.id, invErr.message);
+        } else {
+          console.log(`Stripe refund synced: order ${row.id}, ${row.quantity ?? 1} slot(s) released`);
         }
         break;
       }

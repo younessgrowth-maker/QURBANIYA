@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
     // Mettre à jour la commande en DB. Le .eq('payment_status','paid') joue
     // le rôle de garde-fou conditionnel : si entre-temps quelqu'un d'autre
     // a déjà refundé, on ne re-write pas par-dessus.
-    const { error: updateError } = await supabase
+    const { data: updatedRows, error: updateError } = await supabase
       .from("orders")
       .update({
         payment_status: "refunded",
@@ -105,7 +105,8 @@ export async function POST(req: NextRequest) {
         updated_at: new Date().toISOString(),
       })
       .eq("id", typed.id)
-      .eq("payment_status", "paid");
+      .eq("payment_status", "paid")
+      .select("id");
 
     if (updateError) {
       // Le refund Stripe est passé, mais la DB est désynchronisée.
@@ -125,6 +126,16 @@ export async function POST(req: NextRequest) {
     // updates. On libère `quantity` slots (commandes multi-mouton) sur la
     // saison de la commande. Non critique si ça rate (compteur d'affichage),
     // donc on log sans casser la réponse.
+    // Si le webhook `charge.refunded` est passé avant nous, il a déjà marqué
+    // la commande et libéré les places : ne pas les libérer une seconde fois.
+    if (!updatedRows || updatedRows.length === 0) {
+      return NextResponse.json({
+        ok: true,
+        refund_id: refund.id,
+        amount_refunded: refund.amount,
+      });
+    }
+
     const qtyToRelease = typed.quantity ?? 1;
     const releaseYear = typed.season ?? CURRENT_YEAR;
     const { error: invErr } = await supabase.rpc("release_slots", {
