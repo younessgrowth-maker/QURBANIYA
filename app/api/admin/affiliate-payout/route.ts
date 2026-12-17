@@ -17,7 +17,7 @@ import { isAdminEmail } from "@/lib/admin";
 // conversions déjà soldées.
 
 export async function POST(req: NextRequest) {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

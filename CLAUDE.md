@@ -6,7 +6,7 @@
 
 **Qurbaniya** — plateforme de sacrifice en ligne pour l'Aïd al-Adha : le client commande, le sacrifice est accompli en son nom à Madagascar, il reçoit une vidéo nominative.
 
-- **Stack :** Next.js 14.2.35 (App Router) · React 18 · TypeScript strict · Tailwind CSS 3.4 · Framer Motion
+- **Stack :** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict · Tailwind CSS 3.4 · Framer Motion
 - **Services :** Supabase (Postgres, Auth, Storage) · Stripe Checkout · Resend (emails) · Whapi.Cloud (WhatsApp) · Vercel (hébergement, crons, analytics)
 - **Domaine :** `https://qurbaniya.fr`
 - **Langue :** français, vouvoiement obligatoire dans tout le site. Landings et blog traduits en `en`, `es`, `ar`, `tr`.
@@ -22,7 +22,6 @@
 
 ### Reste à faire
 
-- Migration Next 14 → 16 (Next 14 n'est plus maintenu).
 - Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes, prise en compte des remboursements faits depuis Stripe.
 - Relecture juridique des CGV (article 7) et de la politique de confidentialité.
 - Le layout racine lit `headers()` pour la langue, ce qui rend toutes les pages dynamiques (coût et vitesse).
@@ -77,7 +76,7 @@ lib/
 
 supabase/migrations/  0001 → 0027, source de vérité du schéma
 scripts/              qa-check.js + scripts d'envoi ponctuels de l'édition 2026
-middleware.ts         Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose la langue
+proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose la langue
 ```
 
 ### Variables d'environnement
@@ -125,7 +124,7 @@ Le fichier `.env.local` de développement pointe sur la **base de production** :
 ```bash
 npm run dev      # Serveur de dev (localhost:3000)
 npm run build    # Build de production
-npm run lint     # ESLint
+npm run lint     # ESLint (eslint .)
 npm run qa       # QA automatisé (unicode, images, console, env, liens)
 ```
 

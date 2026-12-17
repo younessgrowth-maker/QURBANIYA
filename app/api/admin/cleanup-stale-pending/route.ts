@@ -21,7 +21,7 @@ import { getStripe } from "@/lib/stripe";
 // orders qui ont changé d'état entre-temps.
 
 export async function POST(req: NextRequest) {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

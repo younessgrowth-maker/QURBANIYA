@@ -13,7 +13,7 @@ import { sanitizeAffiliateCode, AFFILIATE_COMMISSION_EUR } from "@/lib/affiliate
 // Aucune incidence sur le tunnel de paiement. Auth admin obligatoire.
 
 async function requireAdmin() {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const {
     data: { user },
   } = await authClient.auth.getUser();

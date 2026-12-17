@@ -7,11 +7,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function UnsubscribePage({
-  searchParams,
-}: {
-  searchParams: { status?: string; email?: string };
+export default async function UnsubscribePage(props: {
+  searchParams: Promise<{ status?: string; email?: string }>;
 }) {
+  const searchParams = await props.searchParams;
   const status = searchParams.status;
   const email = searchParams.email;
 

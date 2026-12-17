@@ -96,12 +96,12 @@ async function fetchData(season: number): Promise<{
 export default async function AdminDashboardPage({
   searchParams,
 }: {
-  searchParams?: { saison?: string };
+  searchParams?: Promise<{ saison?: string }>;
 }) {
   await requireAdmin("/admin");
 
   // ?saison=2026 pour consulter une édition passée ; par défaut l'édition en cours.
-  const requested = Number(searchParams?.saison);
+  const requested = Number((await searchParams)?.saison);
   const season =
     Number.isInteger(requested) && requested >= FIRST_SEASON && requested <= CURRENT_YEAR
       ? requested

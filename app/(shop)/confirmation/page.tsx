@@ -108,6 +108,7 @@ function StripeConfirmationView({
       const data = await res.json();
       setFetchError(null);
       setOrder(data.order as OrderPublic);
+      if (data.order?.payment_status === "paid") setPaidAt((prev) => prev ?? Date.now());
       return data.order as OrderPublic;
     } catch {
       setFetchError("network");
@@ -132,10 +133,6 @@ function StripeConfirmationView({
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [attempts, fetchOrder]);
-
-  useEffect(() => {
-    if (order?.payment_status === "paid" && !paidAt) setPaidAt(Date.now());
-  }, [order, paidAt]);
 
   const handleResend = useCallback(async () => {
     setResendState("sending");

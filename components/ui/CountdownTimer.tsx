@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AID_DATE } from "@/lib/constants";
+import { useIsClient } from "@/lib/use-is-client";
 
 // AID_DATE est désormais importée depuis lib/constants pour rester en sync
 // avec le reste du site (constante source de vérité unique).
@@ -67,10 +68,9 @@ interface CountdownTimerProps {
 
 export default function CountdownTimer({ className = "", variant = "hero" }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
 
   useEffect(() => {
-    setMounted(true);
     const interval = setInterval(() => {
       setTimeLeft(getTimeLeft());
     }, 1000);

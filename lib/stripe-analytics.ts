@@ -729,7 +729,7 @@ export const fetchYearOverYearAnalytics = unstable_cache(
 );
 
 export async function invalidateStripeAnalyticsCache() {
-  revalidateTag(YOY_TAG);
+  revalidateTag(YOY_TAG, "max");
 }
 
 // ── Helpers ré-exposés pour les composants ───────────────────────────────

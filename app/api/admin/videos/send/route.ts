@@ -24,7 +24,7 @@ const sendSchema = z.object({
 const SIGNED_URL_TTL_SECONDS = 90 * 24 * 60 * 60; // 90 jours
 
 export async function POST(req: NextRequest) {
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const { data: { user } } = await authClient.auth.getUser();
 
   if (!user || !isAdminEmail(user.email)) {

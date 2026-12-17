@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   // Auth : admin uniquement.
-  const authClient = createServerSupabaseClient();
+  const authClient = await createServerSupabaseClient();
   const { data: { user } } = await authClient.auth.getUser();
 
   if (!user || !isAdminEmail(user.email)) {

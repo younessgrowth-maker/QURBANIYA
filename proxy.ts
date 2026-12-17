@@ -21,7 +21,7 @@ function detectLocaleFromPath(pathname: string): { lang: string; dir: "ltr" | "r
   }
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const locale = detectLocaleFromPath(pathname);
 

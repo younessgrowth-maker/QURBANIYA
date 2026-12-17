@@ -20,11 +20,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // page privée par commande
 };
 
-export default async function OrderTrackingPage({
-  params,
-}: {
-  params: { orderId: string };
+export default async function OrderTrackingPage(props: {
+  params: Promise<{ orderId: string }>;
 }) {
+  const params = await props.params;
   // Validation simple du format UUID — évite un appel Supabase si l'URL
   // est manifestement cassée (typo, tracker email malformé).
   const UUID_RE =
