@@ -1,23 +1,18 @@
-// ─── Promo "retour client" (self-promo) — logique serveur ──────────
-// Calcule le droit d'un client à utiliser SON PROPRE code de parrainage
-// comme promo sur SA commande de l'édition courante, à partir de son
-// activité de l'édition PRÉCÉDENTE (saison N-1).
+// ─── Avoir des parrains 2026 — logique serveur ─────────────────────
+// Depuis l'édition 2027 il n'y a plus aucune remise, sauf l'engagement pris
+// en 2026 : un client qui a amené au moins un filleul payant en 2026 a un
+// avoir de REFERRER_CREDIT_EUR sur sa commande 2027, en saisissant son
+// propre code.
 //
-// Règles (cf. migration 0021) :
-//   - a commandé (payé) en saison N-1            → 10€
-//   - a amené ≥1 filleul payant en saison N-1    → 20€ (remplace le 10€)
-//   - sinon                                       → 0€ (non éligible)
-//
-// Usage unique : une rédemption max par (email, saison courante),
-// matérialisée dans la table `self_promo_redemptions` (insérée au
-// webhook après paiement). Verrou temporel naturel : l'éligibilité se
-// recalcule à chaque édition sur l'activité de l'édition précédente, donc
-// un code ne « vaut » que la saison qui suit l'activité qui l'a méritée.
+// Usage unique : une utilisation max par (email, saison), matérialisée dans
+// la table `self_promo_redemptions`. L'avoir n'existe que pour la saison
+// REFERRER_CREDIT_SEASON : il ne se renouvelle pas.
 
 import type { createServiceRoleClient } from "@/lib/supabase/server";
 import {
-  RETURNING_CUSTOMER_PROMO_EUR,
-  RETURNING_REFERRER_PROMO_EUR,
+  REFERRER_CREDIT_EUR,
+  REFERRAL_PROGRAM_SEASON,
+  isReferrerCreditSeason,
 } from "@/lib/referral";
 import { escapeLike } from "@/lib/utils";
 
@@ -27,12 +22,13 @@ export type SelfPromoEligibility = {
   /** Montant € applicable (0 si non éligible). */
   amountEur: number;
   /** Raison, pour debug/UX. */
-  reason: "referrer" | "returning" | "not_eligible";
+  reason: "referrer" | "not_eligible";
 };
 
 /**
- * Calcule le montant de promo retour client pour un email, en se basant
- * sur l'activité de la saison précédente (currentSeason - 1).
+ * Calcule l'avoir d'un client pour la saison donnée : REFERRER_CREDIT_EUR
+ * s'il a parrainé au moins un client payant en 2026, 0 sinon et 0 pour
+ * toute autre saison que REFERRER_CREDIT_SEASON.
  *
  * Ne vérifie PAS l'usage unique (cf. hasRedeemedSelfPromo). Email
  * comparé en minuscules.
@@ -42,8 +38,11 @@ export async function computeSelfPromo(
   email: string,
   currentSeason: number
 ): Promise<SelfPromoEligibility> {
+  if (!isReferrerCreditSeason(currentSeason)) {
+    return { amountEur: 0, reason: "not_eligible" };
+  }
   const normalized = email.trim().toLowerCase();
-  const previousSeason = currentSeason - 1;
+  const previousSeason = REFERRAL_PROGRAM_SEASON;
 
   // 1. Récupérer les commandes payées de ce client en saison N-1 (+ leurs
   //    codes parrain, pour compter les filleuls). Match insensible à la casse
@@ -87,16 +86,16 @@ export async function computeSelfPromo(
       // remise (0€) plutôt que d'accorder un palier non vérifié.
       return { amountEur: 0, reason: "not_eligible" };
     } else if ((count ?? 0) >= 1) {
-      return { amountEur: RETURNING_REFERRER_PROMO_EUR, reason: "referrer" };
+      return { amountEur: REFERRER_CREDIT_EUR, reason: "referrer" };
     }
   }
 
-  // 3. A commandé mais pas de filleul → palier de base.
-  return { amountEur: RETURNING_CUSTOMER_PROMO_EUR, reason: "returning" };
+  // 3. A commandé en 2026 sans parrainer : aucun avoir.
+  return { amountEur: 0, reason: "not_eligible" };
 }
 
 /**
- * Vrai si ce client a déjà utilisé sa promo retour client pour la saison
+ * Vrai si ce client a déjà utilisé son avoir de parrain pour la saison
  * donnée (usage unique). Fail-closed : en cas d'erreur DB on renvoie `true`
  * (= considéré déjà utilisé → pas de remise), car ça touche à l'argent ; on
  * préfère refuser une remise que d'en accorder une non vérifiable.

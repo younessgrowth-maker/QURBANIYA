@@ -1,4 +1,4 @@
-import { AID_DATE_LONG, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG } from "@/lib/constants";
 // ─── Helpers WhatsApp via Whapi.cloud ────────────────────────────────
 // Whapi expose une API REST simple : POST /messages/text avec un token
 // Bearer. Le compte WhatsApp utilisé est celui connecté côté Whapi via
@@ -127,25 +127,5 @@ Liens valides 90 jours — pensez à télécharger les vidéos pour les conserve
 Qu'Allah accepte de vous et de votre famille.
 Taqabbal Allahou minna wa minkoum.
 
-— L'équipe Qurbaniya`;
-}
-
-/** Template du message d'annonce du programme parrainage. */
-export function referralLaunchMessage(prenom: string, code: string): string {
-  return `Salam ${prenom} 🌙
-
-On a lancé le programme parrainage Qurbaniya pour l'Aïd ${AID_YEAR} (un email t'a aussi été envoyé, au cas où tu serais passé à côté).
-
-🎁 Ton code : *${code}*
-
-• Tes proches qui l'utilisent ont −15€ sur leur commande
-• Tu reçois 20€ d'avoir pour ta commande Aïd ${NEXT_AID_YEAR} dès ton 1er filleul payé
-
-👉 Ton lien à partager directement :
-https://qurbaniya.fr/?ref=${code}
-
-Tu peux transférer ce message tel quel à ta famille et tes amis 🙏
-
-Aïd Moubarak en avance,
 — L'équipe Qurbaniya`;
 }

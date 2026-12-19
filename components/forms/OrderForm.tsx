@@ -5,20 +5,18 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { orderSchema, type OrderFormValues } from "@/lib/validations";
-import { User, Users, Heart, CreditCard, Check, Gift, X, Loader2 } from "lucide-react";
+import { User, Users, Heart, CreditCard, Check, X, Loader2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import type { LucideIcon } from "lucide-react";
-import { NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
-
-// ─── Lecture du cookie qrb_ref posé par le middleware ─────────────
-function readReferralCookie(): string {
-  if (typeof document === "undefined") return "";
-  const match = document.cookie.match(/(?:^|;\s*)qrb_ref=([A-Z0-9]{6})/);
-  return match ? match[1] : "";
-}
+import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import {
+  REFERRER_CREDIT_EUR,
+  REFERRAL_PROGRAM_SEASON,
+  isReferrerCreditSeason,
+} from "@/lib/referral";
 
 // ─── Lecture du cookie qrb_aff (affiliation partenaire) ───────────
 // Attribution silencieuse : le client ne voit rien, l'affilié est juste
@@ -29,19 +27,21 @@ function readAffiliateCookie(): string {
   return match ? match[1] : "";
 }
 
-type ReferralState =
+// État du champ « avoir parrain 2026 » (cf. lib/referral.ts).
+type CreditState =
   | { status: "idle" }
   | { status: "checking" }
-  | {
-      status: "valid";
-      ownerPrenom: string;
-      discountEur: number;
-      // "referral" = code d'un autre (−15€) · "self_promo" = son propre
-      // code utilisé en promo retour client (10/20€).
-      kind: "referral" | "self_promo";
-    }
-  | { status: "own" }
+  | { status: "valid"; discountEur: number }
   | { status: "invalid"; reason: string };
+
+const CREDIT_ERRORS: Record<string, string> = {
+  not_owner:
+    "Ce code n'est pas rattaché à cette adresse email. Utilisez l'adresse de votre commande 2026.",
+  not_eligible: "Ce code ne donne pas droit à un avoir.",
+  already_used: "Votre avoir a déjà été utilisé.",
+  rate_limited: "Vérification impossible pour le moment, réessayez dans quelques minutes.",
+  network: "Vérification impossible pour le moment, réessayez dans quelques minutes.",
+};
 
 /* ── Field wrapper ── */
 function Field({ label, error, optional, hint, children, htmlFor }: {
@@ -134,7 +134,8 @@ export default function OrderForm() {
     code?: string;
     message: string;
   } | null>(null);
-  const [referralState, setReferralState] = useState<ReferralState>({ status: "idle" });
+  const [referralState, setReferralState] = useState<CreditState>({ status: "idle" });
+  const [creditOpen, setCreditOpen] = useState(false);
   // Guard double-submit synchrone : react-hook-form's isSubmitting set le bouton
   // disabled très vite, mais un useRef évite toute fenêtre de race entre clic
   // et passage en isSubmitting (et survit aux re-renders sans bouger).
@@ -215,14 +216,6 @@ export default function OrderForm() {
     }
   }, [quantity, getValues, setValue]);
 
-  // Auto-fill depuis le cookie posé par le middleware (?ref=XXX)
-  useEffect(() => {
-    const fromCookie = readReferralCookie();
-    if (fromCookie) {
-      setValue("referred_by_code", fromCookie);
-    }
-  }, [setValue]);
-
   // Pré-remplissage `quantity` depuis l'URL (?qty=N) — propagation depuis
   // l'ImpactCalculator de la home pour éviter à l'utilisateur de re-sélectionner
   // le nombre de moutons qu'il vient juste de choisir. Borne 1-5 pour suivre le schema.
@@ -239,7 +232,7 @@ export default function OrderForm() {
   }, []);
 
 
-  // Validation live du code parrain (debounce 400ms)
+  // Vérification du code saisi pour l'avoir parrain (debounce 400ms)
   useEffect(() => {
     const cleaned = referralCode.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (cleaned.length === 0) {
@@ -259,14 +252,7 @@ export default function OrderForm() {
         const res = await fetch(`/api/referral/validate?${params.toString()}`);
         const data = await res.json();
         if (data.valid) {
-          setReferralState({
-            status: "valid",
-            ownerPrenom: data.ownerPrenom,
-            discountEur: data.discountEur,
-            kind: data.kind === "self_promo" ? "self_promo" : "referral",
-          });
-        } else if (data.reason === "own_code") {
-          setReferralState({ status: "own" });
+          setReferralState({ status: "valid", discountEur: data.discountEur });
         } else {
           setReferralState({ status: "invalid", reason: data.reason || "unknown" });
         }
@@ -698,99 +684,72 @@ export default function OrderForm() {
         )}
       </div>
 
-      {/* ── Code parrain ── */}
-      <div>
-        <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-5 flex items-center gap-2">
-          <Gift size={18} className="text-gold" /> Code parrain
-          <span className="text-text-muted font-normal normal-case text-sm">(optionnel)</span>
-        </h3>
-        <Field
-          label="Vous avez un code parrain ?"
-          error={errors.referred_by_code?.message}
-          hint="6 caractères — vous bénéficiez de −15€"
-          htmlFor="form-referral-code"
-        >
-          <div className="relative">
-            <input
-              {...register("referred_by_code", {
-                onChange: (e) => {
-                  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-                },
-              })}
-              id="form-referral-code"
-              className={cn(
-                inputClass,
-                "uppercase tracking-widest font-mono pr-12",
-                referralState.status === "valid" && "border-emerald focus:border-emerald focus:ring-emerald/30",
-                referralState.status === "invalid" && referralCode.length === 6 && "border-urgency focus:border-urgency focus:ring-urgency/30"
-              )}
-              placeholder="ABC123"
-              maxLength={6}
-              autoComplete="off"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2">
-              {referralState.status === "checking" && (
-                <Loader2 size={18} className="text-text-muted animate-spin" />
-              )}
-              {referralState.status === "valid" && (
-                <Check size={18} className="text-emerald" strokeWidth={3} />
-              )}
-              {referralState.status === "own" && (
-                <Gift size={18} className="text-gold" />
-              )}
-              {referralState.status === "invalid" && referralCode.length === 6 && (
-                <X size={18} className="text-urgency" strokeWidth={3} />
-              )}
-            </div>
-          </div>
-        </Field>
-
-        <AnimatePresence>
-          {referralState.status === "valid" && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="mt-3 flex items-center gap-3 p-3 rounded-lg bg-emerald/10 border border-emerald/30"
+      {/* ── Avoir des parrains 2026 : discret, replié par défaut ── */}
+      {isReferrerCreditSeason(CURRENT_YEAR) && (
+        <div>
+          {!creditOpen ? (
+            <button
+              type="button"
+              onClick={() => setCreditOpen(true)}
+              className="text-sm text-text-muted underline underline-offset-4 hover:text-text-primary"
             >
-              <Check size={18} className="text-emerald flex-shrink-0" strokeWidth={3} />
-              <div className="text-sm">
-                <span className="font-semibold text-emerald">Code valide</span>
-                <span className="text-text-muted">
-                  {referralState.kind === "self_promo"
-                    ? ` · −${referralState.discountEur}€ — votre remise fidélité, merci de votre confiance`
-                    : ` · −${referralState.discountEur}€ appliqués grâce à ${referralState.ownerPrenom}`}
-                </span>
+              Vous avez parrainé un proche en {REFERRAL_PROGRAM_SEASON} ? Utiliser votre avoir
+            </button>
+          ) : (
+            <>
+              <Field
+                label={`Votre code de parrainage ${REFERRAL_PROGRAM_SEASON}`}
+                error={errors.referred_by_code?.message}
+                hint={`6 caractères. Avoir de ${REFERRER_CREDIT_EUR}€ si l'un de vos proches a commandé avec votre code en ${REFERRAL_PROGRAM_SEASON}, avec l'adresse email de votre commande.`}
+                htmlFor="form-referral-code"
+              >
+                <div className="relative">
+                  <input
+                    {...register("referred_by_code", {
+                      onChange: (e) => {
+                        e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+                      },
+                    })}
+                    id="form-referral-code"
+                    className={cn(
+                      inputClass,
+                      "uppercase tracking-widest font-mono pr-12",
+                      referralState.status === "valid" && "border-emerald focus:border-emerald focus:ring-emerald/30",
+                      referralState.status === "invalid" && "border-urgency focus:border-urgency focus:ring-urgency/30"
+                    )}
+                    placeholder="ABC123"
+                    maxLength={6}
+                    autoComplete="off"
+                  />
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                    {referralState.status === "checking" && (
+                      <Loader2 size={18} className="text-text-muted animate-spin" />
+                    )}
+                    {referralState.status === "valid" && (
+                      <Check size={18} className="text-emerald" strokeWidth={3} />
+                    )}
+                    {referralState.status === "invalid" && (
+                      <X size={18} className="text-urgency" strokeWidth={3} />
+                    )}
+                  </div>
+                </div>
+              </Field>
+              <div aria-live="polite">
+                {referralState.status === "valid" && (
+                  <p className="mt-3 text-sm text-emerald">
+                    Avoir de {referralState.discountEur}€ appliqué. Merci d&apos;avoir fait connaître Qurbaniya.
+                  </p>
+                )}
+                {referralState.status === "invalid" && (
+                  <p className="mt-3 text-sm text-urgency">
+                    {CREDIT_ERRORS[referralState.reason] ?? "Code inconnu, vérifiez l'orthographe."}
+                  </p>
+                )}
               </div>
-            </motion.div>
+            </>
           )}
-          {referralState.status === "own" && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="mt-3 flex items-start gap-3 p-3 rounded-lg bg-gold/10 border border-gold/30"
-            >
-              <Gift size={18} className="text-gold flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-text-muted">
-                <span className="font-semibold text-gold">Ce code est le vôtre</span> — il
-                n&apos;est pas cumulable sur votre propre commande. Partagez-le à vos proches :
-                ils ont −15€, et vous gagnez un avoir pour l&apos;Aïd {NEXT_AID_YEAR}.
-              </div>
-            </motion.div>
-          )}
-          {referralState.status === "invalid" && referralCode.length === 6 && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="mt-3 text-sm text-urgency"
-            >
-              Code parrain inconnu — vérifiez l&apos;orthographe.
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+        </div>
+      )}
 
       {/* ── Paiement ── */}
       <div>
@@ -817,8 +776,7 @@ export default function OrderForm() {
             {referralState.status === "valid" && (
               <span className="text-text-muted-light">
                 {" "}
-                · −{referralState.discountEur}€
-                {referralState.kind === "self_promo" ? " fidélité" : " parrain"}
+                · avoir de {referralState.discountEur}€
               </span>
             )}
           </span>

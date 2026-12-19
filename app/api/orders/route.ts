@@ -2,14 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { orderSchema } from "@/lib/validations";
 import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
-import { getBaseUrl, canonicalEmail } from "@/lib/utils";
+import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
 import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
-import {
-  sanitizeReferralCode,
-  REFERRAL_DISCOUNT_EUR,
-} from "@/lib/referral";
+import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
@@ -86,18 +83,12 @@ export async function POST(req: NextRequest) {
     // exigent à la fois session_id ET order_id (PII protégée par 122 bits
     // d'entropie supplémentaires, contre lookup par session_id seul).
 
-    // ─── Codes : résoudre le rôle du code saisi (filleul vs self-promo) ───
-    // On ne fait confiance qu'à un code dont la commande propriétaire est
-    // `paid`. Fail-open silencieux : si le code est invalide/inconnu/non
-    // éligible, on continue sans réduction (l'utilisateur n'est jamais bloqué).
-    //
-    // Deux rôles possibles pour un même code :
-    //  - code d'UN AUTRE client  → rôle filleul (−15€, cf. migration 0011)
-    //  - SON PROPRE code         → promo retour client (10/20€, migration 0021),
-    //                              usage unique, saison courante seulement.
+    // ─── Avoir des parrains 2026 ───
+    // Plus aucune remise depuis l'édition 2027, sauf l'engagement pris en
+    // 2026 : un client qui saisit SON PROPRE code et qui a parrainé au moins
+    // un client payant en 2026 a un avoir, une seule fois. Tout autre code
+    // est ignoré sans bloquer la commande.
     const requestedCode = sanitizeReferralCode(data.referred_by_code);
-    let referredByCode: string | null = null;
-    let referrerOrderId: string | null = null;
     let selfPromoCode: string | null = null;
     let selfPromoAmount = 0;
     let discountAmount = 0;
@@ -112,8 +103,6 @@ export async function POST(req: NextRequest) {
       if (owner && owner.payment_status === "paid") {
         const sameEmail = owner.email?.toLowerCase() === data.email.toLowerCase();
         if (sameEmail) {
-          // ── Promo retour client : le client utilise SON propre code ──
-          // Éligibilité calculée sur l'activité de la saison précédente.
           const promo = await computeSelfPromo(supabase, data.email, CURRENT_YEAR);
           if (promo.amountEur > 0) {
             // Verrou d'usage unique posé MAINTENANT (avant la session
@@ -141,15 +130,6 @@ export async function POST(req: NextRequest) {
               console.error("Self-promo reserve failed:", reserveErr);
             }
           }
-        } else if (canonicalEmail(owner.email) === canonicalEmail(data.email)) {
-          // ── Même boîte mail sous une autre écriture (suffixe +tag, points
-          // Gmail) : c'est le parrain lui-même. Ni remise filleul, ni
-          // filleul compté pour l'avoir du parrain.
-        } else {
-          // ── Rôle filleul : code d'un autre client ──
-          referredByCode = requestedCode;
-          referrerOrderId = owner.id;
-          discountAmount = REFERRAL_DISCOUNT_EUR;
         }
       }
     }
@@ -163,19 +143,12 @@ export async function POST(req: NextRequest) {
 
     const stripe = getStripe();
 
-    // ─── Création d'un coupon Stripe ad-hoc si une réduction s'applique ───
-    // Coupon "once" rattaché à la session via `discounts`. Couvre les deux
-    // cas (filleul ou promo retour client) — un seul code par commande, donc
-    // un seul coupon. Plus traçable dans le dashboard Stripe que d'ajuster
-    // unit_amount à la main.
-    // NB: incompatible avec `allow_promotion_codes` (Stripe refuse les deux
-    // en même temps), donc on désactive la saisie d'autre code promo dès
-    // qu'une réduction est déjà appliquée.
+    // ─── Coupon Stripe à usage unique pour l'avoir d'un parrain 2026 ───
+    // Rattaché à la session via `discounts`. Aucun autre code n'est accepté
+    // sur la page de paiement (`allow_promotion_codes` n'est pas activé).
     let stripeDiscounts: { coupon: string }[] | undefined;
     if (discountAmount > 0) {
-      const couponName = referredByCode
-        ? `Parrainage ${referredByCode}`
-        : `Retour client ${selfPromoCode}`;
+      const couponName = `Avoir parrain ${selfPromoCode}`;
       const coupon = await stripe.coupons.create({
         amount_off: discountAmount * 100,
         currency: "eur",
@@ -184,7 +157,6 @@ export async function POST(req: NextRequest) {
         name: couponName,
         metadata: {
           order_id: orderId,
-          ...(referredByCode ? { referred_by_code: referredByCode } : {}),
           ...(selfPromoCode ? { self_promo_code: selfPromoCode } : {}),
         },
       });
@@ -204,9 +176,7 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       expires_at: sessionExpiresAt,
-      ...(stripeDiscounts
-        ? { discounts: stripeDiscounts }
-        : { allow_promotion_codes: true }),
+      ...(stripeDiscounts ? { discounts: stripeDiscounts } : {}),
       line_items: [
         {
           price_data: {
@@ -251,9 +221,7 @@ export async function POST(req: NextRequest) {
         is_gift: isGift ? "1" : "0",
         ...(recipientName ? { recipient_name: recipientName } : {}),
         ...(recipientEmail ? { recipient_email: recipientEmail } : {}),
-        // Parrainage (visible dans le dashboard Stripe)
-        ...(referredByCode ? { referred_by_code: referredByCode } : {}),
-        // Promo retour client (visible dans le dashboard Stripe)
+        // Avoir parrain 2026 (visible dans le dashboard Stripe)
         ...(selfPromoCode ? { self_promo_code: selfPromoCode } : {}),
       },
     });
@@ -282,12 +250,10 @@ export async function POST(req: NextRequest) {
       recipient_message: recipientMessage,
       notify_recipient: notifyRecipient,
       recipient_email: recipientEmail,
-      referred_by_code: referredByCode,
-      referrer_order_id: referrerOrderId,
       discount_amount: discountAmount,
-      // Édition de la commande (sert au calcul de la promo retour client).
+      // Édition de la commande.
       season: CURRENT_YEAR,
-      // Promo retour client (self-promo) : son propre code + montant.
+      // Avoir parrain 2026 : son propre code + montant.
       self_promo_code: selfPromoCode,
       self_promo_amount: selfPromoAmount,
       // Affiliation : passthrough du code (cookie qrb_aff). Aucune
