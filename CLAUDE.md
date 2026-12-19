@@ -24,7 +24,6 @@
 
 - Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes.
 - Relecture juridique des CGV (article 7) et de la politique de confidentialité.
-- `supabase/schema.sql` est un instantané obsolète : la source de vérité est `supabase/migrations/`.
 
 ---
 
@@ -76,7 +75,7 @@ lib/
 
 supabase/migrations/  0001 → 0027, source de vérité du schéma
 scripts/              qa-check.js + scripts d'envoi ponctuels de l'édition 2026
-proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose la langue
+proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose les cookies de parrainage
 ```
 
 ### Variables d'environnement
