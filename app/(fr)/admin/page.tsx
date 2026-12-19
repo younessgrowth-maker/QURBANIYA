@@ -4,8 +4,6 @@ import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, CreditCard
 import { KpiCard } from "@/components/admin/KpiCard";
 import OrdersTable from "@/components/admin/OrdersTable";
 import EmailFailuresPanel from "@/components/admin/EmailFailuresPanel";
-import ReferralBroadcastButton from "@/components/admin/ReferralBroadcastButton";
-import WhatsAppBroadcastButton from "@/components/admin/WhatsAppBroadcastButton";
 import CleanupStalePendingButton from "@/components/admin/CleanupStalePendingButton";
 import AffiliatesPanel, { type AffiliateSummary } from "@/components/admin/AffiliatesPanel";
 import ReferralLookup from "@/components/admin/ReferralLookup";
@@ -250,25 +248,6 @@ export default async function AdminDashboardPage({
       </div>
 
       <EmailFailuresPanel orders={orders} />
-
-      <ReferralBroadcastButton
-        remaining={
-          paid.filter(
-            (o) => o.referral_code && !o.referral_broadcast_sent_at
-          ).length
-        }
-      />
-
-      <WhatsAppBroadcastButton
-        remaining={
-          paid.filter(
-            (o) =>
-              o.referral_code &&
-              o.telephone &&
-              !o.whatsapp_broadcast_sent_at
-          ).length
-        }
-      />
 
       <CleanupStalePendingButton pendingCount={pending.length} />
 

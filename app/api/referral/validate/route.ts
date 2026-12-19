@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { sanitizeReferralCode, REFERRAL_DISCOUNT_EUR } from "@/lib/referral";
+import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo, hasRedeemedSelfPromo } from "@/lib/self-promo";
 import { CURRENT_YEAR } from "@/lib/constants";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
-import { canonicalEmail } from "@/lib/utils";
 
-// Endpoint public — validation d'un code parrain pour affichage instantané
-// sur /commander. Ne révèle JAMAIS d'email/téléphone : juste le prénom du
-// parrain (pour humaniser le message UX) et la réduction applicable.
+// Endpoint public : vérifie, pour affichage immédiat sur /commander, si le
+// code saisi donne droit à l'avoir des parrains 2026. Seul le propriétaire
+// du code y a droit, une fois, s'il a parrainé au moins un client payant en
+// 2026. Ne révèle jamais d'email ni de téléphone.
 
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("code");
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   const supabase = createServiceRoleClient();
   const { data, error } = await supabase
     .from("orders")
-    .select("prenom, payment_status, email")
+    .select("payment_status, email")
     .eq("referral_code", code)
     .maybeSingle();
 
@@ -41,50 +41,22 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  // Sécurité : un code parrain n'est valide que si la commande du parrain
-  // a effectivement été payée. Sinon n'importe qui pourrait générer un
-  // code en initiant une commande non-payée.
   if (data.payment_status !== "paid") {
-    return NextResponse.json(
-      { valid: false, reason: "not_paid" },
-      { status: 200 }
-    );
+    return NextResponse.json({ valid: false, reason: "not_found" }, { status: 200 });
   }
 
-  // Son propre code : ce n'est plus un rejet sec. Si le client est éligible
-  // à la promo retour client (a commandé/parrainé l'édition précédente) et
-  // ne l'a pas déjà utilisée cette saison, on renvoie la réduction perso.
-  // Sinon on retombe sur l'ancien message "own_code" (à partager aux proches).
-  if (email && data.email?.toLowerCase() === email) {
-    const promo = await computeSelfPromo(supabase, email, CURRENT_YEAR);
-    if (promo.amountEur > 0) {
-      const alreadyUsed = await hasRedeemedSelfPromo(supabase, email, CURRENT_YEAR);
-      if (!alreadyUsed) {
-        return NextResponse.json({
-          valid: true,
-          kind: "self_promo",
-          ownerPrenom: data.prenom,
-          discountEur: promo.amountEur,
-        });
-      }
-    }
-    return NextResponse.json(
-      { valid: false, reason: "own_code" },
-      { status: 200 }
-    );
+  // L'avoir n'est accordé qu'au propriétaire du code : sans email, ou avec
+  // l'email de quelqu'un d'autre, le code ne donne droit à rien.
+  if (!email || data.email?.toLowerCase() !== email) {
+    return NextResponse.json({ valid: false, reason: "not_owner" }, { status: 200 });
   }
 
-  // Même boîte mail sous une autre écriture (suffixe +tag, points Gmail) :
-  // c'est son propre code, même réponse que ci-dessus. Cohérent avec
-  // /api/orders, qui n'applique alors aucune remise.
-  if (email && canonicalEmail(data.email) === canonicalEmail(email)) {
-    return NextResponse.json({ valid: false, reason: "own_code" }, { status: 200 });
+  const promo = await computeSelfPromo(supabase, email, CURRENT_YEAR);
+  if (promo.amountEur <= 0) {
+    return NextResponse.json({ valid: false, reason: "not_eligible" }, { status: 200 });
   }
-
-  return NextResponse.json({
-    valid: true,
-    kind: "referral",
-    ownerPrenom: data.prenom,
-    discountEur: REFERRAL_DISCOUNT_EUR,
-  });
+  if (await hasRedeemedSelfPromo(supabase, email, CURRENT_YEAR)) {
+    return NextResponse.json({ valid: false, reason: "already_used" }, { status: 200 });
+  }
+  return NextResponse.json({ valid: true, discountEur: promo.amountEur });
 }

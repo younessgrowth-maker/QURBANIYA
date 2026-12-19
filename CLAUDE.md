@@ -22,7 +22,7 @@
 
 ### Reste à faire
 
-- Décisions produit en attente : avoir parrain automatique, vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes.
+- Décisions produit en attente : vidéo pour le destinataire d'un cadeau, numérotation stable des étiquettes.
 - Relecture juridique des CGV (article 7) et de la politique de confidentialité.
 
 ---
@@ -67,7 +67,7 @@ lib/
   rate-limit.ts       Limite de débit partagée (table rate_limit_hits) avec repli en mémoire
   resend.ts           Emails (les échecs d'envoi lèvent une erreur)
   whatsapp.ts         Messages WhatsApp (Whapi)
-  referral.ts, self-promo.ts   Parrainage et promo « retour client »
+  referral.ts, self-promo.ts   Avoir des parrains 2026 (seule remise restante)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
@@ -75,7 +75,7 @@ lib/
 
 supabase/migrations/  0001 → 0027, source de vérité du schéma
 scripts/              qa-check.js + scripts d'envoi ponctuels de l'édition 2026
-proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose les cookies de parrainage
+proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
 
 ### Variables d'environnement
@@ -100,7 +100,7 @@ Le fichier `.env.local` de développement pointe sur la **base de production** :
 - **Base** : toutes les tables ont la RLS activée. Seules deux policies existent : lecture publique de `inventory` et lecture de ses propres commandes dans `orders`. Tout le reste passe par le service role côté serveur. Toute nouvelle table active la RLS dans sa migration ; toute nouvelle fonction `SECURITY DEFINER` retire le droit d'exécution à `public`, `anon`, `authenticated`.
 - **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded` et libère ses places.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
-- **Parrainage** : le filleul a une remise, le parrain un avoir. Le système fonctionne, ne pas le supprimer.
+- **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).
 

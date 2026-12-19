@@ -68,14 +68,14 @@ export const orderSchema = z
       .email("Email destinataire invalide")
       .optional()
       .or(z.literal("")),
-    // ─── Parrainage ───
-    // Le client peut saisir un code parrain à l'achat (-15€). Validé côté
+    // ─── Avoir des parrains 2026 ───
+    // Un parrain 2026 peut saisir son propre code (cf. lib/referral.ts). Validé côté
     // serveur dans /api/orders avant création de la session Stripe.
     referred_by_code: z
       .string()
       .trim()
       .toUpperCase()
-      .regex(/^[A-Z0-9]{6}$/, "Code parrain invalide (6 caractères)")
+      .regex(/^[A-Z0-9]{6}$/, "Code invalide (6 caractères)")
       .optional()
       .or(z.literal("")),
     // Code affilié partenaire (cookie qrb_aff, jamais saisi par le client).

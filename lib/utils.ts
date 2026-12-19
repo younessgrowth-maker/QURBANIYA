@@ -72,20 +72,3 @@ export function parseOrderReference(input: string | null | undefined): string | 
 export function escapeLike(input: string): string {
   return input.replace(/[\\%_]/g, "\\$&");
 }
-
-/**
- * Forme canonique d'un email, pour reconnaître une même boîte derrière
- * plusieurs écritures : casse, suffixe `+tag`, et pour Gmail les points
- * (ignorés par Google) et l'alias googlemail.com. À utiliser uniquement
- * pour COMPARER deux adresses, jamais pour écrire à quelqu'un.
- */
-export function canonicalEmail(email: string | null | undefined): string {
-  const e = (email ?? "").trim().toLowerCase();
-  const at = e.lastIndexOf("@");
-  if (at <= 0) return e;
-  let local = e.slice(0, at).split("+")[0];
-  let domain = e.slice(at + 1);
-  if (domain === "googlemail.com") domain = "gmail.com";
-  if (domain === "gmail.com") local = local.replace(/\./g, "");
-  return `${local}@${domain}`;
-}

@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
-import ReferralCard from "@/components/ui/ReferralCard";
 import { orderRef } from "@/lib/utils";
 import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
 import type { Intention, PaymentMethod, PaymentStatus } from "@/types";
@@ -216,12 +215,6 @@ function StripeConfirmationView({
           )}
 
           {isPaid && <NextStepsCard />}
-
-          {isPaid && order?.referral_code && (
-            <div className="mt-6 text-left print:hidden">
-              <ReferralCard code={order.referral_code} prenom={order.prenom} />
-            </div>
-          )}
 
           {timedOut && <WhatsAppFallback orderId={order?.id} />}
 
