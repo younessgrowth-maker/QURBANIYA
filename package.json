@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:test": "sh scripts/dev-test.sh",
+    "stripe:test-forward": "sh scripts/dev-test.sh --run node scripts/stripe-test-forward.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

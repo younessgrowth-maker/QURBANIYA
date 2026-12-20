@@ -73,8 +73,8 @@ lib/
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0027, source de vérité du schéma
-scripts/              qa-check.js + scripts d'envoi ponctuels de l'édition 2026
+supabase/migrations/  0001 → 0028, source de vérité du schéma
+scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
 
@@ -90,6 +90,20 @@ NEXT_PUBLIC_BASE_URL
 ```
 
 Le fichier `.env.local` de développement pointe sur la **base de production** : ne pas déclencher en local les crons, le webhook, les envois d'emails ou une vraie commande.
+
+### Environnement de test
+
+Pour répéter une commande, un remboursement ou un cron sans toucher à la production :
+
+```bash
+npm run dev:test              # site sur http://localhost:3100, base « Qurbaniya test » + Stripe en mode test
+npm run stripe:test-forward   # dans un second terminal : relaie les événements Stripe de test vers le webhook local
+```
+
+- Les valeurs sont dans `.env.test.local` (ignoré par git, modèle : `.env.test.example`).
+- `scripts/dev-test.sh` refuse de démarrer si la base est celle de production ou si la clé Stripe n'est pas une clé de test, et empêche `.env.local` de fournir la moindre valeur.
+- Le projet Supabase de test (`nirhoyjqjmrtdqenqlcp`) doit recevoir chaque nouvelle migration en même temps que la production. Sur l'offre gratuite, il se met en pause après une semaine sans activité : le réactiver depuis le dashboard.
+- `RESEND_API_KEY` et `WHAPI_TOKEN` vides : les envois échouent sans bloquer la commande.
 
 ---
 
