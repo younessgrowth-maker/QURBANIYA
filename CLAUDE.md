@@ -33,6 +33,7 @@
 2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente).
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Écrire les articles de blog de la nouvelle année (les articles existants et leurs URL restent ceux de 2026).
+5. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes). L'envoi est bloqué tant que les réservations sont fermées.
 
 Tout le reste en est dérivé : libellés de dates, année affichée, emails, WhatsApp, référence de commande, JSON-LD, pages villes, landings traduites.
 
@@ -54,7 +55,7 @@ app/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
     stripe/webhook/    Paiement confirmé ou expiré (idempotent, rejoué par Stripe en cas d'échec)
     cron/              abandoned-cart (9h UTC), aid-reminder (10h), review-requests (11h) — vercel.json
-    admin/             Relances, broadcasts, étiquettes PDF, vidéos, remboursements, affiliés, avis
+    admin/             Relances, annonce d'ouverture, étiquettes PDF, vidéos, remboursements, affiliés, avis
     waitlist/  referral/validate/  inventory/  track/  avis/  unsubscribe/  account/orders/
 
 components/
@@ -68,12 +69,13 @@ lib/
   resend.ts           Emails (les échecs d'envoi lèvent une erreur)
   whatsapp.ts         Messages WhatsApp (Whapi)
   referral.ts, self-promo.ts   Avoir des parrains 2026 (seule remise restante)
+  opening-announcement.ts      Annonce d'ouverture : destinataires, anti-doublon (table announcement_sends)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0028, source de vérité du schéma
+supabase/migrations/  0001 → 0029, source de vérité du schéma
 scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
