@@ -62,6 +62,7 @@ function StatusBadge({ status }: { status: Review["status"] }) {
 
 function ReviewCard({ review }: { review: Review }) {
   const date = new Date(review.created_at).toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "short",
     year: "numeric",
