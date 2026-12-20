@@ -151,7 +151,7 @@ export default function Header() {
               <span>{urgency.short}</span>
             </div>
 
-            {/* Espace client : icône seule, libellé sur grand écran */}
+            {/* Espace client : icône seule, libellé sur très grand écran (le menu est déjà dense) */}
             <Link
               href="/mes-commandes"
               aria-label="Mon espace"
@@ -159,7 +159,7 @@ export default function Header() {
               className="hidden sm:flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors"
             >
               <User size={18} />
-              <span className="hidden xl:inline">Mon espace</span>
+              <span className="hidden 2xl:inline whitespace-nowrap">Mon espace</span>
             </Link>
 
             {/* Language switcher */}
