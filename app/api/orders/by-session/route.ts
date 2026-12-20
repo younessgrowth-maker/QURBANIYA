@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, prenom, email, niyyah, intention, amount, quantity, sacrifices, payment_status, payment_method, created_at, referral_code, discount_amount"
+        "id, prenom, email, niyyah, intention, amount, quantity, sacrifices, payment_status, payment_method, created_at, referral_code, discount_amount, confirmation_email_sent_at, confirmation_email_error"
       )
       .eq("stripe_session_id", sessionId)
       .eq("id", orderId)
@@ -44,7 +44,15 @@ export async function GET(req: NextRequest) {
     if (error || !data) {
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
-    return NextResponse.json({ order: data });
+    // État réel de l'email de confirmation, sans exposer le message d'erreur
+    // technique : la page n'annonce « envoyé » que si l'envoi a abouti.
+    const { confirmation_email_sent_at, confirmation_email_error, ...order } = data;
+    const email_status = confirmation_email_sent_at
+      ? "sent"
+      : confirmation_email_error
+      ? "failed"
+      : "pending";
+    return NextResponse.json({ order: { ...order, email_status } });
   }
 
   // Mode "minimal": un seul des 2 ids → on ne révèle PAS la PII (prenom/email)

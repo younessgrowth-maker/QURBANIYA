@@ -38,6 +38,8 @@ type OrderPublic = {
   created_at: string;
   referral_code?: string | null;
   discount_amount?: number;
+  // Absent en mode « minimal » (ancienne URL sans order_id).
+  email_status?: "sent" | "failed" | "pending";
 };
 
 const MAX_POLL_ATTEMPTS = 15; // ~30s total (2s interval)
@@ -120,8 +122,13 @@ function StripeConfirmationView({
     const tick = async () => {
       const result = await fetchOrder();
       if (cancelled) return;
+      // On continue aussi tant que l'email est en cours d'envoi, pour
+      // afficher son état réel (envoyé ou en échec).
+      const emailPending =
+        result?.payment_status === "paid" && result.email_status === "pending";
       const shouldKeepPolling =
-        (!result || result.payment_status === "pending") && attempts < MAX_POLL_ATTEMPTS;
+        (!result || result.payment_status === "pending" || emailPending) &&
+        attempts < MAX_POLL_ATTEMPTS;
       if (shouldKeepPolling) {
         timerRef.current = setTimeout(() => setAttempts((n) => n + 1), POLL_INTERVAL_MS);
       }
@@ -207,6 +214,7 @@ function StripeConfirmationView({
           {isPaid && order && (
             <EmailBanner
               email={order.email}
+              status={order.email_status ?? "sent"}
               paidAt={paidAt}
               resendState={resendState}
               resendMessage={resendMessage}
@@ -658,12 +666,14 @@ function NiyyahCard({ niyyah, intention }: { niyyah: string; intention: Intentio
 
 function EmailBanner({
   email,
+  status,
   paidAt,
   resendState,
   resendMessage,
   onResend,
 }: {
   email: string;
+  status: "sent" | "failed" | "pending";
   paidAt: number | null;
   resendState: "idle" | "sending" | "sent" | "error";
   resendMessage: string | null;
@@ -688,12 +698,18 @@ function EmailBanner({
       ? `il y a ${Math.floor(elapsed / 60)} min`
       : `il y a ${Math.floor(elapsed / 3600)}h`;
 
+  // Un renvoi réussi depuis cette page vaut envoi.
+  const effective = resendState === "sent" ? "sent" : status;
+  const failed = effective === "failed";
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.7, duration: 0.4 }}
-      className="bg-emerald/5 border border-emerald/30 rounded-xl p-5 text-left mb-8 print:hidden"
+      className={`rounded-xl p-5 text-left mb-8 print:hidden border ${
+        failed ? "bg-gold/5 border-gold/40" : "bg-emerald/5 border-emerald/30"
+      }`}
     >
       <div className="flex items-start gap-3 mb-3">
         <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald/15 flex items-center justify-center">
@@ -702,14 +718,37 @@ function EmailBanner({
         <div className="flex-1">
           <div className="flex items-baseline justify-between gap-2 mb-1">
             <p className="text-text-primary font-semibold text-sm">Email de confirmation</p>
-            <span className="text-emerald text-xs">{elapsedLabel}</span>
+            {effective === "sent" && (
+              <span className="text-emerald text-xs">{elapsedLabel}</span>
+            )}
           </div>
-          <p className="text-text-muted text-sm break-all">
-            Envoyé à <strong className="text-gold">{email}</strong>
-          </p>
-          <p className="text-text-muted-light text-xs mt-1">
-            Pensez à vérifier vos spams — il peut mettre 1 à 2 min à arriver.
-          </p>
+          {effective === "sent" && (
+            <>
+              <p className="text-text-muted text-sm break-all">
+                Envoyé à <strong className="text-gold">{email}</strong>
+              </p>
+              <p className="text-text-muted-light text-xs mt-1">
+                Pensez à vérifier vos spams — il peut mettre 1 à 2 min à arriver.
+              </p>
+            </>
+          )}
+          {effective === "pending" && (
+            <p className="text-text-muted text-sm break-all">
+              Envoi en cours vers <strong className="text-gold">{email}</strong>…
+            </p>
+          )}
+          {failed && (
+            <>
+              <p className="text-text-muted text-sm break-all">
+                Nous n&apos;avons pas réussi à envoyer l&apos;email à{" "}
+                <strong className="text-gold">{email}</strong>.
+              </p>
+              <p className="text-text-muted-light text-xs mt-1">
+                Votre commande est bien enregistrée et payée. Vous pouvez relancer
+                l&apos;envoi ci-dessous ou conserver cette page.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <div className="pt-3 border-t border-emerald/20">
@@ -728,7 +767,7 @@ function EmailBanner({
               ) : (
                 <RefreshCw size={14} />
               )}
-              Je n&apos;ai pas reçu l&apos;email
+              {failed ? "Renvoyer l'email" : "Je n'ai pas reçu l'email"}
             </button>
             {resendState === "error" && resendMessage && (
               <p className="text-red-400 text-xs mt-2">{resendMessage}</p>
@@ -742,7 +781,7 @@ function EmailBanner({
 
 function NextStepsCard() {
   const steps = [
-    { icon: Mail, text: "Email de confirmation envoyé immédiatement" },
+    { icon: Mail, text: "Email de confirmation avec le récapitulatif de votre commande" },
     { icon: Calendar, text: "Rappel 7 jours avant le sacrifice" },
     { icon: Check, text: "Notification le jour du sacrifice" },
     { icon: Video, text: "Preuve vidéo par WhatsApp — le jour de l'Aïd, jusqu'à 3 jours selon la zone" },
