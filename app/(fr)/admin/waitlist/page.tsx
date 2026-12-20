@@ -2,13 +2,14 @@ import Link from "next/link";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin-guard";
 import { Users, Mail, Phone, Download, ArrowLeft } from "lucide-react";
+import OpeningAnnouncementPanel from "@/components/admin/OpeningAnnouncementPanel";
+import { NEXT_AID_YEAR } from "@/lib/constants";
+import { getOpeningAnnouncementStatus } from "@/lib/opening-announcement";
 
-// ─── Liste d'attente Aïd 2027 ────────────────────────────────────────────
-// Page admin qui affiche tous les visiteurs inscrits sur le SoldOutPanel
-// quand le stock 2026 a été épuisé. Sert de base à la campagne early-bird
-// 2027 (notification de l'ouverture + offre prioritaire).
-//
-// Données : table `waitlist` (migration 0010_waitlist.sql).
+// ─── Liste d'attente ────────────────────────────────────────────
+// Visiteurs inscrits quand les commandes étaient closes ou complètes, et
+// panneau d'envoi de l'annonce d'ouverture (liste d'attente + anciens
+// clients). Données : table `waitlist`.
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ export default async function AdminWaitlistPage() {
     .order("created_at", { ascending: false });
 
   const list = (rows ?? []) as WaitlistRow[];
+  const announcement = await getOpeningAnnouncementStatus(supabase).catch(() => null);
   const withPhone = list.filter((r) => r.telephone && r.telephone.trim().length > 5);
 
   return (
@@ -46,12 +48,14 @@ export default async function AdminWaitlistPage() {
           </Link>
         </div>
         <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-          Liste d&apos;attente <span className="text-gold">Aïd 2027</span>
+          Liste d&apos;attente <span className="text-gold">Aïd {NEXT_AID_YEAR}</span>
         </h1>
         <p className="text-text-muted mb-8">
-          Visiteurs inscrits depuis le SoldOutPanel après épuisement du stock 2026.
-          Base early-bird pour la campagne 2027.
+          Personnes qui ont demandé à être prévenues à l&apos;ouverture des
+          réservations.
         </p>
+
+        <OpeningAnnouncementPanel initialStatus={announcement} />
 
         {/* KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

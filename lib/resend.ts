@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR } from "@/lib/constants";
+import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_DISPLAY } from "@/lib/constants";
 import { orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
@@ -78,7 +78,11 @@ function esc(value: string | null | undefined): string {
 }
 
 /* ── Base template wrapper — fond crème, hero accueillant ── */
-function emailLayout(content: string, recipientEmail?: string): string {
+function emailLayout(
+  content: string,
+  recipientEmail?: string,
+  footerNote = "Vous recevez cet email suite à votre commande sur qurbaniya.fr"
+): string {
   const unsubLink = recipientEmail ? unsubscribeUrl(recipientEmail) : null;
   return `
 <!DOCTYPE html>
@@ -117,7 +121,7 @@ function emailLayout(content: string, recipientEmail?: string): string {
       <a href="${WHATSAPP_LINK}" style="color:#1B4332;text-decoration:none;font-weight:bold;">WhatsApp ${WHATSAPP_NUMBER}</a>
     </p>
     <p style="margin:0;font-size:11px;color:#8C8279;">
-      Vous recevez cet email suite à votre commande sur qurbaniya.fr
+      ${footerNote}
     </p>
     ${unsubLink ? `<p style="margin:8px 0 0;font-size:11px;color:#8C8279;">
       <a href="${unsubLink}" style="color:#8C8279;text-decoration:underline;">Se désinscrire des emails promotionnels</a>
@@ -804,5 +808,100 @@ export async function sendAidReminder(order: Order) {
   });
 
   console.log("Email aid reminder sent:", order.email, result.data?.id ?? "ok");
+  return result;
+}
+
+/* ═══════════════════════════════════════════
+   EMAIL 7 — ANNONCE D'OUVERTURE DE L'ÉDITION
+   ═══════════════════════════════════════════ */
+// Envoyée depuis /admin/waitlist aux inscrits de la liste d'attente puis aux
+// clients des éditions précédentes. Message d'information : aucune offre,
+// aucune urgence. Renvoie null si l'adresse s'est désinscrite.
+type OpeningAnnouncementParams = {
+  email: string;
+  prenom: string;
+  audience: "waitlist" | "clients";
+  totalSlots: number;
+};
+
+/** Objet et HTML de l'annonce, sans envoi (sert aussi à l'aperçu admin). */
+export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
+  subject: string;
+  html: string;
+} {
+  const { email, prenom, audience, totalSlots } = params;
+
+  const greeting = prenom.trim()
+    ? `Salam alaykoum ${esc(prenom.trim())},`
+    : "Salam alaykoum,";
+  const intro =
+    audience === "waitlist"
+      ? `Vous nous aviez demandé de vous prévenir à l'ouverture des réservations pour l'Aïd al-Adha ${AID_YEAR}. Elles sont ouvertes.`
+      : `Vous nous avez confié votre sacrifice lors d'une précédente édition. Nous vous informons que les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes.`;
+  const footerNote =
+    audience === "waitlist"
+      ? "Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr"
+      : "Vous recevez cet email car vous avez commandé sur qurbaniya.fr";
+
+  const row = (label: string, value: string) => `
+      <tr>
+        <td style="color:#5C5347;font-size:14px;padding:6px 0;">${label}</td>
+        <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">${value}</td>
+      </tr>`;
+
+  const html = emailLayout(
+    `
+    <h1 style="margin:0 0 20px;color:#1A1A18;font-size:24px;font-family:Georgia,serif;line-height:1.3;">
+      Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes
+    </h1>
+    <p style="margin:0 0 14px;color:#1A1A18;">${greeting}</p>
+    <p style="margin:0 0 24px;color:#1A1A18;">${intro}</p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:12px;margin:0 0 8px;">
+      <tr><td style="padding:18px 22px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${row("Date du sacrifice", AID_DATE_LONG)}
+          ${row("Prix par mouton", `${PRICE_DISPLAY} tout inclus`)}
+          ${totalSlots > 0 ? row("Moutons proposés cette année", String(totalSlots)) : ""}
+        </table>
+      </td></tr>
+    </table>
+
+    <p style="margin:20px 0 0;color:#5C5347;font-size:14px;line-height:1.7;">
+      Comme chaque année, le sacrifice est accompli en votre nom à Madagascar,
+      vous recevez une vidéo nominative et la viande est distribuée aux familles
+      dans le besoin.
+    </p>
+
+    ${goldButton("Réserver mon sacrifice", "https://qurbaniya.fr/commander")}
+
+    <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
+      Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.
+    </p>
+  `,
+    email,
+    footerNote
+  );
+
+  return { subject: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`, html };
+}
+
+export async function sendOpeningAnnouncement(params: OpeningAnnouncementParams) {
+  const { email } = params;
+  if (await isUnsubscribed(email)) {
+    console.log("Skip opening announcement — unsubscribed:", email);
+    return null;
+  }
+
+  const { subject, html } = openingAnnouncementEmail(params);
+  const result = await sendEmail({
+    from: FROM,
+    to: email,
+    headers: unsubscribeHeaders(email),
+    subject,
+    html,
+  });
+
+  console.log("Email opening announcement sent:", result.data?.id ?? "ok");
   return result;
 }
