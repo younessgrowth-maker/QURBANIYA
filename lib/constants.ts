@@ -43,6 +43,10 @@ export const AID_DATE = new Date("2026-05-27T06:00:00+01:00");
 // laissant 3h au cheikh pour finaliser la liste avant le sacrifice (06h).
 export const ORDER_CUTOFF_DATE = new Date("2026-05-27T03:00:00+01:00");
 
+// Première édition vendue sur ce site. Avant (2025), les ventes passaient
+// par Shopify : pas de commandes en base ni de sessions de paiement.
+export const FIRST_SITE_SEASON = 2026;
+
 // Ouverture de la fenêtre de réservation (sert à la jauge de progression).
 export const BOOKING_START_DATE = new Date("2026-04-01T00:00:00Z");
 // ═════════════════════════════════════════════════════════════════════════

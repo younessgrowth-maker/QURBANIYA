@@ -7,7 +7,7 @@ import { fetchYearOverYearAnalytics } from "@/lib/stripe-analytics";
 import { fetchPulseStats } from "@/lib/pulse-stats";
 import { buildForecast, type ForecastResult } from "@/lib/forecasting";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE, CURRENT_YEAR } from "@/lib/constants";
+import { AID_DATE, CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
 import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
@@ -21,13 +21,14 @@ async function fetchStockRemaining(): Promise<number> {
       .select("total_slots, reserved_slots")
       .eq("year", CURRENT_YEAR)
       .maybeSingle();
-    if (!data) return 200;
+    // Sans ligne de stock, le site est fermé : rien à vendre.
+    if (!data) return 0;
     return Math.max(
       0,
-      (data.total_slots ?? 200) - (data.reserved_slots ?? 0)
+      (data.total_slots ?? 0) - (data.reserved_slots ?? 0)
     );
   } catch {
-    return 200;
+    return 0;
   }
 }
 
@@ -110,6 +111,9 @@ async function AnalyticsContent() {
           yoy={yoy}
           forecast={forecast}
           daysUntilAid={daysUntilAid}
+          phase={
+            !isOrderingOpen(now) ? "over" : stockRemaining <= 0 ? "soldOut" : "open"
+          }
         />
       )}
 
