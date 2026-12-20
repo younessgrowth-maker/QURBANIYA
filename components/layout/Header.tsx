@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, X, Zap, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { getUrgencyMessage, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
@@ -151,6 +151,17 @@ export default function Header() {
               <span>{urgency.short}</span>
             </div>
 
+            {/* Espace client : icône seule, libellé sur très grand écran (le menu est déjà dense) */}
+            <Link
+              href="/mes-commandes"
+              aria-label="Mon espace"
+              title="Mon espace"
+              className="hidden sm:flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors"
+            >
+              <User size={18} />
+              <span className="hidden 2xl:inline whitespace-nowrap">Mon espace</span>
+            </Link>
+
             {/* Language switcher */}
             <LanguageSwitcher />
 
@@ -215,6 +226,20 @@ export default function Header() {
                   </motion.div>
                 )
               )}
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: NAV_LINKS.length * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Link
+                  href="/mes-commandes"
+                  onClick={() => setOpen(false)}
+                  className="text-2xl font-bold text-text-primary hover:text-gold transition-colors"
+                >
+                  Mon espace
+                </Link>
+              </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 20 }}

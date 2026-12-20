@@ -326,7 +326,7 @@ export async function sendOrderConfirmation(order: Order) {
     ${goldButton("SUIVRE MON SACRIFICE", `https://qurbaniya.fr/ma-commande/${order.id}`)}
 
     <p style="margin:0 0 16px;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;">
-      Conservez ce lien : il permet de suivre l&apos;avancement de votre sacrifice (paiement, sourcing, jour de l&apos;Aïd, vidéo) à tout moment.
+      Conservez ce lien : il permet de suivre l&apos;avancement de votre sacrifice (paiement, sourcing, jour de l&apos;Aïd, vidéo) à tout moment. Vous pouvez aussi retrouver toutes vos commandes dans <a href="https://qurbaniya.fr/mes-commandes" style="color:#B8860B;">votre espace</a>, avec cette adresse email.
     </p>
 
 

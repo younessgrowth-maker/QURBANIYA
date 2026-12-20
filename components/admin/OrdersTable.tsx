@@ -460,7 +460,6 @@ function downloadCsv(content: string, filename: string) {
 export default function OrdersTable({ orders }: { orders: Order[] }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<string>("all");
-  const [method, setMethod] = useState<string>("all");
   // Patch local des téléphones édités via PhoneInline. On stocke {orderId:
   // newPhone} et on l'applique en surcouche des `orders` server-props pour
   // que le tableau reflète l'édition sans recharger la page. Quand la
@@ -482,7 +481,6 @@ export default function OrdersTable({ orders }: { orders: Order[] }) {
     const q = search.trim().toLowerCase();
     return ordersWithEdits.filter((o) => {
       if (status !== "all" && o.payment_status !== status) return false;
-      if (method !== "all" && o.payment_method !== method) return false;
       if (q) {
         // On indexe aussi `id` et `niyyah` pour pouvoir retrouver une commande
         // par son ID Supabase ou son nom de niyyah (cas SAV : un client appelle
@@ -493,7 +491,7 @@ export default function OrdersTable({ orders }: { orders: Order[] }) {
       }
       return true;
     });
-  }, [ordersWithEdits, search, status, method]);
+  }, [ordersWithEdits, search, status]);
 
   function handleExport() {
     const csv = toCsv(filtered);
@@ -526,16 +524,7 @@ export default function OrdersTable({ orders }: { orders: Order[] }) {
             <option value="pending">En attente</option>
             <option value="paid">Payées</option>
             <option value="failed">Échecs</option>
-          </select>
-          <select
-            value={method}
-            onChange={(e) => setMethod(e.target.value)}
-            className="h-9 px-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-gold bg-white"
-          >
-            <option value="all">Toutes méthodes</option>
-            <option value="stripe">CB (Stripe)</option>
-            <option value="paypal">PayPal</option>
-            <option value="virement">Virement</option>
+            <option value="refunded">Remboursées</option>
           </select>
         </div>
         <RelanceAllButton orders={orders} />

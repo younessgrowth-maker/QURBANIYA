@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, CreditCard, Heart, Printer } from "lucide-react";
+import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, RotateCcw, Heart, Printer } from "lucide-react";
 import { KpiCard } from "@/components/admin/KpiCard";
 import OrdersTable from "@/components/admin/OrdersTable";
 import EmailFailuresPanel from "@/components/admin/EmailFailuresPanel";
@@ -9,7 +9,7 @@ import AffiliatesPanel, { type AffiliateSummary } from "@/components/admin/Affil
 import ReferralLookup from "@/components/admin/ReferralLookup";
 import AnalyticsSection from "@/components/admin/AnalyticsSection";
 import { fetchAnalyticsSummary, EMPTY_ANALYTICS } from "@/lib/analytics-queries";
-import { STATS, CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import type { Order, Inventory } from "@/types";
 import { requireAdmin } from "@/lib/admin-guard";
 
@@ -117,6 +117,8 @@ export default async function AdminDashboardPage({
   const paid = orders.filter((o) => o.payment_status === "paid");
   const pending = orders.filter((o) => o.payment_status === "pending");
   const failed = orders.filter((o) => o.payment_status === "failed");
+  const refunded = orders.filter((o) => o.payment_status === "refunded");
+  const sheepSold = paid.reduce((sum, o) => sum + (o.quantity ?? 1), 0);
 
   // `orders.amount` est le prix UNITAIRE tarif (140€). Le total facial d'une
   // commande = amount × quantity (migration 0018). On retire `discount_amount`
@@ -129,27 +131,26 @@ export default async function AdminDashboardPage({
     0
   );
   const aov = paid.length > 0 ? revenueEuros / paid.length : 0;
+  // Part des tentatives de paiement qui ont abouti (pas un taux de
+  // conversion des visiteurs : celui-ci est dans la section Analytics).
   const conversion = orders.length > 0 ? (paid.length / orders.length) * 100 : 0;
-
-  const byMethod = {
-    stripe: orders.filter((o) => o.payment_method === "stripe").length,
-    paypal: orders.filter((o) => o.payment_method === "paypal").length,
-    virement: orders.filter((o) => o.payment_method === "virement").length,
-  };
   const byIntention = {
     pour_moi: orders.filter((o) => o.intention === "pour_moi").length,
     famille: orders.filter((o) => o.intention === "famille").length,
     sadaqa: orders.filter((o) => o.intention === "sadaqa").length,
   };
 
-  const remaining = inventory
-    ? inventory.total_slots - inventory.reserved_slots
-    : STATS.sacrificesCompleted > 0
-    ? null
-    : null;
-  const totalSlots = inventory?.total_slots ?? 200;
-  const reservedSlots = inventory?.reserved_slots ?? 0;
-  const remainingDisplay = remaining ?? totalSlots - reservedSlots;
+  // Sans ligne `inventory` pour cette édition, le site reste fermé : on
+  // l'affiche tel quel plutôt qu'un stock inventé.
+  const stockValue = inventory
+    ? `${inventory.total_slots - inventory.reserved_slots} / ${inventory.total_slots}`
+    : "Non défini";
+  const stockHint = inventory
+    ? `${inventory.reserved_slots} réservés`
+    : "Aucune ligne de stock pour cette édition";
+  const stockLow = inventory
+    ? inventory.total_slots - inventory.reserved_slots < 20
+    : true;
 
   const fmtEuros = (n: number) =>
     n.toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -201,13 +202,13 @@ export default async function AdminDashboardPage({
         />
         <KpiCard
           label="Stock restant"
-          value={`${remainingDisplay} / ${totalSlots}`}
-          hint={`${reservedSlots} réservés`}
+          value={stockValue}
+          hint={stockHint}
           icon={Package}
-          tone={remainingDisplay < 20 ? "urgency" : "neutral"}
+          tone={stockLow ? "urgency" : "neutral"}
         />
         <KpiCard
-          label="Taux de conversion"
+          label="Paiements aboutis"
           value={`${conversion.toFixed(1)}%`}
           hint={`${pending.length} en attente · ${failed.length} échecs`}
           icon={TrendingUp}
@@ -218,17 +219,17 @@ export default async function AdminDashboardPage({
       {/* KPIs secondaires : répartitions */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
         <KpiCard
-          label="CB (Stripe)"
-          value={byMethod.stripe}
-          hint={`${orders.length > 0 ? ((byMethod.stripe / orders.length) * 100).toFixed(0) : 0}% des commandes`}
-          icon={CreditCard}
+          label="Moutons vendus"
+          value={sheepSold}
+          hint={`${paid.length} commandes payées`}
+          icon={Package}
           tone="neutral"
         />
         <KpiCard
-          label="Virement"
-          value={byMethod.virement}
-          hint={`${orders.length > 0 ? ((byMethod.virement / orders.length) * 100).toFixed(0) : 0}% des commandes`}
-          icon={CreditCard}
+          label="Remboursées"
+          value={refunded.length}
+          hint={`${refunded.reduce((sum, o) => sum + (o.quantity ?? 1), 0)} moutons`}
+          icon={RotateCcw}
           tone="neutral"
         />
         <KpiCard
@@ -265,7 +266,7 @@ export default async function AdminDashboardPage({
           className="inline-flex items-center gap-2 rounded-lg bg-primary text-white text-sm font-semibold px-3 py-2 hover:bg-primary/90 transition-colors"
         >
           <Printer size={16} />
-          Télécharger les étiquettes PDF ({paid.reduce((s, o) => s + (o.quantity ?? 1), 0)})
+          Télécharger les étiquettes PDF ({sheepSold})
         </a>
       </div>
 

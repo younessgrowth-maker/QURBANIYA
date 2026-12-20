@@ -95,8 +95,8 @@ export default function ReferralLookup() {
         <h3 className="text-sm font-bold text-text-primary">Recherche parrain / filleuls</h3>
       </div>
       <p className="text-xs text-text-muted mb-3">
-        Cherche par nom, email ou téléphone. Si la personne est parraine, ses filleuls
-        apparaîtront avec leur statut paiement et la réduction appliquée.
+        Cherche par nom, email ou téléphone. Sert à vérifier qui a droit à l&apos;avoir
+        des parrains 2026 : un parrain avec au moins un filleul payé y a droit.
       </p>
 
       <form onSubmit={handleSearch} className="flex gap-2 mb-3">

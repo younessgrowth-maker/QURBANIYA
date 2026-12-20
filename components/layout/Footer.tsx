@@ -12,6 +12,7 @@ const LINK_GROUPS = [
     title: "Liens utiles",
     links: [
       { label: "Commander mon sacrifice", href: "/commander" },
+      { label: "Mon espace", href: "/mes-commandes" },
       { label: "FAQ", href: "/faq" },
       { label: "Blog", href: "/blog" },
       { label: "Contact", href: "mailto:support@qurbaniya.fr" },
