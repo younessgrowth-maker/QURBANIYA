@@ -102,6 +102,7 @@ export default async function AdminWaitlistPage() {
                     <tr key={row.id} className="border-t border-gray-100 hover:bg-bg-secondary/30 transition-colors">
                       <td className="px-4 py-3 text-text-muted whitespace-nowrap">
                         {new Date(row.created_at).toLocaleString("fr-FR", {
+                          timeZone: "Europe/Paris",
                           day: "2-digit",
                           month: "2-digit",
                           year: "2-digit",

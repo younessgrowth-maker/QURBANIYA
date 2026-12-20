@@ -384,7 +384,10 @@ const INTENTION_LABEL: Record<string, string> = {
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
+  // Fuseau fixé : sans lui le serveur (UTC) et le navigateur (Paris) ne
+  // produisent pas le même texte, ce qui casse l'hydratation.
   return d.toLocaleString("fr-FR", {
+    timeZone: "Europe/Paris",
     day: "2-digit",
     month: "2-digit",
     year: "2-digit",
