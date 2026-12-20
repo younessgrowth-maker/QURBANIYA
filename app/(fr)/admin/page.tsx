@@ -9,14 +9,14 @@ import AffiliatesPanel, { type AffiliateSummary } from "@/components/admin/Affil
 import ReferralLookup from "@/components/admin/ReferralLookup";
 import AnalyticsSection from "@/components/admin/AnalyticsSection";
 import { fetchAnalyticsSummary, EMPTY_ANALYTICS } from "@/lib/analytics-queries";
-import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { CURRENT_YEAR, FIRST_SITE_SEASON, PRICE_AMOUNT } from "@/lib/constants";
 import type { Order, Inventory } from "@/types";
 import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
 
 // Première édition gérée par cette base (les commandes 2025 venaient de Shopify).
-const FIRST_SEASON = 2026;
+const FIRST_SEASON = FIRST_SITE_SEASON;
 
 type OrderRow = Order;
 

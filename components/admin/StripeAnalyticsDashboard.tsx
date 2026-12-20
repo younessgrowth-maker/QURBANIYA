@@ -25,6 +25,7 @@ import {
   HourlyAxis,
 } from "@/components/admin/charts/DistributionCharts";
 import type { YoYAnalytics } from "@/lib/stripe-analytics";
+import { FIRST_SITE_SEASON } from "@/lib/constants";
 import type { ForecastResult } from "@/lib/forecasting";
 
 const fmtEur = (n: number) =>
@@ -53,7 +54,8 @@ type Insight = {
 function buildInsights(
   yoy: YoYAnalytics,
   forecast: ForecastResult,
-  daysUntilAid: number
+  daysUntilAid: number,
+  live: boolean
 ): Insight[] {
   const out: Insight[] = [];
   const { current, previous } = yoy;
@@ -76,12 +78,14 @@ function buildInsights(
   }
 
   // Stock-out
-  if (stockout.probability > 0.7 && stockout.remainingNow > 0) {
+  if (!live) {
+    // Édition terminée ou complète : aucune projection à commenter.
+  } else if (stockout.probability > 0.7 && stockout.remainingNow > 0) {
     out.push({
       tone: "warning",
       text: `Forte probabilité (${fmtPct(stockout.probability)}) de rupture avant l'Aïd${
         stockout.expectedDate ? ` — autour du ${fmtDate(stockout.expectedDate)}` : ""
-      }. Envisagez +20 places ou pricing dynamique.`,
+      }. Envisagez d'ajouter des places.`,
     });
   } else if (stockout.probability < 0.2 && stockout.remainingNow > 30) {
     out.push({
@@ -91,7 +95,12 @@ function buildInsights(
   }
 
   // Accélération
-  if (pacing.accelerationFactor > 2.5 && pacing.daysRemaining > 0) {
+  if (
+    live &&
+    Number.isFinite(pacing.accelerationFactor) &&
+    pacing.accelerationFactor > 2.5 &&
+    pacing.daysRemaining > 0
+  ) {
     out.push({
       tone: "success",
       text: `Accélération forte attendue : ×${pacing.accelerationFactor.toFixed(1)} sur les ${pacing.daysRemaining} jours restants (${pacing.velocityRecent.toFixed(1)}/j → ${pacing.velocityProjected.toFixed(1)}/j).`,
@@ -99,7 +108,7 @@ function buildInsights(
   }
 
   // Projection
-  if (projection.finalTotalSalesP50 > 0) {
+  if (live && projection.finalTotalSalesP50 > 0) {
     const range =
       pacing.actualSoFar +
       forecast.projection.additionalSalesP10 +
@@ -153,7 +162,9 @@ function buildInsights(
   }
 
   // Méthode de forecast
-  if (diagnostics.method === "prior-from-last-year") {
+  if (!live) {
+    // Pas de projection affichée : rien à dire sur la méthode.
+  } else if (diagnostics.method === "prior-from-last-year") {
     out.push({
       tone: "info",
       text: `Forecast ancré sur la courbe réelle de l'an dernier (calibré ×${diagnostics.aidMultiplierLearned.toFixed(2)} pour matcher la trajectoire actuelle).`,
@@ -166,7 +177,7 @@ function buildInsights(
   }
 
   // J-X
-  if (daysUntilAid <= 3 && daysUntilAid > 0) {
+  if (live && daysUntilAid <= 3 && daysUntilAid > 0) {
     out.push({
       tone: "warning",
       text: `J-${daysUntilAid} : fenêtre de conversion finale. ${projection.additionalSalesP50} ventes attendues (P50) sur les ${pacing.daysRemaining} jours restants.`,
@@ -194,13 +205,18 @@ export default function StripeAnalyticsDashboard({
   yoy,
   forecast,
   daysUntilAid,
+  phase,
 }: {
   yoy: YoYAnalytics;
   forecast: ForecastResult;
   daysUntilAid: number;
+  /** "open" : ventes en cours. "soldOut" : complet. "over" : édition terminée. */
+  phase: "open" | "soldOut" | "over";
 }) {
   const { current, previous } = yoy;
-  const insights = buildInsights(yoy, forecast, daysUntilAid);
+  // Les projections n'ont de sens que tant qu'il reste des ventes à venir.
+  const live = phase === "open";
+  const insights = buildInsights(yoy, forecast, daysUntilAid, live);
 
   const previousLabel = previous ? `Aïd ${previous.year}` : undefined;
   const currentLabel = `Aïd ${current.year}`;
@@ -208,7 +224,18 @@ export default function StripeAnalyticsDashboard({
   return (
     <div className="space-y-8">
       {/* ── Prédictions immédiates : aujourd'hui & demain ─────────── */}
-      {(forecast.today || forecast.tomorrow) && (
+      {!live && (
+        <div className="border border-gray-200 bg-bg-tertiary rounded-xl p-4 text-sm text-text-primary">
+          <strong>
+            {phase === "over" ? "Édition terminée." : "Édition complète."}
+          </strong>{" "}
+          {phase === "over"
+            ? "Les chiffres ci-dessous sont le bilan de l'édition : il n'y a plus de projection."
+            : "Il ne reste aucune place : il n'y a plus de projection."}
+        </div>
+      )}
+
+      {live && (forecast.today || forecast.tomorrow) && (
         <div>
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
@@ -296,6 +323,7 @@ export default function StripeAnalyticsDashboard({
       </div>
 
       {/* ── KPI : projections forecast ────────────────────────────── */}
+      {live && (
       <div>
         <div className="flex items-baseline justify-between mb-3">
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
@@ -327,7 +355,7 @@ export default function StripeAnalyticsDashboard({
           <KpiCard
             label="Vélocité projetée"
             value={`${forecast.pacing.velocityProjected.toFixed(1)}/j`}
-            hint={`vs ${forecast.pacing.velocityRecent.toFixed(1)}/j actuel (×${forecast.pacing.accelerationFactor > 99 ? "∞" : forecast.pacing.accelerationFactor.toFixed(1)})`}
+            hint={`vs ${forecast.pacing.velocityRecent.toFixed(1)}/j actuel (×${!Number.isFinite(forecast.pacing.accelerationFactor) || forecast.pacing.accelerationFactor > 99 ? "—" : forecast.pacing.accelerationFactor.toFixed(1)})`}
             icon={Zap}
             tone="neutral"
           />
@@ -348,6 +376,7 @@ export default function StripeAnalyticsDashboard({
           />
         </div>
       </div>
+      )}
 
       {/* ── Graphe principal : YoY + forecast ─────────────────────── */}
       <div className="bg-white border border-gray-200 rounded-xl p-5">
@@ -366,7 +395,7 @@ export default function StripeAnalyticsDashboard({
             // partiel par construction (la journée n'est pas finie). Le
             // forecast prend le relais à partir de today avec la valeur
             // "journée complète attendue", ce qui évite le dip visuel.
-            .filter((b) => b.daysBeforeAid !== -daysUntilAid)
+            .filter((b) => !live || b.daysBeforeAid !== -daysUntilAid)
             .map((b) => ({
               daysBeforeAid: b.daysBeforeAid,
               count: b.count,
@@ -375,7 +404,7 @@ export default function StripeAnalyticsDashboard({
             daysBeforeAid: b.daysBeforeAid,
             count: b.count,
           }))}
-          forecast={forecast.forecast}
+          forecast={live ? forecast.forecast : []}
           currentYearLabel={currentLabel}
           previousYearLabel={previousLabel}
         />
@@ -409,7 +438,12 @@ export default function StripeAnalyticsDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <ConversionFunnelCard
           current={current.conversionFunnel}
-          previous={previous?.conversionFunnel}
+          // 2025 passait par Shopify : pas de parcours de paiement comparable.
+          previous={
+            previous && previous.year >= FIRST_SITE_SEASON
+              ? previous.conversionFunnel
+              : undefined
+          }
         />
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">

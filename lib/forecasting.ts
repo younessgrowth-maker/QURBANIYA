@@ -494,9 +494,12 @@ export function buildForecast(input: ForecastInput): ForecastResult {
     };
   }
 
-  const additionalP10 = percentile(totalSamples, 10);
-  const additionalP50 = percentile(totalSamples, 50);
-  const additionalP90 = percentile(totalSamples, 90);
+  // On ne peut pas vendre plus que le stock restant : la projection est
+  // plafonnée (borne haute, le stock étant compté en moutons).
+  const stockCap = Math.max(0, input.stockRemaining);
+  const additionalP10 = Math.min(stockCap, percentile(totalSamples, 10));
+  const additionalP50 = Math.min(stockCap, percentile(totalSamples, 50));
+  const additionalP90 = Math.min(stockCap, percentile(totalSamples, 90));
   const observedTotal = historyAll.reduce((a, b) => a + b.count, 0);
   const observedRevenue = historyAll.reduce((a, b) => a + b.grossEur, 0);
 

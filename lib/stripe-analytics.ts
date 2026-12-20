@@ -10,7 +10,7 @@ import "server-only";
 import { unstable_cache, revalidateTag } from "next/cache";
 import { getStripe } from "@/lib/stripe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { CURRENT_YEAR, AID_DATE_ISO } from "@/lib/constants";
+import { CURRENT_YEAR, AID_DATE_ISO, FIRST_SITE_SEASON } from "@/lib/constants";
 
 // ── Filtre des paiements de test ─────────────────────────────────────────
 // Emails à exclure systématiquement des stats (paiements de test, internes,
@@ -331,7 +331,7 @@ async function buildYearStats(
   //    un refund séparé — selon la logique webhook).
   //  - Années antérieures (2025 = Shopify) : Stripe charges (pas de
   //    données Supabase pour ces paiements).
-  const useSupabaseAsSource = year >= 2026;
+  const useSupabaseAsSource = year >= FIRST_SITE_SEASON;
 
   const [charges, sessions, balanceTxs, refunds, disputesCount, supabaseOrders] =
     await Promise.all([
@@ -537,9 +537,12 @@ async function buildYearStats(
   const totalFees = balanceTxs
     .filter((t) => t.type === "charge")
     .reduce((sum, t) => sum + t.fee / 100, 0);
-  const totalNet = balanceTxs
-    .filter((t) => t.type === "charge")
-    .reduce((sum, t) => sum + t.net / 100, 0);
+  // Net réellement encaissé : paiements nets de frais, moins les
+  // remboursements émis sur la période.
+  const totalNet =
+    balanceTxs
+      .filter((t) => t.type === "charge")
+      .reduce((sum, t) => sum + t.net / 100, 0) - refundsTotalEur;
 
   const topCustomers = Array.from(customerAgg.entries())
     .map(([email, v]) => ({ email, count: v.count, grossEur: v.grossEur }))
@@ -675,7 +678,7 @@ async function buildYoY(
     aovGrowthPct: previous
       ? growthPct(current.totals.aovEur, previous.totals.aovEur)
       : null,
-    conversionGrowthPct: previous
+    conversionGrowthPct: previous && previous.year >= FIRST_SITE_SEASON
       ? growthPct(
           current.conversionFunnel.rate,
           previous.conversionFunnel.rate
