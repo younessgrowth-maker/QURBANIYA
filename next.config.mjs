@@ -1,3 +1,37 @@
+// Content-Security-Policy. Avec `admin`, autorise en plus ce dont la page
+// /admin/videos a besoin pour lire le numéro des étiquettes (Tesseract) :
+// son script et ses données sur jsdelivr, un worker créé depuis un blob et
+// la compilation WebAssembly. Le site public garde la politique stricte.
+// Le navigateur garde la politique de la première page chargée : en
+// arrivant sur l'admin par un lien interne du site public, recharger la page.
+const TESSERACT_CDN = "https://cdn.jsdelivr.net";
+function contentSecurityPolicy({ admin = false } = {}) {
+  return [
+    "default-src 'self'",
+    // 'unsafe-eval' uniquement en dev : le rechargement à chaud de Next
+    // en a besoin, sans quoi rien ne s'hydrate sur localhost.
+    `script-src 'self' 'unsafe-inline'${
+      process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
+    } https://va.vercel-scripts.com${
+      admin ? ` ${TESSERACT_CDN} 'wasm-unsafe-eval'` : ""
+    }`,
+    ...(admin ? ["worker-src 'self' blob:"] : []),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https://smhpeolksotaabdnfcxf.supabase.co https://images.unsplash.com",
+    "media-src 'self' https://smhpeolksotaabdnfcxf.supabase.co",
+    "font-src 'self' data:",
+    `connect-src 'self' https://smhpeolksotaabdnfcxf.supabase.co https://va.vercel-scripts.com${
+      admin ? ` ${TESSERACT_CDN}` : ""
+    }`,
+    "frame-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "upgrade-insecure-requests",
+  ].join("; ");
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Racine du projet explicite : un autre package-lock.json existe plus haut
@@ -85,25 +119,19 @@ const nextConfig = {
             // Analytics/Speed Insights. Stripe est 100% server-side (checkout
             // en redirection) → rien à autoriser. Pas de realtime → pas de wss.
             key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              // 'unsafe-eval' uniquement en dev : le rechargement à chaud de Next
-              // en a besoin, sans quoi rien ne s'hydrate sur localhost.
-              `script-src 'self' 'unsafe-inline'${
-                process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
-              } https://va.vercel-scripts.com`,
-              "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://smhpeolksotaabdnfcxf.supabase.co https://images.unsplash.com",
-              "media-src 'self' https://smhpeolksotaabdnfcxf.supabase.co",
-              "font-src 'self' data:",
-              "connect-src 'self' https://smhpeolksotaabdnfcxf.supabase.co https://va.vercel-scripts.com",
-              "frame-src 'self'",
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-              "object-src 'none'",
-              "upgrade-insecure-requests",
-            ].join("; "),
+            value: contentSecurityPolicy(),
+          },
+        ],
+      },
+      // Pages admin : même politique, plus de quoi charger la lecture des
+      // étiquettes vidéo (Tesseract, servi par jsdelivr). Cette entrée vient
+      // après la règle générale : pour une même clé, la dernière l'emporte.
+      {
+        source: "/admin/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy({ admin: true }),
           },
         ],
       },
