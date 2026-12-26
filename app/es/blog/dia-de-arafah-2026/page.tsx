@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/es/blog/dia-de-arafah-2026",
-    languages: blogHreflangAlternates("jour-arafat-2026"),
+    languages: blogHreflangAlternates("jour-arafat"),
   },
   openGraph: {
     title: "🌙 Día de Arafah 2026: martes 26 de mayo · Ayuno, virtudes, du'as",
@@ -164,7 +164,7 @@ export default function ArticleDiaDeArafah() {
 
         {/* Language switcher (top) */}
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="es"
           className="mb-6"
         />
@@ -537,7 +537,7 @@ export default function ArticleDiaDeArafah() {
         {/* Language switcher (bottom) */}
         <div className="mt-12">
           <LanguageSwitcher
-            canonicalSlug="jour-arafat-2026"
+            canonicalSlug="jour-arafat"
             currentLocale="es"
             className="mb-6"
           />

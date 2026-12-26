@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/tr/blog/arefe-gunu-2026",
-    languages: blogHreflangAlternates("jour-arafat-2026"),
+    languages: blogHreflangAlternates("jour-arafat"),
   },
   openGraph: {
     title: "🌙 Arefe Günü 2026: Salı 26 Mayıs · Oruç, faziletler, dualar",
@@ -143,7 +143,7 @@ export default function ArticleArefeGunu() {
       />
       <article className="max-w-3xl mx-auto px-4">
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="tr"
           className="mb-6"
         />
@@ -432,7 +432,7 @@ export default function ArticleArefeGunu() {
             <p className="text-text-muted leading-relaxed">
               Zilhicce&apos;nin tam takvimi hakkında daha fazla bilgi için{" "}
               <Link
-                href="/blog/date-aid-al-adha-2026"
+                href="/blog/date-aid-al-adha"
                 className="text-gold hover:underline font-semibold"
               >
                 Kurban Bayramı 2026 tarihine ayrılmış makalemize
@@ -529,7 +529,7 @@ export default function ArticleArefeGunu() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="tr"
           className="mb-6"
         />

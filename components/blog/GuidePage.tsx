@@ -1,0 +1,192 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowRight, Calendar } from "lucide-react";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { blogArticleUrl, blogHreflangAlternates } from "@/lib/i18n";
+
+/**
+ * Modèle des pages permanentes du blog (adresse sans année). Une page fournit
+ * son contenu ; le modèle s'occupe du titre, du sommaire « En bref », de la FAQ
+ * (affichée et en données structurées, à l'identique) et des liens.
+ */
+export type GuideMeta = {
+  /** Clé de l'article dans BLOG_ARTICLES_I18N */
+  slug: string;
+  title: string;
+  description: string;
+  breadcrumb: string;
+  publishedIso: string;
+  updatedIso: string;
+  updatedLabel: string;
+};
+
+export function guideMetadata(g: GuideMeta): Metadata {
+  const url = blogArticleUrl(g.slug, "fr");
+  return {
+    title: g.title,
+    description: g.description,
+    alternates: { canonical: url, languages: blogHreflangAlternates(g.slug) },
+    openGraph: {
+      title: g.title,
+      description: g.description,
+      url,
+      type: "article",
+      publishedTime: `${g.publishedIso}T00:00:00Z`,
+      modifiedTime: `${g.updatedIso}T00:00:00Z`,
+    },
+  };
+}
+
+export const guideH2 = "text-2xl font-bold text-text-primary mb-4 scroll-mt-32";
+export const guideP = "text-text-muted leading-relaxed mb-4";
+export const guideList = "space-y-2 text-text-muted leading-relaxed list-disc ps-5 mb-4";
+
+export function SourceLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-2">
+      {children}
+    </a>
+  );
+}
+
+export function GuideTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <table className="w-full text-sm font-inter mb-4">
+      <thead>
+        <tr className="border-b-2 border-gold/30">
+          {head.map((h) => (
+            <th key={h} className="text-start py-3 px-3 font-bold text-text-primary">{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="text-text-muted">
+        {rows.map((row, i) => (
+          <tr key={i} className="border-b border-gray-100">
+            {row.map((cell, j) => (
+              <td key={j} className={`py-3 px-3 align-top ${j === 0 ? "font-bold text-text-primary" : ""}`}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export default function GuidePage({
+  guide,
+  h1,
+  brief,
+  action,
+  faq,
+  related,
+  children,
+}: {
+  guide: GuideMeta;
+  h1: ReactNode;
+  brief: ReactNode[];
+  action: ReactNode;
+  faq: { q: string; a: string }[];
+  related: { href: string; label: string }[];
+  children: ReactNode;
+}) {
+  const url = blogArticleUrl(guide.slug, "fr");
+  const graph = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: guide.title,
+      author: { "@type": "Organization", name: "Qurbaniya", url: "https://qurbaniya.fr" },
+      datePublished: guide.publishedIso,
+      dateModified: guide.updatedIso,
+      image: "https://qurbaniya.fr/opengraph-image",
+      publisher: {
+        "@type": "Organization",
+        name: "Qurbaniya",
+        logo: { "@type": "ImageObject", url: "https://qurbaniya.fr/logos/qurbaniya-logo-dark.svg" },
+      },
+      mainEntityOfPage: url,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    },
+  ];
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Accueil", url: "https://qurbaniya.fr" },
+          { name: "Blog", url: "https://qurbaniya.fr/blog" },
+          { name: guide.breadcrumb, url },
+        ]}
+      />
+      <article className="max-w-3xl mx-auto px-4">
+        <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 text-sm text-text-muted-light mb-8 font-inter">
+          <Link href="/" className="hover:text-gold transition-colors">Accueil</Link>
+          <span>/</span>
+          <Link href="/blog" className="hover:text-gold transition-colors">Blog</Link>
+          <span>/</span>
+          <span className="text-text-primary">{guide.breadcrumb}</span>
+        </nav>
+
+        <p className="flex items-center gap-1 text-xs text-text-muted-light font-inter mb-4">
+          <Calendar size={12} /> Mis à jour le {guide.updatedLabel}
+        </p>
+        <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-6">{h1}</h1>
+
+        <div className="bg-gold/5 border border-gold/20 rounded-xl p-5 md:p-6 mb-8">
+          <h2 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">En bref</h2>
+          <ul className="space-y-2 text-text-muted leading-relaxed list-disc ps-5">
+            {brief.map((b, i) => (
+              <li key={i}>{b}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="mb-10">{action}</div>
+
+        <div className="space-y-10">
+          {children}
+
+          <section>
+            <h2 id="faq" className={guideH2}>Questions fréquentes</h2>
+            <div className="space-y-3">
+              {faq.map(({ q, a }) => (
+                <details key={q} className="group bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                  <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between gap-4 text-sm">
+                    {q}
+                    <span aria-hidden="true" className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
+                  </summary>
+                  <p className="mt-3 text-text-muted leading-relaxed text-sm">{a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10">
+            <h2 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h2>
+            <ul className="space-y-2 text-sm font-inter">
+              {related.map((r) => (
+                <li key={r.href}>
+                  <Link href={r.href} className="text-text-primary hover:text-gold transition-colors">→ {r.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="mt-12 pt-8 border-t border-gray-100 text-end">
+          <Link href="/blog" className="inline-flex items-center gap-2 text-gold font-semibold font-inter text-sm">
+            Tous les articles <ArrowRight size={14} />
+          </Link>
+        </div>
+      </article>
+    </>
+  );
+}

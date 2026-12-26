@@ -57,6 +57,14 @@ const nextConfig = {
         destination: "/blog/prix-mouton-aid",
         permanent: true,
       },
+      // Articles de dates 2026, devenus des pages permanentes.
+      {
+        source: "/blog/:slug(date-aid-al-adha-2026|aid-al-adha-2026-dans-combien-de-jours)",
+        destination: "/blog/date-aid-al-adha",
+        permanent: true,
+      },
+      { source: "/blog/tabaski-2026-france", destination: "/blog/tabaski", permanent: true },
+      { source: "/blog/jour-arafat-2026", destination: "/blog/jour-arafat", permanent: true },
       {
         source: "/offrandes",
         destination: "/commander",

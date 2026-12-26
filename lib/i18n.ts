@@ -46,15 +46,15 @@ export interface BlogArticleI18n {
 }
 
 export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
-  "jour-arafat-2026": {
-    fr: "jour-arafat-2026",
+  "jour-arafat": {
+    fr: "jour-arafat",
     en: "day-of-arafah-2026",
     ar: "yawm-arafah-2026",
     tr: "arefe-gunu-2026",
     es: "dia-de-arafah-2026",
   },
-  "date-aid-al-adha-2026": {
-    fr: "date-aid-al-adha-2026",
+  "date-aid-al-adha": {
+    fr: "date-aid-al-adha",
     en: "eid-al-adha-2026-date",
     ar: "tarikh-eid-al-adha-2026",
     tr: "kurban-bayrami-2026-tarihi",
@@ -82,8 +82,8 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
     tr: "kurban-koyunu-fiyati-2026-fransa",
     es: "cuanto-cuesta-cordero-eid-2026-francia",
   },
-  "tabaski-2026-france": {
-    fr: "tabaski-2026-france",
+  "tabaski": {
+    fr: "tabaski",
     en: "tabaski-2026-france",
     ar: "tabaski-2026-fransa",
     tr: "tabaski-2026-fransa",
@@ -116,13 +116,14 @@ const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
 // (redirection dans next.config) : seules leurs traductions existent encore.
 const MERGED_IN_FRENCH: Record<string, string> = {
   "combien-coute-mouton-aid-2026-france": "prix-mouton-aid",
+  "aid-al-adha-2026-dans-combien-de-jours": "date-aid-al-adha",
 };
 export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
   fr: new Set(ALL_ARTICLES.filter((slug) => !(slug in MERGED_IN_FRENCH))),
   en: new Set(ALL_ARTICLES),
   ar: new Set(ALL_ARTICLES),
   es: new Set(ALL_ARTICLES),
-  tr: new Set(["jour-arafat-2026"]),
+  tr: new Set(["jour-arafat"]),
 };
 
 export function isBlogArticlePublished(canonicalSlug: string, locale: Locale): boolean {
@@ -169,7 +170,7 @@ export function blogHreflangAlternates(canonicalSlug: string): Record<string, st
 
 // ─── Mapping inverse : slug traduit → slug FR canonique ───────────────────
 // Pré-calculé une fois pour que translatePath() soit instantané.
-// Ex: "day-of-arafah-2026" → { canonical: "jour-arafat-2026", from: "en" }
+// Ex: "day-of-arafah-2026" → { canonical: "jour-arafat", from: "en" }
 type ReverseMapEntry = { canonical: string; from: Locale };
 const REVERSE_SLUG_MAP: Record<string, ReverseMapEntry> = {};
 for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
@@ -180,8 +181,8 @@ for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
 
 // ─── Helper : traduit un chemin courant vers la même page en autre langue ─
 // Exemples :
-//   translatePath("/blog/jour-arafat-2026", "en") → "/en/blog/day-of-arafah-2026"
-//   translatePath("/en/blog/day-of-arafah-2026", "fr") → "/blog/jour-arafat-2026"
+//   translatePath("/blog/jour-arafat", "en") → "/en/blog/day-of-arafah-2026"
+//   translatePath("/en/blog/day-of-arafah-2026", "fr") → "/blog/jour-arafat"
 //   translatePath("/blog", "tr") → "/tr/blog"
 //   translatePath("/commander", "en") → "/en" (pas de version /en/commander → fallback homepage)
 //   translatePath("/", "ar") → "/ar"

@@ -7,7 +7,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
     <>
       <Header />
       <BlogStickyCta />
-      <main className="min-h-screen bg-bg-primary pt-24 md:pt-24 pb-16 [&>*:first-child]:mt-12 md:[&>*:first-child]:mt-0">
+      <main className="min-h-screen bg-bg-primary pt-36 md:pt-24 pb-16">
         {children}
       </main>
       <Footer />

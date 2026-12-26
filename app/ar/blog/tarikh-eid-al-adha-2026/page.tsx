@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/ar/blog/tarikh-eid-al-adha-2026",
-    languages: blogHreflangAlternates("date-aid-al-adha-2026"),
+    languages: blogHreflangAlternates("date-aid-al-adha"),
   },
   openGraph: {
     title: "🌙 عيد الأضحى 2026: الأربعاء 27 مايو · التقويم الكامل",
@@ -136,7 +136,7 @@ export default function ArticleTarikhEidAlAdha() {
           <span className="text-text-primary">تاريخ عيد الأضحى 2026</span>
         </nav>
 
-        <LanguageSwitcher canonicalSlug="date-aid-al-adha-2026" currentLocale="ar" className="mb-6" />
+        <LanguageSwitcher canonicalSlug="date-aid-al-adha" currentLocale="ar" className="mb-6" />
 
         {/* Meta */}
         <div className="flex items-center gap-4 mb-4">
@@ -352,7 +352,7 @@ export default function ArticleTarikhEidAlAdha() {
           </section>
         </div>
 
-        <LanguageSwitcher canonicalSlug="date-aid-al-adha-2026" currentLocale="ar" className="mt-12 mb-6" />
+        <LanguageSwitcher canonicalSlug="date-aid-al-adha" currentLocale="ar" className="mt-12 mb-6" />
 
         {/* Bottom navigation */}
         <div className="mt-4 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">

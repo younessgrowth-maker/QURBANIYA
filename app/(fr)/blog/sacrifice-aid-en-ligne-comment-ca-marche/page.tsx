@@ -206,23 +206,18 @@ export default function ArticleSacrificeEnLigne() {
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
               <li>
-                <Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">
-                  → Date de l&apos;Aïd al-Adha 2026 : c&apos;est le mercredi 27 mai
+                <Link href="/blog/date-aid-al-adha" className="text-text-primary hover:text-gold transition-colors">
+                  → Date de l&apos;Aïd al-Adha
                 </Link>
               </li>
               <li>
                 <Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">
-                  → Prix du mouton en France 2026 : le comparatif
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">
-                  → Combien coûte un mouton de l&apos;Aïd 2026 ?
+                  → Prix du mouton en France : relevés et prix au kilo
                 </Link>
               </li>
               <li>
                 <Link href="/faq" className="text-text-primary hover:text-gold transition-colors">
-                  → FAQ Aïd al-Adha 2026
+                  → Questions fréquentes
                 </Link>
               </li>
             </ul>
@@ -231,8 +226,8 @@ export default function ArticleSacrificeEnLigne() {
 
         {/* Bottom navigation */}
         <div className="mt-12 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link href="/blog/date-aid-al-adha-2026" className="flex items-center gap-2 text-text-muted hover:text-gold transition-colors font-inter text-sm">
-            <ArrowLeft size={14} /> Date de l&apos;Aid 2026
+          <Link href="/blog/date-aid-al-adha" className="flex items-center gap-2 text-text-muted hover:text-gold transition-colors font-inter text-sm">
+            <ArrowLeft size={14} /> Date de l&apos;Aïd
           </Link>
           <Link
             href="/blog/prix-mouton-aid"

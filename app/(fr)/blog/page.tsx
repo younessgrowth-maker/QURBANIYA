@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
 import BookingCta from "@/components/blog/BookingCta";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { ARAFAT_WEEKDAY } from "@/lib/aid-dates";
+import { AID_DATE_WEEKDAY, AID_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Blog — Guides et conseils sur le sacrifice de l'Aïd",
@@ -29,22 +31,31 @@ const articles = [
     category: "Prix",
   },
   {
-    slug: "jour-arafat-2026",
-    title: "🌙 Jour d'Arafat 2026 : mardi 26 mai · Jeûne, vertus, dou'as",
+    slug: "date-aid-al-adha",
+    title: `Date de l'Aïd al-Adha ${AID_YEAR} : prévue le ${AID_DATE_WEEKDAY}`,
     excerpt:
-      "Le 9 Dhoul Hijja 2026 tombe le mardi 26 mai. Tout sur le jeûne d'Arafat (expiation de 2 années de péchés), les vertus, dou'as recommandées et le lien avec l'Aïd al-Adha.",
-    date: "24 mai 2026",
-    readTime: "7 min",
-    category: "Guide religieux",
+      `Le calendrier complet, les jours du sacrifice, le compte à rebours et ce qui peut encore décaler la date d'un jour.`,
+    date: "Mis à jour le 26 décembre 2026",
+    readTime: "3 min",
+    category: "Dates",
   },
   {
-    slug: "aid-al-adha-2026-dans-combien-de-jours",
-    title: "🌙 Aïd al-Adha 2026 dans combien de jours ?",
+    slug: "tabaski",
+    title: `Tabaski ${AID_YEAR} : la date en France et en Afrique de l'Ouest`,
     excerpt:
-      "Compte à rebours officiel jusqu'à l'Aïd al-Adha 2026 (mercredi 27 mai). Calendrier complet (Arafat, tachriq), pourquoi le 27 mai, et que faire maintenant.",
-    date: "12 mai 2026",
+      `Pourquoi la fête ne tombe pas toujours le même jour en France et au Sénégal, et comment faire son sacrifice depuis la France.`,
+    date: "Mis à jour le 26 décembre 2026",
+    readTime: "3 min",
+    category: "Dates",
+  },
+  {
+    slug: "jour-arafat",
+    title: `Jour d'Arafat ${AID_YEAR} : prévu le ${ARAFAT_WEEKDAY}`,
+    excerpt:
+      `La date du jeûne, les heures de coucher du soleil, les invocations et ce qu'il faut faire si l'Aïd est décalé.`,
+    date: "Mis à jour le 26 décembre 2026",
     readTime: "4 min",
-    category: "Compte à rebours",
+    category: "Guide religieux",
   },
   {
     slug: "reserver-mouton-aid-derniere-minute-2026",
@@ -54,24 +65,6 @@ const articles = [
     date: "12 mai 2026",
     readTime: "5 min",
     category: "Urgence",
-  },
-  {
-    slug: "tabaski-2026-france",
-    title: "Tabaski 2026 en France : déléguer son sacrifice depuis l'Hexagone",
-    excerpt:
-      "Loin du pays cette année pour la Tabaski 2026 ? La délégation du sacrifice est reconnue par les 4 écoles. Date, mécanique, et comment réserver depuis la France.",
-    date: "11 mai 2026",
-    readTime: "7 min",
-    category: "Guide Afrique francophone",
-  },
-  {
-    slug: "date-aid-al-adha-2026",
-    title: "Date de l'Aïd al-Adha 2026 : tout ce qu'il faut savoir",
-    excerpt:
-      "L'Aïd al-Adha 2026 est prévu le 27 mai. Découvrez les dates exactes, les jours de tachriq, et comment bien préparer votre sacrifice cette année.",
-    date: "15 mars 2026",
-    readTime: "5 min",
-    category: "Guide",
   },
   {
     slug: "sacrifice-aid-en-ligne-comment-ca-marche",
