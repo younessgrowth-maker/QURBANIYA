@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
-import { sendVideoDelivery } from "@/lib/resend";
+import { sendGiftVideoDelivery, sendVideoDelivery, shouldNotifyRecipient } from "@/lib/resend";
+import { alertAdmins } from "@/lib/alerts";
+import { orderRef } from "@/lib/utils";
 import {
   normalizePhone,
   sendWhatsAppText,
@@ -79,7 +81,7 @@ export async function POST(req: NextRequest) {
 
   // Expanse la commande en N sacrifices (1 si single-mouton, N si multi).
   // expandOrderToSacrifices gère le fallback video_paths vide → [video_url].
-  const items = expandOrderToSacrifices(order as Order, 0);
+  const items = expandOrderToSacrifices(order as Order);
   const missingVideo = items.find((it) => !it.videoPath);
   if (missingVideo) {
     return NextResponse.json(
@@ -118,7 +120,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Email send failed" }, { status: 500 });
   }
 
-  // ─── 2. WhatsApp (best-effort — n'échoue PAS la requête si ça plante) ───
+  // ─── 2. Email au bénéficiaire d'un cadeau (si l'acheteur l'a demandé) ───
+  // Après celui de l'acheteur, et sans faire échouer la requête : un nouvel
+  // essai renverrait un second email à l'acheteur. L'échec est signalé.
+  let giftSent: boolean | null = null; // null = rien à envoyer
+  const typedOrder = order as Order;
+  if (shouldNotifyRecipient(typedOrder)) {
+    try {
+      await sendGiftVideoDelivery(typedOrder, videos);
+      giftSent = true;
+    } catch (giftError) {
+      giftSent = false;
+      const reason = giftError instanceof Error ? giftError.message.slice(0, 200) : "erreur inconnue";
+      console.error("Gift video email failed:", order.id, reason);
+      await alertAdmins({
+        key: `gift-video:${order.id}`,
+        title: "Vidéo non envoyée au bénéficiaire d'un cadeau",
+        detail: `La vidéo de la commande ${orderRef(order.id, order.season)} est partie chez l'acheteur, mais pas chez le bénéficiaire (${order.recipient_email}). Erreur : ${reason}`,
+        action: "Vérifiez l'adresse du bénéficiaire et transmettez-lui la vidéo, ou prévenez l'acheteur.",
+      });
+    }
+  }
+
+  // ─── 3. WhatsApp (best-effort — n'échoue PAS la requête si ça plante) ───
   // Single : message classique. Multi : message qui liste les N vidéos.
   let waSent = false;
   let waError: string | null = null;
@@ -152,6 +176,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({
     ok: true,
     email_sent: true,
+    gift_email_sent: giftSent,
     wa_sent: waSent,
     wa_error: waError,
     videos_count: videos.length,

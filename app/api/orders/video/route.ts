@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
     if (!order) return NOT_FOUND;
 
     // Vidéo prête = commande payée ET toutes les vidéos uploadées.
-    const items = expandOrderToSacrifices(order, 0);
+    const items = expandOrderToSacrifices(order);
     const allReady =
       order.payment_status === "paid" &&
       items.length > 0 &&

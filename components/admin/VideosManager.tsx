@@ -336,6 +336,7 @@ export default function VideosManager({ initialRows }: VideosManagerProps) {
               error?: string;
               wa_sent?: boolean;
               wa_error?: string;
+              gift_email_sent?: boolean | null;
               already_sent?: boolean;
               sent_at?: string;
             })
@@ -357,7 +358,13 @@ export default function VideosManager({ initialRows }: VideosManagerProps) {
         const waNote = body.wa_sent
           ? "Email ✓ WA ✓"
           : `Email ✓ WA ✗ ${body.wa_error ?? ""}`.trim();
-        markOrderSent(orderId, waNote);
+        const giftNote =
+          body.gift_email_sent == null
+            ? ""
+            : body.gift_email_sent
+              ? " · Bénéficiaire ✓"
+              : " · Bénéficiaire ✗";
+        markOrderSent(orderId, waNote + giftNote);
       } catch (err) {
         const errMsg = err instanceof Error ? err.message : "send failed";
         setRows((prev) =>

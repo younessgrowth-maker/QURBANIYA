@@ -1,4 +1,4 @@
-import { Check, Clock, Package, ShoppingBag, Video, Calendar } from "lucide-react";
+import { Check, Clock, Package, ShoppingBag, Undo2, Video, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { OrderStep, OrderStepId } from "@/lib/order-status";
 
@@ -10,6 +10,7 @@ const STEP_ICONS: Record<OrderStepId, typeof Check> = {
   paid: Check,
   sacrifice: Calendar,
   video: Video,
+  refunded: Undo2,
 };
 
 function formatDateFr(iso: string | null | undefined): string | null {
