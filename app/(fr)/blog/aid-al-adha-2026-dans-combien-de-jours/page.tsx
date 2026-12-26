@@ -253,7 +253,7 @@ export default function ArticleCountdown() {
                   1
                 </span>
                 <span>
-                  <strong className="text-text-primary">Réservez votre sacrifice</strong> — Chaque année, les places s&apos;épuisent dans les derniers jours. Voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton 2026</Link>.
+                  <strong className="text-text-primary">Réservez votre sacrifice</strong> — Chaque année, les places s&apos;épuisent dans les derniers jours. Voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.
                 </span>
               </li>
               <li className="flex gap-3">
@@ -325,7 +325,7 @@ export default function ArticleCountdown() {
                 • <Link href="/blog/date-aid-al-adha-2026" className="text-gold hover:underline">Date complète Aïd al-Adha 2026 (jour d&apos;Arafat, tachriq, horaires)</Link>
               </li>
               <li>
-                • <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">Guide des prix du mouton en France 2026</Link>
+                • <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">Guide des prix du mouton en France 2026</Link>
               </li>
               <li>
                 • <Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-gold hover:underline">Comment fonctionne le sacrifice en ligne ?</Link>

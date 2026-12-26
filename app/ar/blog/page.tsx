@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "المدونة — أدلة أضحية عيد الأضحى | Qurbaniya",
+  title: "المدونة — أدلة أضحية عيد الأضحى",
   description:
     "أدلة شاملة حول أضحية عيد الأضحى: التواريخ، الأسعار، الأحكام الشرعية، النصائح العملية. كل ما تحتاج معرفته قبل حجز قربانك.",
   alternates: {

@@ -51,6 +51,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Deux articles prix de 2026 fusionnés dans une page permanente.
+      {
+        source: "/blog/:slug(prix-mouton-france-2026|combien-coute-mouton-aid-2026-france)",
+        destination: "/blog/prix-mouton-aid",
+        permanent: true,
+      },
       {
         source: "/offrandes",
         destination: "/commander",

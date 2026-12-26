@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Blog — Guías de Sacrificio Eid al-Adha | Qurbaniya",
+  title: "Blog — Guías de Sacrificio Eid al-Adha",
   description:
     "Guías completas sobre el sacrificio del Eid al-Adha: fechas, precios, normas islámicas, consejos prácticos. Todo lo que necesita saber antes de reservar su qurbani.",
   alternates: {

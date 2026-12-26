@@ -33,7 +33,7 @@
    Faisable des mois à l'avance : aucune commande n'est acceptée avant `BOOKING_START_DATE`.
 2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente), même après la date d'ouverture. Avec elle, il ouvre seul à la date prévue.
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
-4. Écrire les articles de blog de la nouvelle année (les articles existants et leurs URL restent ceux de 2026).
+4. Blog : les pages à adresse permanente (`/blog/prix-mouton-aid`) se mettent à jour sur place, sans créer de nouvelle URL. Relever de nouveaux prix sourcés et changer la date de mise à jour. Les autres articles 2026 migrent vers ce modèle (redirection dans `next.config`).
 5. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes). L'envoi est bloqué tant que les réservations sont fermées.
 
 Tout le reste en est dérivé : libellés de dates, année affichée, emails, WhatsApp, référence de commande, JSON-LD, pages villes, landings traduites.

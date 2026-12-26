@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/en/blog/sheep-price-france-2026",
-    languages: blogHreflangAlternates("prix-mouton-france-2026"),
+    languages: blogHreflangAlternates("prix-mouton-aid"),
   },
   openGraph: {
     title: "🐑 Sheep Price in France 2026: €140 to €450",
@@ -77,7 +77,7 @@ export default function ArticleSheepPrice() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="en"
           className="mb-6"
         />
@@ -268,7 +268,7 @@ export default function ArticleSheepPrice() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="en"
           className="mt-12 mb-6"
         />

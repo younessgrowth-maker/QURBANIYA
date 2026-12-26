@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
+import BookingCta from "@/components/blog/BookingCta";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
@@ -18,6 +19,15 @@ export const metadata: Metadata = {
 };
 
 const articles = [
+  {
+    slug: "prix-mouton-aid",
+    title: "Prix du mouton en France : vivant, entier, au kilo",
+    excerpt:
+      "Les prix réellement relevés pour l'Aïd 2026, le cours au kilo, le coût selon le poids et ce qu'il faut vérifier avant de comparer deux offres.",
+    date: "Mis à jour le 26 décembre 2026",
+    readTime: "5 min",
+    category: "Prix",
+  },
   {
     slug: "jour-arafat-2026",
     title: "🌙 Jour d'Arafat 2026 : mardi 26 mai · Jeûne, vertus, dou'as",
@@ -55,15 +65,6 @@ const articles = [
     category: "Guide Afrique francophone",
   },
   {
-    slug: "combien-coute-mouton-aid-2026-france",
-    title: "Combien coûte un mouton de l'Aïd al-Adha 2026 en France ?",
-    excerpt:
-      "De 140€ (en ligne) à 450€+ (vivant + abattoir agréé) : comparatif complet des 3 façons d'avoir un mouton pour l'Aïd 2026, avec ce qui est inclus et comment choisir.",
-    date: "7 mai 2026",
-    readTime: "7 min",
-    category: "Comparatif prix",
-  },
-  {
     slug: "date-aid-al-adha-2026",
     title: "Date de l'Aïd al-Adha 2026 : tout ce qu'il faut savoir",
     excerpt:
@@ -80,15 +81,6 @@ const articles = [
     date: "10 mars 2026",
     readTime: "7 min",
     category: "Guide pratique",
-  },
-  {
-    slug: "prix-mouton-france-2026",
-    title: "Prix du mouton en France 2026 : pourquoi déléguer est plus malin",
-    excerpt:
-      "Comparatif détaillé des prix : acheter un mouton en France (350-400€) vs déléguer son sacrifice en ligne (140€). Les avantages vont bien au-delà du prix.",
-    date: "5 mars 2026",
-    readTime: "6 min",
-    category: "Comparatif",
   },
 ];
 
@@ -150,21 +142,7 @@ export default function BlogPage() {
         ))}
       </div>
 
-      {/* CTA */}
-      <div className="mt-12 text-center bg-gradient-to-r from-primary to-primary-light rounded-xl p-8 md:p-10">
-        <h3 className="text-white font-bold text-xl md:text-2xl mb-3 font-playfair">
-          Prêt à réserver votre sacrifice ?
-        </h3>
-        <p className="text-white/70 mb-6 font-inter">
-          Mouton conforme à la Sounnah, vidéo nominative, à partir de 140€.
-        </p>
-        <Link
-          href="/commander"
-          className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
-        >
-          Commander mon sacrifice →
-        </Link>
-      </div>
+      <BookingCta />
     </div>
   );
 }

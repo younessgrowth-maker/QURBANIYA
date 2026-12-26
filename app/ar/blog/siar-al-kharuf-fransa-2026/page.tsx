@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/ar/blog/siar-al-kharuf-fransa-2026",
-    languages: blogHreflangAlternates("prix-mouton-france-2026"),
+    languages: blogHreflangAlternates("prix-mouton-aid"),
   },
   openGraph: {
     title: "🐑 سعر الخروف في فرنسا 2026: من 140€ إلى 450€",
@@ -77,7 +77,7 @@ export default function ArticleSiarKharuf() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="ar"
           className="mb-6"
         />
@@ -268,7 +268,7 @@ export default function ArticleSiarKharuf() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="ar"
           className="mt-12 mb-6"
         />

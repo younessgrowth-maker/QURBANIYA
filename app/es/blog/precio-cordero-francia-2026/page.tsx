@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/es/blog/precio-cordero-francia-2026",
-    languages: blogHreflangAlternates("prix-mouton-france-2026"),
+    languages: blogHreflangAlternates("prix-mouton-aid"),
   },
   openGraph: {
     title: "🐑 Precio del cordero en Francia 2026: 140€ a 450€",
@@ -77,7 +77,7 @@ export default function ArticlePrecioCordero() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="es"
           className="mb-6"
         />
@@ -268,7 +268,7 @@ export default function ArticlePrecioCordero() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="prix-mouton-france-2026"
+          canonicalSlug="prix-mouton-aid"
           currentLocale="es"
           className="mt-12 mb-6"
         />

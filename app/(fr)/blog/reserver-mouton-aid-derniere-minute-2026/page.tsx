@@ -293,7 +293,7 @@ export default function ArticleDerniereMinute() {
               🐑 Et si je veux d&apos;abord comparer ?
             </h2>
             <p className="text-text-muted leading-relaxed mb-4">
-              Si vous hésitez entre acheter un mouton vivant en France (350-450€ + démarches d&apos;abattage), ou déléguer en ligne (140€ tout inclus), notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide complet des prix du mouton 2026</Link> couvre tout : critères islamiques, coûts cachés, comparaison conformité.
+              Si vous hésitez entre acheter un mouton vivant en France (250 à 400 € + démarches d&apos;abattage), ou déléguer en ligne (140€ tout inclus), notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link> détaille les prix relevés, le coût au kilo et les frais à prévoir.
             </p>
             <p className="text-text-muted leading-relaxed">
               À J-15 de l&apos;Aïd, la plupart des éleveurs locaux n&apos;ont plus de moutons disponibles ou ont fait flamber les prix. La délégation reste l&apos;option la plus accessible.

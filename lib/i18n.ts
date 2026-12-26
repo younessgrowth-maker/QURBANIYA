@@ -67,8 +67,9 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
     tr: "online-kurban-nasil-yapilir",
     es: "qurbani-online-como-funciona",
   },
-  "prix-mouton-france-2026": {
-    fr: "prix-mouton-france-2026",
+  // Page permanente (sans année), issue de la fusion des deux articles prix 2026.
+  "prix-mouton-aid": {
+    fr: "prix-mouton-aid",
     en: "sheep-price-france-2026",
     ar: "siar-al-kharuf-fransa-2026",
     tr: "fransa-koyun-fiyati-2026",
@@ -111,8 +112,13 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
 // langue, pour ne jamais pointer vers une page en 404. Ajouter ici le slug
 // FR d'un article quand sa traduction est commitée.
 const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
+// Articles dont la version française a été fusionnée dans une autre page
+// (redirection dans next.config) : seules leurs traductions existent encore.
+const MERGED_IN_FRENCH: Record<string, string> = {
+  "combien-coute-mouton-aid-2026-france": "prix-mouton-aid",
+};
 export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
-  fr: new Set(ALL_ARTICLES),
+  fr: new Set(ALL_ARTICLES.filter((slug) => !(slug in MERGED_IN_FRENCH))),
   en: new Set(ALL_ARTICLES),
   ar: new Set(ALL_ARTICLES),
   es: new Set(ALL_ARTICLES),
@@ -133,6 +139,9 @@ export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
     return `${base}/blog/${canonicalSlug}`;
   }
   const config = LOCALE_CONFIG[locale];
+  if (locale === "fr" && MERGED_IN_FRENCH[canonicalSlug]) {
+    return `${base}/blog/${MERGED_IN_FRENCH[canonicalSlug]}`;
+  }
   if (!isBlogArticlePublished(canonicalSlug, locale)) {
     return `${base}${config.baseUrl}/blog`;
   }
@@ -151,7 +160,10 @@ export function blogHreflangAlternates(canonicalSlug: string): Record<string, st
     if (!isBlogArticlePublished(canonicalSlug, locale)) continue;
     out[locale === "fr" ? "fr-FR" : locale] = blogArticleUrl(canonicalSlug, locale);
   }
-  out["x-default"] = blogArticleUrl(canonicalSlug, "fr");
+  out["x-default"] = blogArticleUrl(
+    canonicalSlug,
+    isBlogArticlePublished(canonicalSlug, "fr") ? "fr" : "en"
+  );
   return out;
 }
 
@@ -204,6 +216,9 @@ export function translatePath(currentPath: string, targetLocale: Locale): string
     const slug = blogMatch[2];
     const reverse = REVERSE_SLUG_MAP[slug];
     if (reverse) {
+      if (targetLocale === "fr" && MERGED_IN_FRENCH[reverse.canonical]) {
+        return `/blog/${MERGED_IN_FRENCH[reverse.canonical]}`;
+      }
       // Traduction absente dans la langue cible → index du blog de cette langue.
       if (!isBlogArticlePublished(reverse.canonical, targetLocale)) {
         return `${targetPrefix}/blog`;
