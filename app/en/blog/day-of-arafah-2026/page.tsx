@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/en/blog/day-of-arafah-2026",
-    languages: blogHreflangAlternates("jour-arafat-2026"),
+    languages: blogHreflangAlternates("jour-arafat"),
   },
   openGraph: {
     title: "🌙 Day of Arafah 2026: Tuesday 26 May · Fasting, Virtues, Du'as",
@@ -162,7 +162,7 @@ export default function ArticleDayOfArafah() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="en"
           className="mb-6"
         />
@@ -533,7 +533,7 @@ export default function ArticleDayOfArafah() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="en"
           className="mt-12 mb-6"
         />

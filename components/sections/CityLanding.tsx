@@ -108,8 +108,6 @@ const h2 = "text-2xl font-bold text-text-primary mb-4";
 const p = "text-text-muted leading-relaxed";
 const link = "text-gold hover:underline";
 
-// Les articles liés ci-dessous portent sur 2026 : leurs libellés le disent, à
-// changer quand les articles de la nouvelle édition sont en ligne.
 export default function CityLanding({ city }: { city: City }) {
   const faqs = cityFaqs(city);
   return (
@@ -259,7 +257,7 @@ export default function CityLanding({ city }: { city: City }) {
             <ul className="space-y-2 text-sm font-inter">
               <li><Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Prix du mouton en France : relevés et prix au kilo</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
-              <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha 2026</Link></li>
+              <li><Link href="/blog/date-aid-al-adha" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR}</Link></li>
               <li><Link href="/impact" className="text-text-primary hover:text-gold transition-colors">→ La distribution à Madagascar</Link></li>
               <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ Toutes les questions fréquentes</Link></li>
             </ul>

@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/ar/blog/yawm-arafah-2026",
-    languages: blogHreflangAlternates("jour-arafat-2026"),
+    languages: blogHreflangAlternates("jour-arafat"),
   },
   openGraph: {
     title: "🌙 يوم عرفة 2026: الثلاثاء 26 مايو · الصيام والفضائل والأدعية",
@@ -161,7 +161,7 @@ export default function ArticleYawmArafah() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="ar"
           className="mb-6"
         />
@@ -530,7 +530,7 @@ export default function ArticleYawmArafah() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="jour-arafat-2026"
+          canonicalSlug="jour-arafat"
           currentLocale="ar"
           className="mt-10"
         />

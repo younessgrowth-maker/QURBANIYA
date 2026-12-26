@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://qurbaniya.fr/es/blog/tabaski-2026-francia",
-    languages: blogHreflangAlternates("tabaski-2026-france"),
+    languages: blogHreflangAlternates("tabaski"),
   },
   openGraph: {
     title: "🐑 Tabaski 2026 — 27 de mayo · Sacrificio halal delegado desde Francia",
@@ -140,7 +140,7 @@ export default function ArticleTabaski() {
         </nav>
 
         <LanguageSwitcher
-          canonicalSlug="tabaski-2026-france"
+          canonicalSlug="tabaski"
           currentLocale="es"
           className="mb-6"
         />
@@ -306,7 +306,7 @@ export default function ArticleTabaski() {
         </div>
 
         <LanguageSwitcher
-          canonicalSlug="tabaski-2026-france"
+          canonicalSlug="tabaski"
           currentLocale="es"
           className="mt-12 mb-6"
         />
