@@ -24,7 +24,7 @@ import {
   HourlyChart,
   HourlyAxis,
 } from "@/components/admin/charts/DistributionCharts";
-import type { YoYAnalytics } from "@/lib/stripe-analytics";
+import type { ComparableTotals, YoYAnalytics } from "@/lib/stripe-analytics";
 import { FIRST_SITE_SEASON } from "@/lib/constants";
 import type { ForecastResult } from "@/lib/forecasting";
 
@@ -55,24 +55,26 @@ function buildInsights(
   yoy: YoYAnalytics,
   forecast: ForecastResult,
   daysUntilAid: number,
-  live: boolean
+  live: boolean,
+  previousToDate: ComparableTotals | null
 ): Insight[] {
   const out: Insight[] = [];
-  const { current, previous } = yoy;
+  const { current } = yoy;
   const { pacing, projection, stockout, diagnostics } = forecast;
 
-  // YoY headline
-  if (previous && yoy.yoy.salesGrowthPct !== null) {
+  // YoY headline, au même stade de l'édition. Sous 10 ventes de référence,
+  // le pourcentage ne veut rien dire.
+  if (previousToDate && previousToDate.paidSessions >= 10 && yoy.yoy.salesGrowthPct !== null) {
     const g = yoy.yoy.salesGrowthPct;
     if (g > 30) {
       out.push({
         tone: "success",
-        text: `Croissance ventes ×${(1 + g / 100).toFixed(2)} vs an dernier (${current.totals.paidSessions} cette année vs ${previous.totals.paidSessions} l'an dernier sur la même fenêtre J-${Math.abs(current.daily[0]?.daysBeforeAid ?? 90)} → aujourd'hui).`,
+        text: `Croissance ventes ×${(1 + g / 100).toFixed(2)} vs an dernier (${current.totals.paidSessions} cette année vs ${previousToDate.paidSessions} l'an dernier au même stade).`,
       });
     } else if (g < -10) {
       out.push({
         tone: "warning",
-        text: `Recul ventes ${g.toFixed(0)}% vs an dernier (${current.totals.paidSessions} vs ${previous.totals.paidSessions}). Vérifier acquisition / pricing.`,
+        text: `Recul ventes ${g.toFixed(0)}% vs an dernier au même stade (${current.totals.paidSessions} vs ${previousToDate.paidSessions}). Vérifier acquisition / pricing.`,
       });
     }
   }
@@ -214,9 +216,11 @@ export default function StripeAnalyticsDashboard({
   phase: "upcoming" | "open" | "soldOut" | "over";
 }) {
   const { current, previous } = yoy;
+  // Rien à comparer tant que les ventes n'ont pas commencé.
+  const reference = phase === "upcoming" ? null : yoy.previousToDate;
   // Les projections n'ont de sens que tant qu'il reste des ventes à venir.
   const live = phase === "open";
-  const insights = buildInsights(yoy, forecast, daysUntilAid, live);
+  const insights = buildInsights(yoy, forecast, daysUntilAid, live, reference);
 
   const previousLabel = previous ? `Aïd ${previous.year}` : undefined;
   const currentLabel = `Aïd ${current.year}`;
@@ -265,22 +269,22 @@ export default function StripeAnalyticsDashboard({
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <Euro size={18} className="text-gold" />
             Cash encaissé · {currentLabel}
-            {previous && (
+            {reference && (
               <span className="text-xs font-normal text-text-muted-light ml-2">
-                vs {previousLabel} (même fenêtre J-{Math.abs(current.daily[0]?.daysBeforeAid ?? 90)})
+                vs {previousLabel} {phase === "over" ? "(édition entière)" : `au même stade (J-${daysUntilAid})`}
               </span>
             )}
           </h2>
           <span className="text-text-muted-light text-xs">
-            {current.rangeStart} → {current.rangeEnd}
+            {phase !== "upcoming" && `${current.rangeStart} → ${current.rangeEnd}`}
           </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <YoYKpiCard
             label="Ventes payées"
             value={current.totals.paidSessions}
-            previousValue={previous?.totals.paidSessions}
-            deltaPct={yoy.yoy.salesGrowthPct}
+            previousValue={reference?.paidSessions}
+            deltaPct={reference ? yoy.yoy.salesGrowthPct : null}
             icon={ShoppingBag}
             tone="gold"
           />
@@ -288,9 +292,9 @@ export default function StripeAnalyticsDashboard({
             label="CA brut"
             value={fmtEur(current.totals.grossEur)}
             previousValue={
-              previous ? fmtEur(previous.totals.grossEur) : undefined
+              reference ? fmtEur(reference.grossEur) : undefined
             }
-            deltaPct={yoy.yoy.revenueGrowthPct}
+            deltaPct={reference ? yoy.yoy.revenueGrowthPct : null}
             icon={Euro}
             tone="gold"
           />
@@ -298,19 +302,13 @@ export default function StripeAnalyticsDashboard({
             label="Net après frais"
             value={fmtEur(current.totals.netEur)}
             previousValue={
-              previous ? fmtEur(previous.totals.netEur) : undefined
+              reference ? fmtEur(reference.netEur) : undefined
             }
-            deltaPct={
-              previous && previous.totals.netEur > 0
-                ? ((current.totals.netEur - previous.totals.netEur) /
-                    previous.totals.netEur) *
-                  100
-                : null
-            }
+            deltaPct={reference ? yoy.yoy.netGrowthPct : null}
             icon={Receipt}
             tone="emerald"
             hint={
-              !previous
+              !reference
                 ? `frais : ${fmtEur(current.totals.feesEur)}`
                 : undefined
             }
@@ -319,9 +317,9 @@ export default function StripeAnalyticsDashboard({
             label="Panier moyen"
             value={fmtEur(current.totals.aovEur)}
             previousValue={
-              previous ? fmtEur(previous.totals.aovEur) : undefined
+              reference ? fmtEur(reference.aovEur) : undefined
             }
-            deltaPct={yoy.yoy.aovGrowthPct}
+            deltaPct={reference ? yoy.yoy.aovGrowthPct : null}
             icon={Target}
             tone="neutral"
           />
@@ -446,8 +444,8 @@ export default function StripeAnalyticsDashboard({
           current={current.conversionFunnel}
           // 2025 passait par Shopify : pas de parcours de paiement comparable.
           previous={
-            previous && previous.year >= FIRST_SITE_SEASON
-              ? previous.conversionFunnel
+            reference && previous && previous.year >= FIRST_SITE_SEASON
+              ? reference.conversionFunnel
               : undefined
           }
         />

@@ -105,13 +105,30 @@ export type YearStats = {
   medianTimeToPaySec: number | null; // null si pas assez de data
 };
 
+/** Chiffres d'une édition arrêtés à un moment donné avant (ou après) l'Aïd. */
+export type ComparableTotals = {
+  paidSessions: number;
+  grossEur: number;
+  netEur: number;
+  aovEur: number;
+  conversionFunnel: ConversionFunnel;
+};
+
 export type YoYAnalytics = {
   fetchedAt: string;
   current: YearStats;
+  /** Édition précédente entière : référence des courbes et du modèle. */
   previous: YearStats | null;
+  /**
+   * Édition précédente arrêtée au même délai avant l'Aïd que maintenant.
+   * Seule base valable pour les évolutions : comparer un début d'édition à
+   * une édition entière afficherait toujours un faux recul.
+   */
+  previousToDate: ComparableTotals | null;
   yoy: {
     salesGrowthPct: number | null;
     revenueGrowthPct: number | null;
+    netGrowthPct: number | null;
     aovGrowthPct: number | null;
     conversionGrowthPct: number | null;
   };
@@ -298,30 +315,36 @@ async function fetchDisputesCount(
 }
 
 // ── Construction des stats d'une année alignée sur son Aïd ───────────────
+// `cutoff` : arrête les totaux de comparaison (`toDate`) à cet instant.
 async function buildYearStats(
   year: number,
-  options: { daysBefore: number; daysAfter: number }
-): Promise<YearStats | null> {
+  options: { daysBefore: number; daysAfter: number; cutoff?: Date }
+): Promise<{ stats: YearStats; toDate: ComparableTotals } | null> {
   const aidStr = AID_DATES_BY_YEAR[year];
   if (!aidStr) return null;
   const aidDate = new Date(aidStr + "T12:00:00Z");
 
   const fromDate = new Date(aidDate);
   fromDate.setUTCDate(fromDate.getUTCDate() - options.daysBefore);
-  const toDate = new Date(aidDate);
-  toDate.setUTCDate(toDate.getUTCDate() + options.daysAfter);
+  const windowEnd = new Date(aidDate);
+  windowEnd.setUTCDate(windowEnd.getUTCDate() + options.daysAfter);
 
   // Clamp la fenêtre actuelle au temps présent (inutile de fetch le futur).
   const now = new Date();
-  const clampedTo = toDate.getTime() > now.getTime() ? now : toDate;
+  const clampedTo = windowEnd.getTime() > now.getTime() ? now : windowEnd;
 
   const fromUnix = Math.floor(fromDate.getTime() / 1000);
   const toUnix = Math.floor(clampedTo.getTime() / 1000);
 
   if (toUnix <= fromUnix) {
     // Aïd dans le futur sans data : retourner stats vides.
-    return emptyYearStats(year, aidStr, fromDate, clampedTo);
+    const empty = emptyYearStats(year, aidStr, fromDate, clampedTo);
+    return {
+      stats: empty,
+      toDate: { ...empty.totals, conversionFunnel: empty.conversionFunnel },
+    };
   }
+  const cutoffMs = (options.cutoff ?? clampedTo).getTime();
 
   // Décision de la source de vérité pour le compte des ventes :
   //  - Année 2026+ : Supabase orders (source partagée avec /admin →
@@ -377,6 +400,9 @@ async function buildYearStats(
   // Calculé selon la source choisie ci-dessus.
   let paidCountForTotals = 0;
   let paidGrossForTotals = 0;
+  // Mêmes compteurs, arrêtés au cutoff.
+  let paidCountToDate = 0;
+  let paidGrossToDate = 0;
 
   if (useSupabaseAsSource && supabaseOrders.length > 0) {
     // ── Source Supabase ──
@@ -408,6 +434,10 @@ async function buildYearStats(
 
       paidCountForTotals += 1;
       paidGrossForTotals += charged;
+      if (created.getTime() <= cutoffMs) {
+        paidCountToDate += 1;
+        paidGrossToDate += charged;
+      }
     }
   } else {
     // ── Source Stripe charges (fallback / années antérieures) ──
@@ -446,6 +476,10 @@ async function buildYearStats(
 
       paidCountForTotals += 1;
       paidGrossForTotals += amount;
+      if (created.getTime() <= cutoffMs) {
+        paidCountToDate += 1;
+        paidGrossToDate += amount;
+      }
     }
   }
 
@@ -574,7 +608,30 @@ async function buildYearStats(
     rate: sessionsTotal > 0 ? sessionsPaid / sessionsTotal : 0,
   };
 
-  return {
+  const beforeCutoff = (o: { created: number }) => o.created * 1000 <= cutoffMs;
+  const sessionsToDate = realSessions.filter(beforeCutoff);
+  const sessionsTotalToDate = Math.max(sessionsToDate.length, paidCountToDate);
+  const toDate: ComparableTotals = {
+    paidSessions: paidCountToDate,
+    grossEur: paidGrossToDate,
+    netEur:
+      balanceTxs
+        .filter((t) => t.type === "charge" && beforeCutoff(t))
+        .reduce((sum, t) => sum + t.net / 100, 0) -
+      refunds
+        .filter(beforeCutoff)
+        .reduce((sum, r) => sum + (r.amount ?? 0) / 100, 0),
+    aovEur: paidCountToDate > 0 ? paidGrossToDate / paidCountToDate : 0,
+    conversionFunnel: {
+      sessionsTotal: sessionsTotalToDate,
+      sessionsPaid: paidCountToDate,
+      sessionsExpired: sessionsToDate.filter((s) => s.status === "expired").length,
+      sessionsOpen: sessionsToDate.filter((s) => s.status === "open").length,
+      rate: sessionsTotalToDate > 0 ? paidCountToDate / sessionsTotalToDate : 0,
+    },
+  };
+
+  const stats: YearStats = {
     year,
     aidDate: aidStr,
     rangeStart: parisDateKey(fromDate),
@@ -602,6 +659,7 @@ async function buildYearStats(
     conversionFunnel,
     medianTimeToPaySec: null, // non calculé sans fetch supplémentaire des PI
   };
+  return { stats, toDate };
 }
 
 function emptyYearStats(
@@ -657,33 +715,53 @@ async function buildYoY(
   currentYear: number,
   previousYear: number
 ): Promise<YoYAnalytics> {
-  const [current, previous] = await Promise.all([
+  // Même délai avant l'Aïd, une édition plus tôt.
+  const currentAid = AID_DATES_BY_YEAR[currentYear];
+  const previousAid = AID_DATES_BY_YEAR[previousYear];
+  const cutoff =
+    currentAid && previousAid
+      ? new Date(
+          Date.parse(`${previousAid}T12:00:00Z`) +
+            (Date.now() - Date.parse(`${currentAid}T12:00:00Z`))
+        )
+      : undefined;
+
+  const [currentResult, previousResult] = await Promise.all([
     buildYearStats(currentYear, { daysBefore: 90, daysAfter: 7 }),
-    buildYearStats(previousYear, { daysBefore: 90, daysAfter: 7 }),
+    buildYearStats(previousYear, { daysBefore: 90, daysAfter: 7, cutoff }),
   ]);
 
-  if (!current) {
+  if (!currentResult) {
     throw new Error(
       `Aïd date inconnue pour l'année ${currentYear}, ajouter à AID_DATES_BY_YEAR`
     );
   }
+  const current = currentResult.stats;
+  const previous = previousResult?.stats ?? null;
+  const previousToDate = previousResult?.toDate ?? null;
 
   const yoy = {
-    salesGrowthPct: previous
-      ? growthPct(current.totals.paidSessions, previous.totals.paidSessions)
+    salesGrowthPct: previousToDate
+      ? growthPct(current.totals.paidSessions, previousToDate.paidSessions)
       : null,
-    revenueGrowthPct: previous
-      ? growthPct(current.totals.grossEur, previous.totals.grossEur)
+    revenueGrowthPct: previousToDate
+      ? growthPct(current.totals.grossEur, previousToDate.grossEur)
       : null,
-    aovGrowthPct: previous
-      ? growthPct(current.totals.aovEur, previous.totals.aovEur)
+    netGrowthPct: previousToDate
+      ? growthPct(current.totals.netEur, previousToDate.netEur)
       : null,
-    conversionGrowthPct: previous && previous.year >= FIRST_SITE_SEASON
-      ? growthPct(
-          current.conversionFunnel.rate,
-          previous.conversionFunnel.rate
-        )
-      : null,
+    // Sans vente, un panier moyen « en baisse de 100 % » n'a pas de sens.
+    aovGrowthPct:
+      previousToDate && current.totals.paidSessions > 0
+        ? growthPct(current.totals.aovEur, previousToDate.aovEur)
+        : null,
+    conversionGrowthPct:
+      previousToDate && previousYear >= FIRST_SITE_SEASON
+        ? growthPct(
+            current.conversionFunnel.rate,
+            previousToDate.conversionFunnel.rate
+          )
+        : null,
   };
 
   // Sessions récentes globales (cross-année, prises de l'année en cours)
@@ -715,7 +793,8 @@ async function buildYoY(
   return {
     fetchedAt: new Date().toISOString(),
     current,
-    previous: previous ?? null,
+    previous,
+    previousToDate,
     yoy,
     recentSessions,
   };
@@ -727,39 +806,14 @@ const YOY_TAG = "stripe-yoy-v1";
 export const fetchYearOverYearAnalytics = unstable_cache(
   async (currentYear: number, previousYear: number) =>
     buildYoY(currentYear, previousYear),
-  ["stripe-yoy-v1"],
+  // Changer cette clé quand la forme de YoYAnalytics change : le cache peut
+  // survivre à un déploiement.
+  ["stripe-yoy-v2"],
   { revalidate: 300, tags: [YOY_TAG] }
 );
 
 export async function invalidateStripeAnalyticsCache() {
   revalidateTag(YOY_TAG, "max");
-}
-
-// ── Helpers ré-exposés pour les composants ───────────────────────────────
-export function compareTotals(
-  current: YearStats,
-  previous: YearStats | null
-): {
-  salesDelta: number | null;
-  revenueDelta: number | null;
-  aovDelta: number | null;
-  conversionDelta: number | null;
-} {
-  if (!previous) {
-    return {
-      salesDelta: null,
-      revenueDelta: null,
-      aovDelta: null,
-      conversionDelta: null,
-    };
-  }
-  return {
-    salesDelta: current.totals.paidSessions - previous.totals.paidSessions,
-    revenueDelta: current.totals.grossEur - previous.totals.grossEur,
-    aovDelta: current.totals.aovEur - previous.totals.aovEur,
-    conversionDelta:
-      current.conversionFunnel.rate - previous.conversionFunnel.rate,
-  };
 }
 
 // ── Backward compat avec l'ancien dashboard ──────────────────────────────
