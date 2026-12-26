@@ -9,7 +9,7 @@ import type { Order } from "@/types";
 // résolue par `id` côté composant <OrderTimeline>, ce qui permet de renvoyer
 // les étapes en JSON depuis une route API.
 
-export type OrderStepId = "received" | "paid" | "sacrifice" | "video";
+export type OrderStepId = "received" | "paid" | "sacrifice" | "video" | "refunded";
 export type OrderStepStatus = "done" | "current" | "pending";
 
 export interface OrderStep {
@@ -35,14 +35,31 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
     (Array.isArray(order.video_paths) && order.video_paths.length > 0) ||
     !!order.video_url;
 
+  const received: OrderStep = {
+    id: "received",
+    label: "Commande reçue",
+    description: "Votre commande a bien été enregistrée.",
+    status: "done",
+    doneAt: order.created_at,
+  };
+
+  // Commande remboursée : plus de paiement attendu ni de sacrifice prévu.
+  if (order.payment_status === "refunded") {
+    return [
+      received,
+      {
+        id: "refunded",
+        label: "Commande remboursée",
+        description:
+          "Votre commande a été annulée et intégralement remboursée sur votre moyen de paiement.",
+        status: "done",
+        doneAt: order.refunded_at,
+      },
+    ];
+  }
+
   const steps: OrderStep[] = [
-    {
-      id: "received",
-      label: "Commande reçue",
-      description: "Votre commande a bien été enregistrée.",
-      status: "done",
-      doneAt: order.created_at,
-    },
+    received,
     {
       id: "paid",
       label: "Paiement confirmé",
@@ -50,7 +67,9 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
         ? "Votre paiement a été validé par notre prestataire bancaire."
         : "En attente de la confirmation de votre paiement.",
       status: isPaid ? "done" : "current",
-      doneAt: isPaid ? order.updated_at : null,
+      // Envoyée juste après le paiement. `updated_at` changerait à chaque
+      // modification ultérieure de la commande (vidéo, téléphone…).
+      doneAt: isPaid ? order.confirmation_email_sent_at : null,
     },
     {
       id: "sacrifice",
@@ -65,12 +84,12 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
       id: "video",
       label: "Vidéo nominative",
       description: videoSent
-        ? "Votre vidéo a été envoyée et est disponible sur cette page."
+        ? "Votre vidéo vous a été envoyée par email. Vous pouvez aussi la retrouver sur la page « Ma vidéo », avec votre email et votre référence de commande."
         : videoReady
           ? "La vidéo est prête, mise à disposition imminente."
           : "Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place.",
       status: videoSent ? "done" : videoReady ? "current" : "pending",
-      doneAt: videoSent ? order.updated_at : null,
+      doneAt: videoSent ? order.video_sent_at : null,
     },
   ];
 

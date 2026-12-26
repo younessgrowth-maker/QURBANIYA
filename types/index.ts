@@ -60,6 +60,9 @@ export interface Order {
   // Storage de longueur = quantity. La 1re entrée miroir video_url pour
   // backward compat.
   video_paths: string[];
+  // N° d'étiquette définitif, attribué au paiement (migration 0031).
+  // null tant que la commande n'a jamais été payée.
+  label_number: number | null;
   created_at: string;
   updated_at: string;
 }

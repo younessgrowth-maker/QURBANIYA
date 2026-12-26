@@ -78,7 +78,7 @@ lib/
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0030, source de vérité du schéma
+supabase/migrations/  0001 → 0031, source de vérité du schéma
 scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
@@ -119,6 +119,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Base** : toutes les tables ont la RLS activée. Seules deux policies existent : lecture publique de `inventory` et lecture de ses propres commandes dans `orders`. Tout le reste passe par le service role côté serveur. Toute nouvelle table active la RLS dans sa migration ; toute nouvelle fonction `SECURITY DEFINER` retire le droit d'exécution à `public`, `anon`, `authenticated`.
 - **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded` et libère ses places.
 - **Alertes de panne** : `alertAdmins()` (`lib/alerts.ts`) écrit aux `ADMIN_EMAILS`, sans jamais lever. Toute nouvelle tâche automatique passe par `withCronAlert`. Le cron `daily-check` compare Stripe et la base sur 72 h ; il signale, il ne corrige pas.
+- **N° d'étiquette** : `orders.label_number`, attribué une fois par un trigger au passage en `paid`, jamais recalculé ni réattribué. C'est lui qui relie une vidéo à son client.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.

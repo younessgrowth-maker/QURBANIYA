@@ -169,6 +169,18 @@ function orderRef(order: Order): string {
 /* ═══════════════════════════════════════════
    EMAIL 1 — CONFIRMATION DE COMMANDE
    ═══════════════════════════════════════════ */
+/** L'acheteur a demandé que le bénéficiaire du cadeau soit prévenu par email. */
+export function shouldNotifyRecipient(
+  order: Order
+): order is Order & { recipient_email: string } {
+  return (
+    order.is_gift &&
+    order.notify_recipient &&
+    !!order.recipient_email &&
+    order.recipient_email !== order.email
+  );
+}
+
 export async function sendOrderConfirmation(order: Order) {
   const ref = orderRef(order);
   const intentionLabel =
@@ -358,12 +370,7 @@ export async function sendOrderConfirmation(order: Order) {
   // fix on ne faisait absolument rien → promesse non tenue. On envoie
   // maintenant un email léger au destinataire (sans facture, avec un mot
   // personnel si recipient_message est rempli).
-  if (
-    order.is_gift &&
-    order.notify_recipient &&
-    order.recipient_email &&
-    order.recipient_email !== order.email
-  ) {
+  if (shouldNotifyRecipient(order)) {
     try {
       const recipName = order.recipient_name?.trim() || "Salam";
       const personalMessage = order.recipient_message?.trim() || "";
@@ -384,8 +391,9 @@ export async function sendOrderConfirmation(order: Order) {
         </table>` : ""}
         <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
           Le sacrifice est programmé pour le <strong>${AID_DATE_LONG}</strong>,
-          jour de l'Aïd. Vous recevrez la vidéo nominative directement sur cet
-          email dans les 48 heures suivantes.
+          jour de l'Aïd. Vous recevrez la vidéo nominative à cette adresse une
+          fois le sacrifice accompli, au plus tard durant les 3 jours de l'Aïd
+          selon la zone.
         </p>
         <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;font-style:italic;font-family:Georgia,serif;">
           Qu'Allah accepte ce sacrifice de ${esc(order.prenom)}.
@@ -553,14 +561,10 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
 // commande single-mouton : 1 entrée. Pour multi-mouton : N entrées dans
 // l'ordre des sacrifices. Affiche 1 bouton par vidéo, chacun annoté avec
 // la niyyah correspondante (cohérent avec l'email de confirmation).
-export async function sendVideoDelivery(
-  order: Order,
-  videos: Array<{ niyyah: string; url: string }>
-) {
+/** Un bouton par vidéo, précédé du nom du sacrifice s'il y en a plusieurs. */
+function videoButtons(videos: Array<{ niyyah: string; url: string }>): string {
   const isMulti = videos.length > 1;
-  const firstNiyyah = videos[0]?.niyyah ?? order.niyyah;
-
-  const videoBlocks = videos
+  return videos
     .map((v, i) => {
       const label = isMulti
         ? `<p style="margin:0 0 8px;color:#8C8279;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;text-align:center;">
@@ -570,6 +574,16 @@ export async function sendVideoDelivery(
       return `${label}${goldButton(isMulti ? "VOIR CETTE VIDÉO" : "VOIR MA VIDÉO", v.url)}`;
     })
     .join('<div style="height:16px;"></div>');
+}
+
+export async function sendVideoDelivery(
+  order: Order,
+  videos: Array<{ niyyah: string; url: string }>
+) {
+  const isMulti = videos.length > 1;
+  const firstNiyyah = videos[0]?.niyyah ?? order.niyyah;
+
+  const videoBlocks = videoButtons(videos);
 
   const intro = isMulti
     ? `Vos ${videos.length} sacrifices ont été accomplis dans le respect total de la Sunnah. Voici les preuves vidéos nominatives que nous vous avions promises.`
@@ -630,6 +644,50 @@ export async function sendVideoDelivery(
 
   console.log("Email video delivery sent:", result.data?.id ?? "ok");
   return result;
+}
+
+/* ═══════════════════════════════════════════
+   EMAIL 5 bis — VIDÉO AU BÉNÉFICIAIRE D'UN CADEAU
+   ═══════════════════════════════════════════ */
+export async function sendGiftVideoDelivery(
+  order: Order & { recipient_email: string },
+  videos: Array<{ niyyah: string; url: string }>
+) {
+  const isMulti = videos.length > 1;
+  const recipName = order.recipient_name?.trim() || "Salam";
+
+  const html = emailLayout(
+    `
+    <h1 style="color:#1A1A18;font-size:24px;margin:0 0 8px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
+      ${isMulti ? "Vos vidéos sont prêtes" : "Votre vidéo est prête"}, ${esc(recipName)}
+    </h1>
+    <p style="text-align:center;margin:0 0 24px;color:#B8860B;font-size:15px;font-style:italic;font-family:Georgia,serif;">
+      Taqabbal Allahou minna wa minkoum
+    </p>
+    <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
+      ${isMulti ? `Les ${videos.length} sacrifices` : "Le sacrifice"} que
+      <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert${isMulti ? "s" : ""} pour l'Aïd al-Adha
+      ${order.season} ${isMulti ? "ont été accomplis" : "a été accompli"}.
+    </p>
+    ${videoButtons(videos)}
+    <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;text-align:center;">
+      ${isMulti ? "Ces liens restent valables" : "Ce lien reste valable"} 90 jours : pensez à télécharger
+      ${isMulti ? "les vidéos" : "la vidéo"} pour ${isMulti ? "les" : "la"} conserver.
+    </p>
+  `,
+    order.recipient_email,
+    `Vous recevez cet email car ${esc(order.prenom)} vous a offert un sacrifice sur qurbaniya.fr`
+  );
+
+  return sendEmail({
+    from: FROM,
+    to: order.recipient_email,
+    headers: unsubscribeHeaders(order.recipient_email),
+    subject: isMulti
+      ? `📹 Les vidéos des sacrifices offerts par ${order.prenom} sont prêtes`
+      : `📹 La vidéo du sacrifice offert par ${order.prenom} est prête`,
+    html,
+  });
 }
 
 /* ═══════════════════════════════════════════

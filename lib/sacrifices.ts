@@ -19,7 +19,7 @@ export interface SacrificeItem {
   niyyah: string;
   intention: Intention;
   videoPath: string | null;
-  // Position globale dans l'ordre chronologique des commandes (= N° d'étiquette)
+  // N° d'étiquette définitif de la commande (orders.label_number)
   orderNumber: number;
   subLabel: string | null; // "a", "b" ... si quantity > 1, sinon null
   combinedLabel: string; // "12" ou "12a" — ce qui apparaît sur l'étiquette
@@ -32,10 +32,11 @@ export interface SacrificeItem {
   quantity: number;
 }
 
-export function expandOrderToSacrifices(
-  order: Order,
-  orderNumber: number
-): SacrificeItem[] {
+export function expandOrderToSacrifices(order: Order): SacrificeItem[] {
+  // Jamais la position dans une liste : elle change au premier remboursement,
+  // et une vidéo serait alors associée au mauvais client. 0 = pas de numéro
+  // (commande non payée), impossible pour une commande à étiqueter.
+  const orderNumber = order.label_number ?? 0;
   const qty = order.quantity ?? 1;
   // Source de vérité pour les niyyah/intention : sacrifices[] si non vide,
   // sinon fallback sur les colonnes top-level (commandes pre-0019).

@@ -24,15 +24,14 @@ async function fetchSacrificeRows(): Promise<SacrificeRow[]> {
     .from("orders")
     .select("*")
     .eq("payment_status", "paid")
-    // Même critère que les étiquettes (saison, pas année civile) : la
-    // numérotation doit rester identique entre le PDF et cette page.
+    // Même critère que les étiquettes : la saison, pas l'année civile.
     .eq("season", CURRENT_YEAR)
-    .order("created_at", { ascending: true });
+    .order("label_number", { ascending: true });
 
   if (error || !data) return [];
 
-  return (data as Order[]).flatMap((order, idx) => {
-    const items = expandOrderToSacrifices(order, idx + 1);
+  return (data as Order[]).flatMap((order) => {
+    const items = expandOrderToSacrifices(order);
     return items.map((item) => ({
       ...item,
       videoSent: !!order.video_sent,

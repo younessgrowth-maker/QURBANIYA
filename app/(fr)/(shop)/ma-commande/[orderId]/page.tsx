@@ -8,10 +8,24 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { whatsappUrl, AID_YEAR } from "@/lib/constants";
 import { orderRef } from "@/lib/utils";
 import { buildOrderSteps } from "@/lib/order-status";
+import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import OrderTimeline from "@/components/orders/OrderTimeline";
-import type { Order } from "@/types";
+import type { Intention, Order, PaymentStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+const INTENTION_LABELS: Record<Intention, string> = {
+  pour_moi: "Pour vous-même",
+  famille: "Pour votre famille",
+  sadaqa: "En sadaqa",
+};
+
+const STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: "En attente",
+  paid: "Payée",
+  failed: "Non aboutie",
+  refunded: "Remboursée",
+};
 
 export const metadata: Metadata = {
   title: "Suivi de mon sacrifice",
@@ -64,12 +78,11 @@ export default async function OrderTrackingPage(props: {
   const now = new Date();
   const steps = buildOrderSteps(typed as Order, now);
 
-  const intentionLabel =
-    typed.intention === "pour_moi"
-      ? "Pour vous-même"
-      : typed.intention === "famille"
-        ? "Pour votre famille"
-        : "En sadaqa";
+  // Un élément par mouton, chacun avec son nom et son intention.
+  const sacrifices = expandOrderToSacrifices(typed);
+  const isMulti = sacrifices.length > 1;
+  // `amount` est le prix unitaire : total payé = prix × quantité − avoir.
+  const total = typed.amount * (typed.quantity ?? 1) - (typed.discount_amount ?? 0);
 
   const ref = orderRef(typed.id, typed.season);
 
@@ -94,22 +107,28 @@ export default async function OrderTrackingPage(props: {
           {/* Récap commande */}
           <section className="bg-white border border-gray-100/80 rounded-card p-5 md:p-6 shadow-soft mb-8">
             <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">Niyyah</p>
-                <p className="font-bold text-gold font-inter">{typed.niyyah}</p>
-              </div>
-              <div>
-                <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">Intention</p>
-                <p className="font-semibold text-text-primary">{intentionLabel}</p>
-              </div>
+              {sacrifices.map((s, i) => (
+                <div key={s.sacrificeIndex} className="col-span-2 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">
+                      {isMulti ? `${i === 0 ? "1er" : `${i + 1}e`} sacrifice` : "Niyyah"}
+                    </p>
+                    <p className="font-bold text-gold font-inter">{s.niyyah}</p>
+                  </div>
+                  <div>
+                    <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">Intention</p>
+                    <p className="font-semibold text-text-primary">{INTENTION_LABELS[s.intention]}</p>
+                  </div>
+                </div>
+              ))}
               <div>
                 <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">Montant</p>
-                <p className="font-bold text-text-primary">{typed.amount.toFixed(2)} €</p>
+                <p className="font-bold text-text-primary">{total.toFixed(2).replace(".", ",")} €</p>
               </div>
               <div>
                 <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">Statut</p>
-                <p className="font-semibold text-text-primary capitalize">
-                  {typed.payment_status === "paid" ? "Payée" : typed.payment_status === "refunded" ? "Remboursée" : typed.payment_status}
+                <p className="font-semibold text-text-primary">
+                  {STATUS_LABELS[typed.payment_status]}
                 </p>
               </div>
             </div>
@@ -118,6 +137,14 @@ export default async function OrderTrackingPage(props: {
           {/* Timeline */}
           <div className="mb-8">
             <OrderTimeline steps={steps} />
+            {typed.payment_status === "paid" && typed.video_sent && (
+              <Link
+                href="/ma-video"
+                className="mt-4 flex items-center justify-center bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-4 py-3 rounded-lg transition-colors font-inter"
+              >
+                Voir ma vidéo
+              </Link>
+            )}
           </div>
 
           {/* Aide */}

@@ -27,8 +27,8 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Fetch toutes les commandes payées de l'année, triées par created_at ASC :
-  // N°1 = premier payeur (ordre chronologique, stable dans le temps).
+  // Fetch toutes les commandes payées de l'année, triées par N°
+  // d'étiquette (attribué une fois pour toutes au paiement, migration 0031).
   const supabase = createServiceRoleClient();
 
   const { data: orders, error } = await supabase
@@ -38,7 +38,7 @@ export async function GET() {
     // Par saison et non par année civile : une commande de l'édition N
     // passée en décembre N-1 doit figurer sur les étiquettes de N.
     .eq("season", CURRENT_YEAR)
-    .order("created_at", { ascending: true });
+    .order("label_number", { ascending: true });
 
   if (error) {
     console.error("Labels: orders fetch failed:", error);
@@ -56,8 +56,8 @@ export async function GET() {
   // étiquettes consécutives (12a, 12b, ...) avec niyyahs/intentions
   // distinctes lues depuis sacrifices[]. Une commande single-mouton garde
   // sa numérotation classique (12).
-  const labelItems = (orders as Order[]).flatMap((order, idx) => {
-    const items = expandOrderToSacrifices(order, idx + 1);
+  const labelItems = (orders as Order[]).flatMap((order) => {
+    const items = expandOrderToSacrifices(order);
     return items.map((item) => ({
       combinedLabel: item.combinedLabel,
       fullName: item.fullName,
