@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { headers } from "next/headers";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { notifyGiftRecipient } from "@/lib/gift-notice";
 import { sendOrderConfirmation } from "@/lib/resend";
 import {
   alertAdmins,
@@ -244,6 +245,7 @@ export async function POST(req: NextRequest) {
               confirmation_email_error: null,
             })
             .eq("id", order.id);
+          await notifyGiftRecipient(order as Order);
         } catch (emailError) {
           // Trace échec en DB (message tronqué, pas la stack) pour qu'un
           // admin puisse relancer manuellement depuis /admin.

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { notifyGiftRecipient } from "@/lib/gift-notice";
 import { sendOrderConfirmation } from "@/lib/resend";
 import type { Order } from "@/types";
 
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
     }
 
     await sendOrderConfirmation(order as Order);
+    await notifyGiftRecipient(order as Order);
     return NextResponse.json({ ok: true, email: order.email });
   } catch (err) {
     console.error("Resend confirmation error:", err);
