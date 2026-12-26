@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, Clock } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Blog — Kurban Bayramı Kurban Rehberleri | Qurbaniya",
+  title: "Blog — Kurban Bayramı Kurban Rehberleri",
   description:
     "Kurban Bayramı kurbanı hakkında kapsamlı rehberler: tarihler, fiyatlar, İslami kurallar, pratik tavsiyeler. Kurbanınızı ayırtmadan önce bilmeniz gereken her şey.",
   alternates: {

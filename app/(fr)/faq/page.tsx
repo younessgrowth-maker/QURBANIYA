@@ -7,7 +7,7 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: `FAQ Aïd al-Adha ${AID_YEAR} — Sacrifice mouton en ligne (conformité, vidéo, prix)`,
+  title: `FAQ Aïd ${AID_YEAR} : sacrifice en ligne, vidéo, prix`,
   description:
     `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative WhatsApp, paiement sécurisé, annulation, distribution de la viande. ${PRICE_AMOUNT}€ tout inclus.`,
   keywords: [

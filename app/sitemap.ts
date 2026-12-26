@@ -6,9 +6,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://qurbaniya.fr";
 
   // ─── Articles blog FR (slugs canoniques) ───────────────────────────────
-  const blogFrEntries = Object.keys(BLOG_ARTICLES_I18N).map((slug) => ({
+  const blogFrEntries = [...BLOG_PUBLISHED.fr].map((slug) => ({
     url: `${baseUrl}/blog/${slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));
@@ -21,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .filter(([canonicalSlug]) => BLOG_PUBLISHED[locale].has(canonicalSlug))
       .map(([, slugs]) => ({
         url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}/blog/${slugs[locale]}`,
-        lastModified: new Date(),
         changeFrequency: "monthly" as const,
         priority: 0.75,
       }))
@@ -30,7 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ─── Index blog par langue ─────────────────────────────────────────────
   const blogIndexEntries = LOCALES.map((locale) => ({
     url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}/blog`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
@@ -38,7 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ─── Homepages par langue ──────────────────────────────────────────────
   const localeHomeEntries = translatedLocales.map((locale) => ({
     url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
@@ -46,7 +42,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // ─── Landing pages villes ──────────────────────────────────────────────
   const cityEntries = CITY_SLUGS.map((slug) => ({
     url: `${baseUrl}/mouton-aid-${slug}`,
-    lastModified: new Date(),
     changeFrequency: "weekly" as const,
     priority: 0.85,
   }));
@@ -54,13 +49,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${baseUrl}/commander`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -71,13 +64,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...cityEntries,
     {
       url: `${baseUrl}/faq`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/impact`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.6,
     },

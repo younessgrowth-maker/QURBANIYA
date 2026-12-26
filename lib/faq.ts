@@ -1,0 +1,72 @@
+import {
+  AID_DATE_FULL,
+  AID_YEAR,
+  NEXT_AID_YEAR,
+  PRICE_AMOUNT,
+  TASHRIQ_DAYS_LABEL,
+} from "@/lib/constants";
+
+// Source unique de la FAQ : affichage (sections/FAQ) et données structurées
+// (FAQPageJsonLd). Google exige que les deux soient identiques.
+export const FAQS: { q: string; a: string }[] = [
+  {
+    q: "Le sacrifice est-il vraiment conforme à la Sunnah ?",
+    a: "Oui. Le sacrifice est effectué par un cheikh diplômé, selon les règles islamiques strictes : animal éligible, orientation vers la Qibla, mention du nom d'Allah, et respect de l'animal.",
+  },
+  {
+    q: "Comment reçois-je la preuve vidéo ?",
+    a: "Vous recevez votre vidéo nominative directement par WhatsApp une fois le sacrifice accompli — nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place. La vidéo montre le sacrifice de votre mouton spécifiquement. Assurez-vous que votre numéro WhatsApp est correct lors de la commande.",
+  },
+  {
+    q: "Puis-je commander pour quelqu'un d'autre ?",
+    a: "Absolument. Lors de la commande, vous indiquez le nom de la personne pour laquelle le sacrifice est effectué (niyyah). Vous pouvez commander pour vous-même, votre famille, ou en sadaqa.",
+  },
+  {
+    q: "Quels sont les moyens de paiement acceptés ?",
+    a: "Nous acceptons la carte bancaire (Visa, Mastercard) via Stripe. Le paiement est 100% sécurisé.",
+  },
+  {
+    q: "Que devient la viande après le sacrifice ?",
+    a: "La viande est distribuée aux familles nécessiteuses sur place, conformément à la tradition islamique. Chaque mouton permet de nourrir jusqu'à 30 personnes, soit environ 5 familles.",
+  },
+  {
+    q: "Puis-je annuler ma commande ?",
+    a: "Oui, tant que le sacrifice n'a pas encore été effectué. Contactez-nous au plus vite par email à support@qurbaniya.fr ou WhatsApp et nous procédons au remboursement intégral. Une fois le mouton sacrifié le jour de l'Aïd, l'annulation n'est plus possible.",
+  },
+  {
+    q: "Et si je change d'avis ?",
+    a: `Pas de souci. Tant que le sacrifice n'a pas eu lieu, contactez-nous à support@qurbaniya.fr et nous trouvons une solution (modification d'intention/de niyyah, remboursement, report sur ${NEXT_AID_YEAR}).`,
+  },
+  {
+    q: "Comment être sûr que mon sacrifice est bien fait ?",
+    a: "Le sacrifice est effectué par un cheikh diplômé en sciences islamiques, selon les règles strictes de la Sunnah. Vous recevez une vidéo nominative montrant l'intégralité du processus.",
+  },
+  {
+    q: "Dois-je éviter de me raser ou couper mes ongles avant le sacrifice ?",
+    a: "Selon le hadith rapporté par Muslim (d'Oumm Salama), celui qui souhaite faire un sacrifice doit s'abstenir de couper ses cheveux et ses ongles à partir du 1er Dhul Hijjah, jusqu'à ce que son sacrifice soit effectué. Concrètement : dès que vous recevez votre vidéo nominative (signe que le sacrifice a été accompli en votre nom), vous pouvez vous raser/couper en toute tranquillité. Cette abstention est fortement recommandée (mustahabb) selon les écoles malikite/hanafite/shafi'ite, et obligatoire selon l'école hanbalite. Pour une réponse selon votre madhhab spécifique, nous vous invitons à consulter un cheikh de référence.",
+  },
+  {
+    q: "Mon mouton sur la vidéo ressemble à une chèvre, est-ce normal ?",
+    a: "Oui, c'est tout à fait normal. Nos sacrifices sont effectués à Madagascar par notre cheikh, où la race ovine locale est une race tropicale à pelage très court — contrairement aux moutons européens type Mérinos avec leur grosse toison de laine. Cette race tropicale (présente également en Afrique de l'Ouest, au Maghreb pour le Mouloud) peut visuellement ressembler à une chèvre pour un œil habitué aux moutons à laine épaisse. Mais ce sont bien des ovins : queue qui pend vers le bas, absence de barbiche caractéristique, morphologie ovine confirmée. Religieusement, votre sacrifice est conforme à la Sunnah — toutes les écoles islamiques reconnaissent les ovins de toutes races comme animal valide pour le qurbani.",
+  },
+  {
+    q: "Quand vais-je recevoir ma vidéo ?",
+    a: "Nous faisons notre maximum pour que votre sacrifice et votre vidéo nominative soient réalisés le jour de l'Aïd. Selon la zone du village où nous intervenons et les imprévus rencontrés sur place, cela peut toutefois prendre jusqu'aux 3 jours de l'Aïd (les jours de Tashriq), période durant laquelle le sacrifice reste pleinement valide. Dès que vous recevez votre vidéo par WhatsApp, c'est le signe que votre sacrifice a bien été accompli en votre nom.",
+  },
+  {
+    q: "Puis-je commander pour plusieurs personnes ?",
+    a: "Oui ! Vous pouvez passer plusieurs commandes avec des noms différents pour chaque sacrifice. Chaque sacrifice est filmé individuellement.",
+  },
+  {
+    q: `Quelle est la date de l'Aïd al-Adha ${AID_YEAR} ?`,
+    a: `L'Aïd al-Adha ${AID_YEAR} est prévu le ${AID_DATE_FULL}, une date à confirmer selon l'observation de la lune. Il est suivi de 3 jours de tachriq, les ${TASHRIQ_DAYS_LABEL}.`,
+  },
+  {
+    q: "Quel est le prix d'un sacrifice en ligne ?",
+    a: `${PRICE_AMOUNT} € par mouton. Ce prix comprend le mouton, le sacrifice, la vidéo nominative et la distribution de la viande.`,
+  },
+  {
+    q: "Est-ce obligatoire de sacrifier pour l'Aïd ?",
+    a: "Selon l'école hanafite, c'est obligatoire (wajib) pour celui qui en a les moyens. Selon les écoles malikite, chafiite et hanbalite, c'est une sunna fortement recommandée (sunnah mu'akkadah).",
+  },
+];

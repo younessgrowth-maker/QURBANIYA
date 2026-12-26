@@ -1,12 +1,12 @@
 import {
-  AID_DATE_FULL,
   AID_YEAR,
   CURRENT_YEAR,
-  TASHRIQ_DAYS_LABEL,
   AID_DATE_ISO,
   TASHRIQ_END_ISO,
   PRICE_AMOUNT,
 } from "@/lib/constants";
+import { FAQS } from "@/lib/faq";
+
 export function OrganizationJsonLd() {
   const schema = {
     "@context": "https://schema.org",
@@ -121,72 +121,11 @@ export function FAQPageJsonLd() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "Le mouton est-il sacrifié en mon nom ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Oui, le mouton est sacrifié au nom que vous choisissez lors de la commande. Votre nom est mentionné dans la vidéo de l'abattage.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Comment savoir si mon sacrifice a bien été effectué ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Vous recevez une vidéo nominative du sacrifice par WhatsApp dans les 24h suivant le sacrifice, prouvant que votre sacrifice a bien été réalisé en votre nom.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: `Quelle est la date de l'Aïd al-Adha ${AID_YEAR} ?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `L'Aïd al-Adha ${AID_YEAR} est prévu pour le ${AID_DATE_FULL} du calendrier grégorien, suivi de 3 jours de tachriq les ${TASHRIQ_DAYS_LABEL} ${AID_YEAR}.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Est-ce obligatoire de sacrifier pour l'Aïd ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Selon l'école hanafite, c'est obligatoire (wajib) pour celui qui en a les moyens. Selon les écoles malikite et hanbalite, c'est fortement recommandé (sunnah mu'akkadah). Selon l'école chafiite, c'est une sunnah mu'akkadah.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Quel est le prix d'un sacrifice en ligne ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Nos sacrifices sont disponibles à partir de ${PRICE_AMOUNT}€, soit moitié moins cher qu'un sacrifice en France (350-400€). Le prix inclut le mouton, le sacrifice conforme à la Sounnah, et la vidéo nominative.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Peut-on offrir un sacrifice à un proche ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Oui, vous pouvez commander un sacrifice au nom d'un proche. Lors de la commande, indiquez le nom du bénéficiaire et nous enverrons la vidéo à l'adresse email de votre choix.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Et si je change d'avis ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Tant que le sacrifice n'a pas eu lieu, vous pouvez modifier ou annuler votre commande : contactez-nous par email à support@qurbaniya.fr ou par WhatsApp et nous procédons au remboursement intégral. Une fois le sacrifice accompli, l'annulation n'est plus possible.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Quand vais-je recevoir ma vidéo ?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Nous faisons notre maximum pour que votre sacrifice et votre vidéo nominative soient réalisés le jour de l'Aïd. Selon la zone et les imprévus rencontrés sur place, cela peut prendre jusqu'aux 3 jours de l'Aïd (jours de Tashriq), période durant laquelle le sacrifice reste pleinement valide.",
-        },
-      },
-    ],
+    mainEntity: FAQS.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 
   return (

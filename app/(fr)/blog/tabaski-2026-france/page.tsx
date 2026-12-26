@@ -273,7 +273,7 @@ export default function ArticleTabaski() {
               <li>• Aucun frais caché, aucun supplément</li>
             </ul>
             <p className="text-text-muted leading-relaxed mt-4">
-              Pour rappel, le prix d&apos;un mouton de Tabaski au Sénégal ou au Mali peut dépasser 250 000 FCFA (≈380€) à l&apos;approche de la fête. Voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide complet des prix du mouton en France 2026</Link>.
+              Pour rappel, le prix d&apos;un mouton de Tabaski au Sénégal ou au Mali peut dépasser 250 000 FCFA (≈380€) à l&apos;approche de la fête. Voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.
             </p>
           </section>
 
@@ -289,7 +289,7 @@ export default function ArticleTabaski() {
             <ul className="space-y-2 text-text-muted font-inter text-sm pl-1">
               <li>• <Link href="/blog/date-aid-al-adha-2026" className="text-gold hover:underline">Date complète de l&apos;Aïd al-Adha / Tabaski 2026 (jour d&apos;Arafat, tachriq)</Link></li>
               <li>• <Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-gold hover:underline">Comment fonctionne le sacrifice en ligne ?</Link></li>
-              <li>• <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">Combien coûte un mouton pour la Tabaski/Aïd en France ?</Link></li>
+              <li>• <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">Combien coûte un mouton pour la Tabaski/Aïd en France ?</Link></li>
               <li>• <Link href="/faq" className="text-gold hover:underline">Toutes les questions fréquentes sur la délégation du sacrifice</Link></li>
             </ul>
           </section>

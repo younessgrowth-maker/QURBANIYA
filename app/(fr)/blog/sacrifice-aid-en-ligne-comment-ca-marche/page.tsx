@@ -211,12 +211,12 @@ export default function ArticleSacrificeEnLigne() {
                 </Link>
               </li>
               <li>
-                <Link href="/blog/prix-mouton-france-2026" className="text-text-primary hover:text-gold transition-colors">
+                <Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">
                   → Prix du mouton en France 2026 : le comparatif
                 </Link>
               </li>
               <li>
-                <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">
+                <Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">
                   → Combien coûte un mouton de l&apos;Aïd 2026 ?
                 </Link>
               </li>
@@ -235,7 +235,7 @@ export default function ArticleSacrificeEnLigne() {
             <ArrowLeft size={14} /> Date de l&apos;Aid 2026
           </Link>
           <Link
-            href="/blog/prix-mouton-france-2026"
+            href="/blog/prix-mouton-aid"
             className="flex items-center gap-2 text-gold font-semibold font-inter text-sm"
           >
             Prix du mouton en France <ArrowRight size={14} />

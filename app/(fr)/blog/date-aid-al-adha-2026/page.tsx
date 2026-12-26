@@ -243,7 +243,7 @@ export default function ArticleDateAid() {
             <ol className="space-y-3 text-text-muted font-inter">
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gold/15 text-gold text-sm font-bold flex items-center justify-center">1</span>
-                <span><strong className="text-text-primary">Réservez tôt</strong> — Les prix augmentent et les places se raréfient à l&apos;approche de l&apos;Aïd. Voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France 2026</Link>.</span>
+                <span><strong className="text-text-primary">Réservez tôt</strong> — Les prix augmentent et les places se raréfient à l&apos;approche de l&apos;Aïd. Voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.</span>
               </li>
               <li className="flex gap-3">
                 <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gold/15 text-gold text-sm font-bold flex items-center justify-center">2</span>

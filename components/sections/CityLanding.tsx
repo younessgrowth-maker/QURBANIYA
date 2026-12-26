@@ -200,7 +200,7 @@ export default function CityLanding({ city }: { city: City }) {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix (édition 2026)</Link>.
+                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.
                 </p>
               </details>
             </div>
@@ -212,7 +212,7 @@ export default function CityLanding({ city }: { city: City }) {
             <ul className="space-y-2 text-sm font-inter">
               <li><Link href="/commander" className="text-text-primary hover:text-gold transition-colors">→ Commander mon sacrifice ({PRICE_AMOUNT}€ tout inclus)</Link></li>
               <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha 2026</Link></li>
-              <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûtait un mouton de l&apos;Aïd 2026 en France ?</Link></li>
+              <li><Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Prix du mouton en France : relevés et prix au kilo</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
               <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ FAQ Aïd al-Adha {AID_YEAR}</Link></li>
             </ul>
