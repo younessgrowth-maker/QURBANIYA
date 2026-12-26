@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useUi } from "@/components/providers/LocaleProvider";
 import { whatsappUrl } from "@/lib/constants";
 
 // Bouton WhatsApp flottant fixe en bas à droite, visible sur toutes les
@@ -22,6 +23,7 @@ const PAGES_WITH_OWN_BUTTON = [
 
 export default function WhatsAppFloat() {
   const pathname = usePathname() || "";
+  const { whatsapp } = useUi();
 
   // Pas de widget sur les zones où le client est déjà engagé/admin
   if (
@@ -35,10 +37,10 @@ export default function WhatsAppFloat() {
 
   return (
     <a
-      href={whatsappUrl()}
+      href={whatsappUrl(whatsapp.message)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Nous contacter sur WhatsApp"
+      aria-label={whatsapp.label}
       className="fixed bottom-5 right-5 z-40 flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-lg hover:scale-110 hover:shadow-xl transition-all active:scale-95"
     >
       <svg

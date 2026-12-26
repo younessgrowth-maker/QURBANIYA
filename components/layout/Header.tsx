@@ -7,17 +7,11 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, Zap, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
-import { getUrgencyMessage, PRICE_AMOUNT } from "@/lib/constants";
+import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { bookingStartLabel } from "@/lib/locale-dates";
+import { getUrgencyMessage, isBeforeOpening, PRICE_AMOUNT } from "@/lib/constants";
+import { LOCALE_CONFIG } from "@/lib/i18n";
 import { useInventory } from "@/components/providers/InventoryProvider";
-
-const NAV_LINKS = [
-  { label: "Comment ça marche", href: "#comment-ca-marche" },
-  { label: "Témoignages", href: "#temoignages" },
-  { label: "Nos actions", href: "/impact" },
-  { label: "Blog", href: "/blog" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Ma vidéo", href: "/ma-video" },
-];
 
 const SECTION_IDS = ["comment-ca-marche", "temoignages", "faq"];
 
@@ -38,7 +32,23 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const { phase, isWaitlist, waitlistYear } = useInventory();
-  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
+  const locale = useLocale();
+  const ui = useUi();
+  // Le message d'urgence n'existe qu'en français ; ailleurs, seule la date
+  // d'ouverture est annoncée.
+  const notice =
+    locale === "fr"
+      ? getUrgencyMessage(undefined, phase === "upcoming").short
+      : phase !== "upcoming"
+        ? null
+        : isBeforeOpening()
+          ? ui.opensOn(bookingStartLabel(locale))
+          : ui.opensSoon;
+  const homeHref = LOCALE_CONFIG[locale].baseUrl || "/";
+  // /commander est en français : hors saison, les autres langues s'inscrivent
+  // depuis leur propre accueil.
+  const orderHref = isWaitlist && locale !== "fr" ? `${homeHref}#reserver` : "/commander";
+  const orderLabel = isWaitlist ? ui.waitlistButton(waitlistYear) : ui.orderButton(PRICE_AMOUNT);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -100,7 +110,7 @@ export default function Header() {
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 h-full">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0" aria-label="Qurbaniya - Accueil">
+          <Link href={homeHref} className="flex items-center gap-2 flex-shrink-0" aria-label={`Qurbaniya - ${ui.home}`}>
             <Image
               src="/logos/qurbaniya-symbol.svg"
               alt=""
@@ -116,8 +126,8 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Navigation principale">
-            {NAV_LINKS.map((link) =>
+          <nav className="hidden lg:flex items-center gap-8" aria-label={ui.mainNav}>
+            {ui.nav.map((link) =>
               link.href.startsWith("#") ? (
                 <a
                   key={link.href}
@@ -146,37 +156,39 @@ export default function Header() {
           {/* Right side */}
           <div className="flex items-center gap-3 md:gap-4">
             {/* Urgency badge — desktop */}
-            <div className="hidden md:flex items-center gap-1.5 text-urgency text-xs font-semibold">
-              <Zap size={12} className="fill-current" />
-              <span>{urgency.short}</span>
-            </div>
+            {notice && (
+              <div className="hidden md:flex items-center gap-1.5 text-urgency text-xs font-semibold">
+                <Zap size={12} className="fill-current" />
+                <span>{notice}</span>
+              </div>
+            )}
 
             {/* Espace client : icône seule, libellé sur très grand écran (le menu est déjà dense) */}
             <Link
               href="/mes-commandes"
-              aria-label="Mon espace"
-              title="Mon espace"
+              aria-label={ui.account}
+              title={ui.account}
               className="hidden sm:flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors"
             >
               <User size={18} />
-              <span className="hidden 2xl:inline whitespace-nowrap">Mon espace</span>
+              <span className="hidden 2xl:inline whitespace-nowrap">{ui.account}</span>
             </Link>
 
             {/* Language switcher */}
             <LanguageSwitcher />
 
             {/* CTA — bascule en liste d'attente quand sold-out */}
-            <Link href="/commander" className="hidden sm:block">
+            <Link href={orderHref} className="hidden sm:block">
               <Button size="sm" variant="primary">
-                {isWaitlist ? `LISTE D'ATTENTE ${waitlistYear}` : `COMMANDER — ${PRICE_AMOUNT}€`}
+                {orderLabel}
               </Button>
             </Link>
 
             {/* Hamburger */}
             <button
               onClick={() => setOpen(!open)}
-              className="lg:hidden text-text-primary p-2 -mr-2"
-              aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+              className="lg:hidden text-text-primary p-2 -me-2"
+              aria-label={open ? ui.closeMenu : ui.openMenu}
               aria-expanded={open}
             >
               {open ? <X size={24} /> : <Menu size={24} />}
@@ -195,8 +207,8 @@ export default function Header() {
             transition={{ duration: 0.2 }}
             className="fixed inset-0 z-40 bg-bg-primary flex flex-col pt-[60px]"
           >
-            <nav className="flex-1 flex flex-col items-center justify-center gap-8 px-6" aria-label="Menu mobile">
-              {NAV_LINKS.map((link, i) =>
+            <nav className="flex-1 flex flex-col items-center justify-center gap-8 px-6" aria-label={ui.mainNav}>
+              {ui.nav.map((link, i) =>
                 link.href.startsWith("#") ? (
                   <motion.a
                     key={link.href}
@@ -230,14 +242,14 @@ export default function Header() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: NAV_LINKS.length * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ delay: ui.nav.length * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Link
                   href="/mes-commandes"
                   onClick={() => setOpen(false)}
                   className="text-2xl font-bold text-text-primary hover:text-gold transition-colors"
                 >
-                  Mon espace
+                  {ui.account}
                 </Link>
               </motion.div>
 
@@ -245,10 +257,10 @@ export default function Header() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25, duration: 0.3 }}
-                className="flex items-center gap-1.5 text-urgency text-sm font-semibold mt-4"
+                className={`${notice ? "flex" : "hidden"} items-center gap-1.5 text-urgency text-sm font-semibold mt-4`}
               >
                 <Zap size={14} className="fill-current" />
-                <span>{urgency.short}</span>
+                <span>{notice}</span>
               </motion.div>
 
               <motion.div
@@ -256,9 +268,9 @@ export default function Header() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.3 }}
               >
-                <Link href="/commander" onClick={() => setOpen(false)}>
+                <Link href={orderHref} onClick={() => setOpen(false)}>
                   <Button size="lg" variant="primary">
-                    {isWaitlist ? `LISTE D'ATTENTE ${waitlistYear}` : `COMMANDER MON SACRIFICE — ${PRICE_AMOUNT}€`}
+                    {orderLabel}
                   </Button>
                 </Link>
               </motion.div>

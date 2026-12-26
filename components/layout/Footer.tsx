@@ -5,23 +5,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { ChevronDown, Mail, CreditCard, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SERVICE_SINCE_YEAR } from "@/lib/constants";
-
-const LINK_GROUPS = [
-  {
-    title: "Liens utiles",
-    links: [
-      { label: "Commander mon sacrifice", href: "/commander" },
-      { label: "Mon espace", href: "/mes-commandes" },
-      { label: "FAQ", href: "/faq" },
-      { label: "Blog", href: "/blog" },
-      { label: "Contact", href: "mailto:support@qurbaniya.fr" },
-      { label: "Mentions légales", href: "/mentions-legales" },
-      { label: "CGV", href: "/cgv" },
-      { label: "Confidentialité", href: "/confidentialite" },
-    ],
-  },
-];
+import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { LOCALE_CONFIG } from "@/lib/i18n";
 
 function FooterAccordion({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -45,6 +30,19 @@ function FooterAccordion({ title, children }: { title: string; children: React.R
 }
 
 export default function Footer() {
+  const locale = useLocale();
+  const ui = useUi();
+  const homeHref = LOCALE_CONFIG[locale].baseUrl || "/";
+  const links = [
+    { label: ui.footer.order, href: "/commander" },
+    { label: ui.account, href: "/mes-commandes" },
+    { label: "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
+    { label: ui.footer.blog, href: locale === "fr" ? "/blog" : `${homeHref}/blog` },
+    { label: ui.footer.contact, href: "mailto:support@qurbaniya.fr" },
+    { label: ui.footer.legal, href: "/mentions-legales" },
+    { label: ui.footer.terms, href: "/cgv" },
+    { label: ui.footer.privacy, href: "/confidentialite" },
+  ];
   return (
     <footer className="bg-primary-dark border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 py-8 md:py-12 lg:py-16">
@@ -52,7 +50,7 @@ export default function Footer() {
         <div className="hidden md:grid md:grid-cols-3 gap-12">
           {/* Col 1: Logo + tagline + socials */}
           <div>
-            <Link href="/" className="flex items-center gap-2 mb-4" aria-label="Qurbaniya - Accueil">
+            <Link href={homeHref} className="flex items-center gap-2 mb-4" aria-label={`Qurbaniya - ${ui.home}`}>
               <Image
                 src="/logos/qurbaniya-symbol.svg"
                 alt=""
@@ -66,7 +64,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. Au service des familles musulmanes depuis {SERVICE_SINCE_YEAR}.
+              {ui.footer.tagline}
             </p>
             <div className="flex items-center gap-3">
               <a
@@ -95,10 +93,10 @@ export default function Footer() {
           {/* Col 2: Liens utiles */}
           <div>
             <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
-              Liens utiles
+              {ui.footer.links}
             </h4>
             <ul className="space-y-3">
-              {LINK_GROUPS[0].links.map((link) => (
+              {links.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
@@ -114,7 +112,7 @@ export default function Footer() {
           {/* Col 3: Contact */}
           <div>
             <h4 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
-              Contact
+              {ui.footer.contact}
             </h4>
             <ul className="space-y-3 text-sm text-gray-400">
               <li className="flex items-center gap-2">
@@ -127,7 +125,7 @@ export default function Footer() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="text-gold flex-shrink-0" aria-hidden="true">
                   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347Z"/>
                 </svg>
-                <a href="https://wa.me/33744798883" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">WhatsApp : +33 7 44 79 88 83</a>
+                <a href="https://wa.me/33744798883" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">WhatsApp : <bdi dir="ltr">+33 7 44 79 88 83</bdi></a>
               </li>
             </ul>
           </div>
@@ -135,7 +133,7 @@ export default function Footer() {
 
         {/* Mobile accordion layout */}
         <div className="md:hidden">
-          <Link href="/" className="flex items-center gap-2 mb-6" aria-label="Qurbaniya - Accueil">
+          <Link href={homeHref} className="flex items-center gap-2 mb-6" aria-label={`Qurbaniya - ${ui.home}`}>
             <Image
               src="/logos/qurbaniya-symbol.svg"
               alt=""
@@ -149,7 +147,7 @@ export default function Footer() {
             </span>
           </Link>
           <p className="text-gray-400 text-sm leading-relaxed mb-6">
-            Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp.
+            {ui.footer.tagline}
           </p>
 
           <div className="flex items-center gap-3 mb-6">
@@ -175,9 +173,9 @@ export default function Footer() {
             </a>
           </div>
 
-          <FooterAccordion title="Liens utiles">
-            <ul className="space-y-3 pl-1">
-              {LINK_GROUPS[0].links.map((link) => (
+          <FooterAccordion title={ui.footer.links}>
+            <ul className="space-y-3 ps-1">
+              {links.map((link) => (
                 <li key={link.label}>
                   <Link href={link.href} className="text-gray-400 text-sm hover:text-gold transition-colors">
                     {link.label}
@@ -187,15 +185,15 @@ export default function Footer() {
             </ul>
           </FooterAccordion>
 
-          <FooterAccordion title="Contact">
-            <ul className="space-y-3 text-sm text-gray-400 pl-1">
+          <FooterAccordion title={ui.footer.contact}>
+            <ul className="space-y-3 text-sm text-gray-400 ps-1">
               <li>
                 <a href="mailto:support@qurbaniya.fr" className="hover:text-gold transition-colors">
                   support@qurbaniya.fr
                 </a>
               </li>
               <li>
-                <a href="https://wa.me/33744798883" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">WhatsApp : +33 7 44 79 88 83</a>
+                <a href="https://wa.me/33744798883" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">WhatsApp : <bdi dir="ltr">+33 7 44 79 88 83</bdi></a>
               </li>
             </ul>
           </FooterAccordion>
@@ -206,12 +204,12 @@ export default function Footer() {
       <div className="border-t border-gold/10">
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-gray-500 text-xs">
-            © {new Date().getFullYear()} Qurbaniya — Tous droits réservés
+            © {new Date().getFullYear()} Qurbaniya — {ui.footer.rights}
           </p>
           <div className="flex items-center gap-4 text-gray-500">
             <div className="flex items-center gap-1.5 text-xs">
               <Shield size={12} className="text-emerald" />
-              <span>Paiement sécurisé</span>
+              <span>{ui.footer.securePayment}</span>
             </div>
             <div className="flex items-center gap-2">
               <CreditCard size={14} />

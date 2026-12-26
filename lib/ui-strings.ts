@@ -1,0 +1,411 @@
+import { SERVICE_SINCE_YEAR } from "@/lib/constants";
+import { blogArticlePath, type Locale } from "@/lib/i18n";
+
+/**
+ * Textes de l'habillage du site (menu, pied de page, encart de réservation,
+ * formulaire de liste d'attente) dans chaque langue. Lus via `useUi()`.
+ */
+export interface UiStrings {
+  nav: { label: string; href: string }[];
+  account: string;
+  mainNav: string;
+  openMenu: string;
+  closeMenu: string;
+  home: string;
+  chooseLanguage: string;
+  opensOn: (date: string) => string;
+  opensSoon: string;
+  waitlistButton: (year: string) => string;
+  orderButton: (price: number) => string;
+  footer: {
+    tagline: string;
+    links: string;
+    order: string;
+    legal: string;
+    terms: string;
+    privacy: string;
+    rights: string;
+    securePayment: string;
+    contact: string;
+    blog: string;
+  };
+  sticky: { eid: string; waitlist: string; order: (price: number) => string };
+  cta: {
+    waitlistTitle: (year: string) => string;
+    orderTitle: (year: string, price: number) => string;
+    opening: (date: string, price: number) => string;
+    included: string;
+    order: string;
+    notify: (year: string) => string;
+  };
+  form: {
+    firstName: string;
+    email: string;
+    submit: string;
+    sending: string;
+    done: (year: string) => string;
+    free: string;
+    data: string;
+    error: string;
+  };
+  guide: {
+    updated: (date: string) => string;
+    brief: string;
+    faq: string;
+    more: string;
+    all: string;
+    breadcrumb: string;
+    readIn: string;
+    read: string;
+  };
+  whatsapp: { label: string; message?: string };
+}
+
+export const UI: Record<Locale, UiStrings> = {
+  fr: {
+    nav: [
+      { label: "Comment ça marche", href: "#comment-ca-marche" },
+      { label: "Témoignages", href: "#temoignages" },
+      { label: "Nos actions", href: "/impact" },
+      { label: "Blog", href: "/blog" },
+      { label: "FAQ", href: "#faq" },
+      { label: "Ma vidéo", href: "/ma-video" },
+    ],
+    account: "Mon espace",
+    mainNav: "Navigation principale",
+    openMenu: "Ouvrir le menu",
+    closeMenu: "Fermer le menu",
+    home: "Accueil",
+    chooseLanguage: "Sélectionner la langue",
+    opensOn: (d) => `Ouverture le ${d}`,
+    opensSoon: "Ouverture prochaine",
+    waitlistButton: (y) => `LISTE D'ATTENTE ${y}`,
+    orderButton: (p) => `COMMANDER — ${p}€`,
+    footer: {
+      tagline: `Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. Au service des familles musulmanes depuis ${SERVICE_SINCE_YEAR}.`,
+      links: "Liens utiles",
+      order: "Commander mon sacrifice",
+      legal: "Mentions légales",
+      terms: "CGV",
+      privacy: "Confidentialité",
+      rights: "Tous droits réservés",
+      securePayment: "Paiement sécurisé",
+      contact: "Contact",
+      blog: "Blog",
+    },
+    sticky: {
+      eid: "Aïd",
+      waitlist: "M'inscrire sur la liste d'attente",
+      order: (p) => `Réserver mon mouton — ${p}€`,
+    },
+    cta: {
+      waitlistTitle: (y) => `Aïd ${y} : soyez prévenu de l'ouverture`,
+      orderTitle: (y, p) => `Votre sacrifice pour l'Aïd ${y} : ${p} € tout inclus`,
+      opening: (d, p) =>
+        `Les réservations ouvrent le ${d}, à ${p} € tout inclus. Laissez votre email : nous vous prévenons dès l'ouverture.`,
+      included: "Mouton, sacrifice, vidéo nominative et distribution de la viande.",
+      order: "Réserver mon mouton",
+      notify: (y) => `Être prévenu pour l'Aïd ${y}`,
+    },
+    form: {
+      firstName: "Prénom",
+      email: "Email",
+      submit: "Me prévenir de l'ouverture",
+      sending: "Inscription…",
+      done: (y) => `C'est noté : nous vous écrirons à l'ouverture des réservations ${y}.`,
+      free: "Gratuit et sans engagement.",
+      data: "Vos données",
+      error: "Erreur d'enregistrement. Réessayez.",
+    },
+    guide: {
+      updated: (d) => `Mis à jour le ${d}`,
+      brief: "En bref",
+      faq: "Questions fréquentes",
+      more: "Pour aller plus loin",
+      all: "Tous les articles",
+      breadcrumb: "Fil d'Ariane",
+      readIn: "Lire dans une autre langue",
+      read: "Lire l'article",
+    },
+    whatsapp: { label: "Nous contacter sur WhatsApp" },
+  },
+
+  en: {
+    nav: [
+      { label: "How it works", href: blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "en") },
+      { label: "Eid date", href: blogArticlePath("date-aid-al-adha", "en") },
+      { label: "Sheep prices", href: blogArticlePath("prix-mouton-aid", "en") },
+      { label: "Blog", href: "/en/blog" },
+      { label: "FAQ", href: "/en#faq" },
+    ],
+    account: "My account",
+    mainNav: "Main navigation",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    home: "Home",
+    chooseLanguage: "Choose language",
+    opensOn: (d) => `Opens on ${d}`,
+    opensSoon: "Opening soon",
+    waitlistButton: (y) => `WAITING LIST ${y}`,
+    orderButton: (p) => `ORDER — €${p}`,
+    footer: {
+      tagline: `Your qurbani performed in line with the Sunnah, filmed and sent to you by WhatsApp. Serving Muslim families since ${SERVICE_SINCE_YEAR}.`,
+      links: "Useful links",
+      order: "Order my qurbani",
+      legal: "Legal notice (French)",
+      terms: "Terms of sale (French)",
+      privacy: "Privacy (French)",
+      rights: "All rights reserved",
+      securePayment: "Secure payment",
+      contact: "Contact",
+      blog: "Blog",
+    },
+    sticky: {
+      eid: "Eid",
+      waitlist: "Join the waiting list",
+      order: (p) => `Book my sheep — €${p}`,
+    },
+    cta: {
+      waitlistTitle: (y) => `Eid ${y}: be told when booking opens`,
+      orderTitle: (y, p) => `Your qurbani for Eid ${y}: €${p}, all included`,
+      opening: (d, p) =>
+        `Booking opens on ${d}, at €${p} all included. Leave your email and we will write to you when it opens.`,
+      included: "Sheep, sacrifice, video with your name and distribution of the meat.",
+      order: "Book my sheep",
+      notify: (y) => `Notify me for Eid ${y}`,
+    },
+    form: {
+      firstName: "First name",
+      email: "Email",
+      submit: "Notify me",
+      sending: "Sending…",
+      done: (y) => `Done. We will write to you when booking for ${y} opens.`,
+      free: "Free, no commitment. Our emails are in French.",
+      data: "Your data",
+      error: "We could not save your details. Please check them and try again.",
+    },
+    guide: {
+      updated: (d) => `Updated on ${d}`,
+      brief: "In short",
+      faq: "Frequently asked questions",
+      more: "Read next",
+      all: "All articles",
+      breadcrumb: "Breadcrumb",
+      readIn: "Read in another language",
+      read: "Read the article",
+    },
+    whatsapp: {
+      label: "Contact us on WhatsApp",
+      message: "Hello, I have a question about the Eid sacrifice with Qurbaniya.",
+    },
+  },
+
+  es: {
+    nav: [
+      { label: "Cómo funciona", href: blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "es") },
+      { label: "Fecha del Eid", href: blogArticlePath("date-aid-al-adha", "es") },
+      { label: "Precios", href: blogArticlePath("prix-mouton-aid", "es") },
+      { label: "Blog", href: "/es/blog" },
+      { label: "Preguntas", href: "/es#faq" },
+    ],
+    account: "Mi cuenta",
+    mainNav: "Navegación principal",
+    openMenu: "Abrir el menú",
+    closeMenu: "Cerrar el menú",
+    home: "Inicio",
+    chooseLanguage: "Elegir idioma",
+    opensOn: (d) => `Apertura el ${d}`,
+    opensSoon: "Próxima apertura",
+    waitlistButton: (y) => `LISTA DE ESPERA ${y}`,
+    orderButton: (p) => `RESERVAR — ${p} €`,
+    footer: {
+      tagline: `Su sacrificio conforme a la Sunna, grabado y enviado por WhatsApp. Al servicio de las familias musulmanas desde ${SERVICE_SINCE_YEAR}.`,
+      links: "Enlaces útiles",
+      order: "Reservar mi sacrificio",
+      legal: "Aviso legal (en francés)",
+      terms: "Condiciones de venta (en francés)",
+      privacy: "Privacidad (en francés)",
+      rights: "Todos los derechos reservados",
+      securePayment: "Pago seguro",
+      contact: "Contacto",
+      blog: "Blog",
+    },
+    sticky: {
+      eid: "Eid",
+      waitlist: "Unirme a la lista de espera",
+      order: (p) => `Reservar mi cordero — ${p} €`,
+    },
+    cta: {
+      waitlistTitle: (y) => `Eid ${y}: le avisamos de la apertura`,
+      orderTitle: (y, p) => `Su sacrificio para el Eid ${y}: ${p} € todo incluido`,
+      opening: (d, p) =>
+        `Las reservas abren el ${d}, a ${p} € todo incluido. Déjenos su correo y le escribiremos cuando abran.`,
+      included: "Cordero, sacrificio, vídeo con su nombre y reparto de la carne.",
+      order: "Reservar mi cordero",
+      notify: (y) => `Avisarme para el Eid ${y}`,
+    },
+    form: {
+      firstName: "Nombre",
+      email: "Correo electrónico",
+      submit: "Avisarme",
+      sending: "Enviando…",
+      done: (y) => `Anotado. Le escribiremos cuando abran las reservas de ${y}.`,
+      free: "Gratis y sin compromiso. Nuestros correos están en francés.",
+      data: "Sus datos",
+      error: "No hemos podido guardar sus datos. Revíselos e inténtelo de nuevo.",
+    },
+    guide: {
+      updated: (d) => `Actualizado el ${d}`,
+      brief: "En resumen",
+      faq: "Preguntas frecuentes",
+      more: "Para saber más",
+      all: "Todos los artículos",
+      breadcrumb: "Ruta de navegación",
+      readIn: "Leer en otro idioma",
+      read: "Leer el artículo",
+    },
+    whatsapp: {
+      label: "Contactar por WhatsApp",
+      message: "Hola, tengo una pregunta sobre el sacrificio del Eid con Qurbaniya.",
+    },
+  },
+
+  ar: {
+    nav: [
+      { label: "كيف تعمل الخدمة", href: blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "ar") },
+      { label: "موعد العيد", href: blogArticlePath("date-aid-al-adha", "ar") },
+      { label: "الأسعار", href: blogArticlePath("prix-mouton-aid", "ar") },
+      { label: "المدونة", href: "/ar/blog" },
+      { label: "أسئلة شائعة", href: "/ar#faq" },
+    ],
+    account: "حسابي",
+    mainNav: "القائمة الرئيسية",
+    openMenu: "فتح القائمة",
+    closeMenu: "إغلاق القائمة",
+    home: "الرئيسية",
+    chooseLanguage: "اختيار اللغة",
+    opensOn: (d) => `يفتح الحجز في ${d}`,
+    opensSoon: "يفتح الحجز قريبًا",
+    waitlistButton: (y) => `قائمة الانتظار ${y}`,
+    orderButton: (p) => `احجز الآن — ${p} €`,
+    footer: {
+      tagline: `أضحيتك وفق السنة، مصوّرة ومرسلة إليك عبر واتساب. في خدمة العائلات المسلمة منذ ${SERVICE_SINCE_YEAR}.`,
+      links: "روابط مفيدة",
+      order: "حجز أضحيتي",
+      legal: "البيانات القانونية (بالفرنسية)",
+      terms: "شروط البيع (بالفرنسية)",
+      privacy: "الخصوصية (بالفرنسية)",
+      rights: "جميع الحقوق محفوظة",
+      securePayment: "دفع آمن",
+      contact: "اتصل بنا",
+      blog: "المدونة",
+    },
+    sticky: {
+      eid: "عيد",
+      waitlist: "التسجيل في قائمة الانتظار",
+      order: (p) => `احجز خروفي — ${p} €`,
+    },
+    cta: {
+      waitlistTitle: (y) => `عيد ${y}: نُعلمك عند فتح الحجز`,
+      orderTitle: (y, p) => `أضحيتك لعيد ${y}: ${p} € شاملة كل شيء`,
+      opening: (d, p) =>
+        `يفتح الحجز في ${d} بسعر ${p} € شاملًا كل شيء. اترك بريدك الإلكتروني وسنراسلك عند فتح الحجز.`,
+      included: "الخروف والذبح وفيديو باسمك وتوزيع اللحم.",
+      order: "احجز خروفي",
+      notify: (y) => `أعلموني بعيد ${y}`,
+    },
+    form: {
+      firstName: "الاسم الأول",
+      email: "البريد الإلكتروني",
+      submit: "أعلموني",
+      sending: "جارٍ التسجيل…",
+      done: (y) => `تم التسجيل. سنراسلك عند فتح الحجز لعيد ${y}.`,
+      free: "مجاني ودون أي التزام. رسائلنا بالفرنسية.",
+      data: "بياناتك",
+      error: "تعذّر حفظ بياناتك. تحقّق منها ثم حاول مرة أخرى.",
+    },
+    guide: {
+      updated: (d) => `آخر تحديث: ${d}`,
+      brief: "باختصار",
+      faq: "أسئلة شائعة",
+      more: "اقرأ أيضًا",
+      all: "كل المقالات",
+      breadcrumb: "مسار التنقل",
+      readIn: "اقرأ بلغة أخرى",
+      read: "اقرأ المقال",
+    },
+    whatsapp: {
+      label: "تواصل معنا عبر واتساب",
+      message: "السلام عليكم، لدي سؤال عن أضحية العيد مع Qurbaniya.",
+    },
+  },
+
+  tr: {
+    nav: [
+      { label: "Hizmetimiz", href: "/tr" },
+      { label: "Arefe günü", href: blogArticlePath("jour-arafat", "tr") },
+      { label: "Blog", href: "/tr/blog" },
+      { label: "Sorular", href: "/tr#faq" },
+    ],
+    account: "Hesabım",
+    mainNav: "Ana menü",
+    openMenu: "Menüyü aç",
+    closeMenu: "Menüyü kapat",
+    home: "Ana sayfa",
+    chooseLanguage: "Dil seçin",
+    opensOn: (d) => `Açılış: ${d}`,
+    opensSoon: "Yakında açılıyor",
+    waitlistButton: (y) => `BEKLEME LİSTESİ ${y}`,
+    orderButton: (p) => `SİPARİŞ VER — ${p} €`,
+    footer: {
+      tagline: `Sünnete uygun kurbanınız, videoya alınır ve WhatsApp ile size gönderilir. ${SERVICE_SINCE_YEAR} yılından beri Müslüman ailelerin hizmetinde.`,
+      links: "Faydalı bağlantılar",
+      order: "Kurban siparişi ver",
+      legal: "Yasal bilgiler (Fransızca)",
+      terms: "Satış koşulları (Fransızca)",
+      privacy: "Gizlilik (Fransızca)",
+      rights: "Tüm hakları saklıdır",
+      securePayment: "Güvenli ödeme",
+      contact: "İletişim",
+      blog: "Blog",
+    },
+    sticky: {
+      eid: "Bayram",
+      waitlist: "Bekleme listesine katıl",
+      order: (p) => `Kurbanımı ayırt — ${p} €`,
+    },
+    cta: {
+      waitlistTitle: (y) => `Kurban Bayramı ${y}: açılışı size haber verelim`,
+      orderTitle: (y, p) => `Kurban Bayramı ${y} için kurbanınız: her şey dahil ${p} €`,
+      opening: (d, p) =>
+        `Rezervasyonlar ${d} tarihinde, her şey dahil ${p} € fiyatla açılıyor. E-postanızı bırakın, açılışta size yazalım.`,
+      included: "Koyun, kesim, adınıza özel video ve etin dağıtımı.",
+      order: "Kurbanımı ayırt",
+      notify: (y) => `Bayram ${y} için haber ver`,
+    },
+    form: {
+      firstName: "Ad",
+      email: "E-posta",
+      submit: "Bana haber ver",
+      sending: "Kaydediliyor…",
+      done: (y) => `Kaydınız alındı. ${y} rezervasyonları açılınca size yazacağız.`,
+      free: "Ücretsizdir, bağlayıcı değildir. E-postalarımız Fransızcadır.",
+      data: "Verileriniz",
+      error: "Bilgileriniz kaydedilemedi. Kontrol edip tekrar deneyin.",
+    },
+    guide: {
+      updated: (d) => `Güncelleme: ${d}`,
+      brief: "Kısaca",
+      faq: "Sıkça sorulan sorular",
+      more: "Bunları da okuyun",
+      all: "Tüm yazılar",
+      breadcrumb: "Sayfa yolu",
+      readIn: "Başka bir dilde okuyun",
+      read: "Yazıyı oku",
+    },
+    whatsapp: {
+      label: "WhatsApp ile bize yazın",
+      message: "Merhaba, Qurbaniya ile kurban hakkında bir sorum var.",
+    },
+  },
+};

@@ -12,6 +12,14 @@ export const metadata: Metadata = {
     "Guides complets sur le sacrifice de l'Aïd al-Adha : dates, prix, règles islamiques, conseils pratiques. Tout savoir avant de commander.",
   alternates: {
     canonical: "https://qurbaniya.fr/blog",
+    languages: {
+      "fr-FR": "https://qurbaniya.fr/blog",
+      en: "https://qurbaniya.fr/en/blog",
+      ar: "https://qurbaniya.fr/ar/blog",
+      tr: "https://qurbaniya.fr/tr/blog",
+      es: "https://qurbaniya.fr/es/blog",
+      "x-default": "https://qurbaniya.fr/blog",
+    },
   },
   openGraph: {
     title: "Blog Qurbaniya — Guides sur le sacrifice de l'Aïd",
@@ -58,21 +66,12 @@ const articles = [
     category: "Guide religieux",
   },
   {
-    slug: "reserver-mouton-aid-derniere-minute-2026",
-    title: "🚨 Réserver son mouton à la dernière minute pour l'Aïd 2026",
-    excerpt:
-      "Pas encore réservé ? Voici comment commander à la dernière minute (J-15 à J-1) en toute sérénité. Délais, options, conseils pour ne pas se louper.",
-    date: "12 mai 2026",
-    readTime: "5 min",
-    category: "Urgence",
-  },
-  {
     slug: "sacrifice-aid-en-ligne-comment-ca-marche",
     title: "Sacrifice de l'Aïd en ligne : comment ça marche ?",
     excerpt:
-      "Déléguer son sacrifice en ligne est conforme à la Sunnah. Voici le processus étape par étape, de la commande à la réception de votre vidéo nominative.",
-    date: "10 mars 2026",
-    readTime: "7 min",
+      "Les quatre étapes, la vidéo nominative, l'annulation et ce qu'en disent les savants, y compris sur le sacrifice à l'étranger.",
+    date: "Mis à jour le 26 décembre 2026",
+    readTime: "3 min",
     category: "Guide pratique",
   },
 ];
