@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Package, CalendarClock, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
 import { whatsappUrl, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
+import { track } from "@/lib/track";
+import { joinWaitlist } from "@/lib/waitlist-client";
 
 // Panneau "Réservations complètes — inscription liste d'attente" utilisé sur
 // /commander dans 3 cas :
@@ -41,33 +43,18 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
     if (submitting) return;
     setError(null);
 
-    if (!prenom.trim() || !email.trim()) {
-      setError("Prénom et email obligatoires.");
-      return;
-    }
-
     setSubmitting(true);
-    try {
-      const res = await fetch("/api/waitlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          prenom: prenom.trim(),
-          email: email.trim(),
-          telephone: telephone.trim() || undefined,
-          source: `commander_${variant}`,
-        }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.ok === false) {
-        setError(json.error ?? "Erreur d'enregistrement. Réessayez.");
-        return;
-      }
+    const message = await joinWaitlist({
+      prenom,
+      email,
+      telephone,
+      source: `commander_${variant}`,
+    });
+    setSubmitting(false);
+    setError(message);
+    if (!message) {
       setSubmitted(true);
-    } catch {
-      setError("Erreur réseau. Réessayez dans quelques instants.");
-    } finally {
-      setSubmitting(false);
+      track("lead_captured", { source: `commander_${variant}` });
     }
   }
 

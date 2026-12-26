@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Check, Calendar, Video, Heart } from "lucide-react";
+import { Check, Calendar, Video, Heart } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumb from "@/components/ui/Breadcrumb";
+import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
 import type { City } from "@/lib/cities";
 import {
   AID_DATE_FULL,
@@ -37,12 +38,7 @@ export default function CityLanding({ city }: { city: City }) {
             <p className="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
               Habitant·e à <strong className="text-text-primary">{city.name}</strong> ? Accomplissez votre sacrifice de l&apos;Aïd al-Adha {AID_YEAR} sans contrainte logistique. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
             </p>
-            <Link
-              href="/commander"
-              className="mt-7 inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
-            >
-              Commander mon sacrifice <ArrowRight size={14} />
-            </Link>
+            <BookingLink className="mt-7 inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />
           </section>
 
           {/* Date Aid block */}
@@ -132,21 +128,9 @@ export default function CityLanding({ city }: { city: City }) {
             </ol>
           </section>
 
-          {/* CTA */}
-          <section className="mb-12 bg-gradient-to-r from-primary to-primary-light rounded-xl p-6 md:p-10 text-center max-w-3xl mx-auto">
-            <h2 className="text-white font-bold text-xl md:text-2xl mb-3 font-playfair">
-              Prêt à réserver depuis {city.name} ?
-            </h2>
-            <p className="text-white/70 mb-6 font-inter">
-              Mouton conforme à la Sounnah · Vidéo nominative WhatsApp · {PRICE_AMOUNT}€ tout inclus.
-            </p>
-            <Link
-              href="/commander"
-              className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
-            >
-              Commander mon sacrifice <ArrowRight size={14} />
-            </Link>
-          </section>
+          <div className="mb-12 max-w-3xl mx-auto">
+            <BookingCta source={`ville_${city.slug}`} />
+          </div>
 
           {/* FAQ locale */}
           <section className="mb-12 max-w-3xl mx-auto">

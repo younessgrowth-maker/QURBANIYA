@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
-import BookingCta from "@/components/blog/BookingCta";
+import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { AID_DATE_FULL, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { blogHreflangAlternates } from "@/lib/i18n";
@@ -201,6 +201,10 @@ export default function PrixMoutonAidPage() {
           </ul>
         </div>
 
+        <p className="mb-8">
+          <BookingLink className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />
+        </p>
+
         <nav aria-label="Sommaire" className="mb-10 font-inter text-sm">
           <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
             {SECTIONS.map((s) => (
@@ -320,7 +324,7 @@ export default function PrixMoutonAidPage() {
             </div>
           </section>
 
-          <BookingCta />
+          <BookingCta source="blog_prix" />
 
           <section>
             <h2 id="aid" className={h2}>À quoi s&apos;attendre pour l&apos;Aïd {AID_YEAR} ?</h2>

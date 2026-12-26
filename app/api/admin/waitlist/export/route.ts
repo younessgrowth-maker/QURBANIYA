@@ -19,7 +19,7 @@ export async function GET() {
   const supabase = createServiceRoleClient();
   const { data: rows, error } = await supabase
     .from("waitlist")
-    .select("created_at, prenom, email, telephone, year")
+    .select("created_at, prenom, email, telephone, year, source")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -36,9 +36,9 @@ export async function GET() {
     return s;
   };
 
-  const header = "created_at,prenom,email,telephone,year";
+  const header = "created_at,prenom,email,telephone,year,source";
   const lines = (rows ?? []).map((r) =>
-    [esc(r.created_at), esc(r.prenom), esc(r.email), esc(r.telephone), esc(r.year)].join(",")
+    [esc(r.created_at), esc(r.prenom), esc(r.email), esc(r.telephone), esc(r.year), esc(r.source)].join(",")
   );
   // BOM UTF-8 pour Excel
   const csv = "﻿" + [header, ...lines].join("\n");
