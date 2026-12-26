@@ -9,6 +9,7 @@ import {
   unrecordedPaymentProblem,
   unreleasedSlotsProblem,
 } from "@/lib/alerts";
+import { notifyRefund } from "@/lib/refund-notice";
 import { normalizePhone } from "@/lib/whatsapp";
 import type { Order } from "@/types";
 import { PRICE_AMOUNT, CURRENT_YEAR } from "@/lib/constants";
@@ -360,7 +361,7 @@ export async function POST(req: NextRequest) {
           })
           .eq("stripe_session_id", session.id)
           .eq("payment_status", "paid")
-          .select("id, quantity, season")
+          .select("*")
           .maybeSingle();
 
         if (refundError) {
@@ -370,7 +371,7 @@ export async function POST(req: NextRequest) {
         }
         if (!refunded) break;
 
-        const row = refunded as { id: string; quantity: number | null; season: number | null };
+        const row = refunded as Order;
         const { error: invErr } = await supabase.rpc("release_slots", {
           target_year: row.season ?? CURRENT_YEAR,
           n: row.quantity ?? 1,
@@ -381,6 +382,7 @@ export async function POST(req: NextRequest) {
         } else {
           console.log(`Stripe refund synced: order ${row.id}, ${row.quantity ?? 1} slot(s) released`);
         }
+        await notifyRefund(row);
         break;
       }
     }
