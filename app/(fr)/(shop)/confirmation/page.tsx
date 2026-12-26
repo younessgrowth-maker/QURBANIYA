@@ -537,7 +537,7 @@ function TimedOutHeading() {
       </h1>
       <p className="text-text-muted text-base leading-relaxed mb-8">
         Certaines banques prennent quelques minutes à valider. Si votre paiement a été débité,
-        contactez-nous via WhatsApp, nous vérifions sous 5 min.
+        contactez-nous via WhatsApp, nous vérifions au plus vite.
       </p>
     </motion.div>
   );
@@ -826,7 +826,7 @@ function WhatsAppFallback({ orderId }: { orderId?: string }) {
       </p>
       <p className="text-text-muted text-sm mb-4 leading-relaxed">
         Contactez-nous sur WhatsApp en donnant votre référence, nous vérifions votre paiement
-        manuellement sous 5 min.
+        manuellement au plus vite.
       </p>
       <a
         href={whatsappUrl(message)}
