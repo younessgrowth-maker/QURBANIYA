@@ -4,16 +4,28 @@ import { usePathname } from "next/navigation";
 import { whatsappUrl } from "@/lib/constants";
 
 // Bouton WhatsApp flottant fixe en bas à droite, visible sur toutes les
-// pages publiques. Caché sur /admin et /confirmation où il pollue l'UX.
+// pages publiques. Caché sur /admin et /confirmation où il pollue l'UX, et sur
+// les pages qui ont déjà leur bouton.
 //
 // 87% du trafic est mobile + l'audience musulmane préfère WhatsApp à l'email
 // pour les questions urgentes. Réduit les abandons de panier dus au doute.
+
+// Pages du groupe (marketing) : elles ont déjà leur propre bouton WhatsApp
+// (WhatsAppButton), placé au-dessus de la barre « Réserver » sur mobile.
+const PAGES_WITH_OWN_BUTTON = [
+  "/",
+  "/impact",
+  "/cgv",
+  "/confidentialite",
+  "/mentions-legales",
+];
 
 export default function WhatsAppFloat() {
   const pathname = usePathname() || "";
 
   // Pas de widget sur les zones où le client est déjà engagé/admin
   if (
+    PAGES_WITH_OWN_BUTTON.includes(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/confirmation") ||
     pathname.startsWith("/auth")

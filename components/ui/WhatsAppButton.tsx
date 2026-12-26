@@ -32,7 +32,7 @@ export default function WhatsAppButton() {
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 flex items-center gap-2"
+          className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex items-center gap-2"
         >
           {/* Pill informatif "Réponse en < 2 min" */}
           <AnimatePresence>
