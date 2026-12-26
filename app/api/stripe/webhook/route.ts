@@ -3,6 +3,12 @@ import { getStripe } from "@/lib/stripe";
 import { headers } from "next/headers";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendOrderConfirmation } from "@/lib/resend";
+import {
+  alertAdmins,
+  missingConfirmationProblem,
+  unrecordedPaymentProblem,
+  unreleasedSlotsProblem,
+} from "@/lib/alerts";
 import { normalizePhone } from "@/lib/whatsapp";
 import type { Order } from "@/types";
 import { PRICE_AMOUNT, CURRENT_YEAR } from "@/lib/constants";
@@ -195,14 +201,35 @@ export async function POST(req: NextRequest) {
           // succès est sans effet.
           console.error("mark_paid_and_reserve failed:", session.id, rpcError);
           await unmarkEvent();
+          await alertAdmins({
+            key: `webhook-db:${session.id}`,
+            title: "Paiement reçu, enregistrement en échec",
+            detail: `Le paiement de la session Stripe ${session.id} n'a pas pu être enregistré : ${rpcError.message}`,
+            action:
+              "Rien dans l'immédiat : Stripe réessaie seul. Si la commande est encore en attente demain, une seconde alerte vous préviendra.",
+          });
           return NextResponse.json({ error: "Order update failed" }, { status: 500 });
         }
 
         const order = Array.isArray(paidRows) ? paidRows[0] : paidRows;
         if (!order) {
-          // Aucune ligne pending → déjà paid (retry/race) : skip les
-          // side-effects (idempotence assurée par la garde pending de la RPC).
+          // Aucune ligne pending. Cas normal : déjà paid (retry/race), on
+          // saute les side-effects. Sinon le client est débité sans commande
+          // valide (introuvable ou `failed`) : il faut le dire à l'admin.
           console.log(`Order already paid or not found: ${session.id}`);
+          const { data: existing, error: lookupError } = await supabase
+            .from("orders")
+            .select("payment_status")
+            .eq("stripe_session_id", session.id)
+            .maybeSingle();
+          if (
+            !lookupError &&
+            session.metadata?.order_id &&
+            session.payment_status === "paid" &&
+            !["paid", "refunded"].includes(existing?.payment_status ?? "")
+          ) {
+            await alertAdmins(unrecordedPaymentProblem(session, existing));
+          }
           return NextResponse.json({ received: true });
         }
 
@@ -228,6 +255,7 @@ export async function POST(req: NextRequest) {
             .from("orders")
             .update({ confirmation_email_error: msg })
             .eq("id", order.id);
+          await alertAdmins(missingConfirmationProblem(order as Order, msg));
         }
 
         // Attribution affilié (non-bloquant, idempotent). Ne touche ni
@@ -349,6 +377,7 @@ export async function POST(req: NextRequest) {
         });
         if (invErr) {
           console.error("Inventory release failed on refund:", row.id, invErr.message);
+          await alertAdmins(unreleasedSlotsProblem(row, row.quantity ?? 1));
         } else {
           console.log(`Stripe refund synced: order ${row.id}, ${row.quantity ?? 1} slot(s) released`);
         }

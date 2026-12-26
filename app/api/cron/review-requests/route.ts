@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withCronAlert } from "@/lib/alerts";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { sendReviewRequest } from "@/lib/resend";
 import type { Order } from "@/types";
@@ -18,7 +19,7 @@ import type { Order } from "@/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert("review-requests", async (req: NextRequest) => {
   const auth = req.headers.get("authorization");
   const expected = `Bearer ${process.env.CRON_SECRET}`;
   if (!process.env.CRON_SECRET || auth !== expected) {
@@ -74,4 +75,4 @@ export async function GET(req: NextRequest) {
     skipped,
     errors,
   });
-}
+});

@@ -3,7 +3,7 @@ import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_DISPLAY } from "@/lib/constants";
-import { orderRef as formatOrderRef } from "@/lib/utils";
+import { getBaseUrl, orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
  *
@@ -904,4 +904,39 @@ export async function sendOpeningAnnouncement(params: OpeningAnnouncementParams)
 
   console.log("Email opening announcement sent:", result.data?.id ?? "ok");
   return result;
+}
+
+/* ═══════════════════════════════════════════
+   ALERTE DE PANNE — destinée aux administrateurs
+   ═══════════════════════════════════════════ */
+export async function sendAdminAlert(
+  to: string[],
+  problems: { title: string; detail: string; action: string }[]
+) {
+  const subject =
+    problems.length === 1
+      ? `⚠️ ${problems[0].title}`
+      : `⚠️ ${problems.length} problèmes à vérifier sur Qurbaniya`;
+
+  const blocks = problems
+    .map(
+      (p) => `
+      <div style="margin:0 0 20px;padding:18px 20px;background:#F7F3ED;border-left:4px solid #B8860B;border-radius:8px;">
+        <p style="margin:0 0 8px;font-weight:bold;">${esc(p.title)}</p>
+        <p style="margin:0 0 10px;color:#5C5347;font-size:14px;word-break:break-word;">${esc(p.detail)}</p>
+        <p style="margin:0;font-size:14px;"><strong>À faire :</strong> ${esc(p.action)}</p>
+      </div>`
+    )
+    .join("");
+
+  return sendEmail({
+    from: FROM,
+    to,
+    subject,
+    html: emailLayout(
+      `${blocks}${goldButton("Ouvrir le tableau de bord", `${getBaseUrl()}/admin`)}`,
+      undefined,
+      "Alerte automatique réservée aux administrateurs de qurbaniya.fr. Chaque problème n'est signalé qu'une fois."
+    ),
+  });
 }

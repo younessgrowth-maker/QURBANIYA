@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { orderSchema } from "@/lib/validations";
+import { ZodError } from "zod";
+import { alertAdmins } from "@/lib/alerts";
 import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
@@ -11,6 +13,16 @@ import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
+
+/** Les clients ne peuvent plus commander. Une alerte par jour au plus. */
+function alertOrderingBroken(reason: string) {
+  return alertAdmins({
+    key: `ordering-broken:${new Date().toISOString().slice(0, 10)}`,
+    title: "Un client n'a pas pu passer commande",
+    detail: `La création de la commande a échoué avant le paiement : ${reason}. D'autres clients sont peut-être concernés.`,
+    action: "Essayez de passer commande sur le site, puis vérifiez l'état de Stripe et de Supabase.",
+  });
+}
 
 export async function POST(req: NextRequest) {
   // Déclarés en portée fonction pour que le catch puisse relâcher une
@@ -290,6 +302,7 @@ export async function POST(req: NextRequest) {
       // La session Stripe créée mais non utilisée expire d'elle-même (~24h)
       // et reste invisible de notre DB.
       console.error("Order insert failed:", insertError);
+      await alertOrderingBroken(insertError.message);
       // La commande n'existera pas → relâcher la réservation self-promo
       // pour que le client retrouve sa promo lors d'un retry.
       if (selfPromoReserved) {
@@ -315,6 +328,10 @@ export async function POST(req: NextRequest) {
     // exportables → fuite PII.
     if (error instanceof Error) {
       console.error("Order error:", error.name, error.message);
+      // Saisie invalide ou JSON illisible : l'erreur vient du visiteur.
+      if (!(error instanceof ZodError) && !(error instanceof SyntaxError)) {
+        await alertOrderingBroken(error.name);
+      }
     } else {
       console.error("Order error: unknown");
     }
