@@ -364,57 +364,49 @@ export async function sendOrderConfirmation(order: Order) {
 
   console.log("Email confirmation sent:", result.data?.id ?? "ok");
 
-  // ─── Notification au destinataire si commande "cadeau" ───────────────
-  // Le formulaire promet au client "votre destinataire sera prévenu" quand
-  // is_gift + notify_recipient + recipient_email sont remplis. Avant ce
-  // fix on ne faisait absolument rien → promesse non tenue. On envoie
-  // maintenant un email léger au destinataire (sans facture, avec un mot
-  // personnel si recipient_message est rempli).
-  if (shouldNotifyRecipient(order)) {
-    try {
-      const recipName = order.recipient_name?.trim() || "Salam";
-      const personalMessage = order.recipient_message?.trim() || "";
-      const giftHtml = emailLayout(`
-        <h1 style="color:#1A1A18;font-size:24px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-          Un cadeau pour vous, ${esc(recipName)}
-        </h1>
-        <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-          <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert un sacrifice
-          de l'Aïd al-Adha ${AID_YEAR} via Qurbaniya — qu'Allah récompense cette générosité.
-        </p>
-        ${personalMessage ? `
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
-          <tr><td style="padding:16px 20px;">
-            <p style="margin:0 0 6px;color:#8B6508;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Mot personnel</p>
-            <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">« ${esc(personalMessage)} »</p>
-          </td></tr>
-        </table>` : ""}
-        <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
-          Le sacrifice est programmé pour le <strong>${AID_DATE_LONG}</strong>,
-          jour de l'Aïd. Vous recevrez la vidéo nominative à cette adresse une
-          fois le sacrifice accompli, au plus tard durant les 3 jours de l'Aïd
-          selon la zone.
-        </p>
-        <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;font-style:italic;font-family:Georgia,serif;">
-          Qu'Allah accepte ce sacrifice de ${esc(order.prenom)}.
-        </p>
-      `, order.recipient_email);
-
-      const giftResult = await sendEmail({
-        from: FROM,
-        to: order.recipient_email,
-        headers: unsubscribeHeaders(order.recipient_email),
-        subject: `🎁 ${esc(order.prenom)} vous offre un sacrifice Aïd ${AID_YEAR}`,
-        html: giftHtml,
-      });
-      console.log("Email gift recipient sent:", giftResult.data?.id ?? "ok");
-    } catch (giftErr) {
-      // On ne casse pas le flux principal si le mail destinataire échoue
-      console.error("Gift recipient email failed:", giftErr);
-    }
-  }
-
   return result;
+}
+
+/* ═══════════════════════════════════════════
+   EMAIL 1 bis — ANNONCE AU BÉNÉFICIAIRE D'UN CADEAU
+   ═══════════════════════════════════════════
+   Email léger, sans facture, avec le mot personnel de l'acheteur. */
+export async function sendGiftAnnouncement(order: Order & { recipient_email: string }) {
+  const recipName = order.recipient_name?.trim() || "Salam";
+  const personalMessage = order.recipient_message?.trim() || "";
+  const html = emailLayout(`
+    <h1 style="color:#1A1A18;font-size:24px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
+      Un cadeau pour vous, ${esc(recipName)}
+    </h1>
+    <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
+      <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert un sacrifice
+      de l'Aïd al-Adha ${AID_YEAR} via Qurbaniya — qu'Allah récompense cette générosité.
+    </p>
+    ${personalMessage ? `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
+      <tr><td style="padding:16px 20px;">
+        <p style="margin:0 0 6px;color:#8B6508;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Mot personnel</p>
+        <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">« ${esc(personalMessage)} »</p>
+      </td></tr>
+    </table>` : ""}
+    <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
+      Le sacrifice est programmé pour le <strong>${AID_DATE_LONG}</strong>,
+      jour de l'Aïd. Vous recevrez la vidéo nominative à cette adresse une
+      fois le sacrifice accompli, au plus tard durant les 3 jours de l'Aïd
+      selon la zone.
+    </p>
+    <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;font-style:italic;font-family:Georgia,serif;">
+      Qu'Allah accepte ce sacrifice de ${esc(order.prenom)}.
+    </p>
+  `, order.recipient_email);
+
+  return sendEmail({
+    from: FROM,
+    to: order.recipient_email,
+    headers: unsubscribeHeaders(order.recipient_email),
+    subject: `🎁 ${order.prenom} vous offre un sacrifice Aïd ${AID_YEAR}`,
+    html,
+  });
 }
 
 /* ═══════════════════════════════════════════
