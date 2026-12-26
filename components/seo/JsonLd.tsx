@@ -87,7 +87,7 @@ export async function ProductJsonLd() {
       "@type": "Offer",
       url: "https://qurbaniya.fr/commander",
       priceCurrency: "EUR",
-      price: "140",
+      price: String(PRICE_AMOUNT),
       availability: "https://schema.org/LimitedAvailability",
       validFrom: `${CURRENT_YEAR}-01-01`,
       // Prolongé jusqu'à la prochaine édition : une date passée

@@ -16,9 +16,9 @@
 
 ## État au 2026-12-17
 
-- L'édition 2026 est terminée (300 moutons, complet). Le site est en mode **liste d'attente** : les commandes sont closes.
-- L'édition 2027 n'est **pas encore ouverte**. Il manque les décisions métier : prix, stock, date d'ouverture, date de l'Aïd à confirmer (~16 mai 2027).
-- Tout le code est prêt pour le changement d'édition (voir « Passer à l'édition suivante »).
+- L'édition 2026 est terminée (300 moutons, complet). 
+- Le code est passé à l'édition 2027 : 140 €, ouverture le 15 mars 2027, Aïd le 16 mai 2027 (**date provisoire**, à confirmer ~10 jours avant). Le site affiche « pas encore ouvert » et collecte la liste d'attente 2027.
+- Il manque le stock 2027 (supérieur à 300, chiffre à venir) : créer la ligne `inventory` 2027.
 
 ### Reste à faire
 
@@ -30,7 +30,8 @@
 ## Passer à l'édition suivante
 
 1. Mettre à jour les 5 valeurs du bloc « ÉDITION EN COURS » de `lib/constants.ts` (`CURRENT_YEAR`, `AID_HIJRI_YEAR`, `AID_DATE`, `ORDER_CUTOFF_DATE`, `BOOKING_START_DATE`) et `PRICE_AMOUNT` si le prix change.
-2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente).
+   Faisable des mois à l'avance : aucune commande n'est acceptée avant `BOOKING_START_DATE`.
+2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente), même après la date d'ouverture. Avec elle, il ouvre seul à la date prévue.
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Écrire les articles de blog de la nouvelle année (les articles existants et leurs URL restent ceux de 2026).
 5. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes). L'envoi est bloqué tant que les réservations sont fermées.
@@ -63,6 +64,7 @@ components/
 
 lib/
   constants.ts        Source unique : édition en cours, dates, prix, stats, WhatsApp
+  booking.ts          Source unique de l'état des réservations (upcoming, open, soldout, closed)
   stock.ts            Source unique des messages de rareté (dérivés du stock réel)
   admin.ts, admin-guard.ts   Liste blanche admin (ADMIN_EMAILS) et garde des pages /admin
   rate-limit.ts       Limite de débit partagée (table rate_limit_hits) avec repli en mémoire

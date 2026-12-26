@@ -4,12 +4,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
-import { AID_DATE, NEXT_AID_YEAR } from "@/lib/constants";
+import { AID_DATE, getUrgencyMessage } from "@/lib/constants";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import { getStockStatus } from "@/lib/stock";
-
-type Props = {
-  inventory: { remaining: number; total: number };
-};
 
 // Bannière d'urgence haute conversion. Combine 3 leviers réels :
 //   1) Countdown live jusqu'à l'Aïd (mise à jour 60s)
@@ -38,7 +35,8 @@ function computeTimeLeft(target: Date): {
   return { days, hours, minutes, totalHours, isClosed: false };
 }
 
-export default function StickyTopBar({ inventory }: Props) {
+export default function StickyTopBar() {
+  const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(AID_DATE));
@@ -60,12 +58,11 @@ export default function StickyTopBar({ inventory }: Props) {
 
   if (dismissed || timeLeft.isClosed) return null;
 
-  const { remaining, total } = inventory;
   // Message et jauge reflètent le stock réel (cf. lib/stock) : la barre
   // montre la part réellement réservée, et on ne parle de rareté que
   // lorsqu'elle est vraie. On n'affiche pas le nombre exact de places.
   const stock = getStockStatus(remaining, total);
-  const isSoldOut = stock.level === "soldout";
+  const isUpcoming = phase === "upcoming";
   const stockCritical = stock.level === "critical";
   const stockLow = stock.level === "low";
   const displayedFillPct = stock.reservedPct;
@@ -86,10 +83,17 @@ export default function StickyTopBar({ inventory }: Props) {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -64, opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed top-0 left-0 right-0 z-[60] bg-gradient-to-r from-urgency via-[#b91c1c] to-urgency text-white shadow-lg"
+          className={`fixed top-0 left-0 right-0 z-[60] text-white shadow-lg ${
+            isUpcoming
+              ? "bg-primary"
+              : "bg-gradient-to-r from-urgency via-[#b91c1c] to-urgency"
+          }`}
         >
           <div className="max-w-7xl mx-auto px-3 md:px-4 py-2.5 md:py-2 flex items-center gap-3 md:gap-5 font-inter">
             {/* ── Countdown ────────────────────────────────────────── */}
+            {/* Masqué avant l'ouverture : on le prendrait pour le délai d'ouverture. */}
+            {!isUpcoming && (
+              <>
             <div className="flex items-center gap-2 flex-shrink-0">
               <motion.span
                 animate={{ opacity: [1, 0.4, 1] }}
@@ -113,22 +117,28 @@ export default function StickyTopBar({ inventory }: Props) {
 
             {/* Séparateur */}
             <span className="hidden md:block w-px h-6 bg-white/25" aria-hidden />
+              </>
+            )}
 
             {/* ── Message stock + barre visuelle ───────────────────── */}
             <div className="flex-1 min-w-0 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-1">
-                  <AlertTriangle
-                    size={13}
-                    className="text-amber-200 flex-shrink-0"
-                  />
+                  {!isUpcoming && (
+                    <AlertTriangle
+                      size={13}
+                      className="text-amber-200 flex-shrink-0"
+                    />
+                  )}
                   <span className="text-xs md:text-sm font-bold leading-tight truncate">
-                    {isSoldOut ? (
+                    {isUpcoming ? (
+                      <>{getUrgencyMessage(undefined, true).short}</>
+                    ) : isWaitlist ? (
                       <>
                         Stock épuisé
                         <span className="opacity-80 font-normal hidden md:inline">
                           {" "}
-                          · Liste d&apos;attente {NEXT_AID_YEAR}
+                          · Liste d&apos;attente {waitlistYear}
                         </span>
                       </>
                     ) : (
@@ -137,7 +147,7 @@ export default function StickyTopBar({ inventory }: Props) {
                   </span>
                 </div>
                 {/* Jauge : part du stock réellement réservée */}
-                <div
+                {!isUpcoming && <div
                   className="h-1.5 bg-white/20 rounded-full overflow-hidden"
                   aria-hidden
                 >
@@ -153,18 +163,18 @@ export default function StickyTopBar({ inventory }: Props) {
                         : "bg-white/80"
                     }`}
                   />
-                </div>
+                </div>}
               </div>
             </div>
 
             {/* ── CTA ──────────────────────────────────────────────── */}
-            {/* Quand sold-out, le CTA bascule vers la liste d'attente 2027
+            {/* Quand sold-out, le CTA bascule vers la liste d'attente
                 pour rester cohérent avec le Hero et le SoldOutPanel. */}
             <Link
               href="/commander"
-              className="flex-shrink-0 bg-white text-urgency font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap"
+              className={`flex-shrink-0 bg-white ${isUpcoming ? "text-primary" : "text-urgency"} font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap`}
             >
-              {isSoldOut ? "Liste d'attente" : "Réserver"}
+              {isWaitlist ? "Liste d'attente" : "Réserver"}
               <span className="ml-1" aria-hidden>
                 →
               </span>

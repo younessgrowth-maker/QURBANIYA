@@ -28,27 +28,31 @@ export const SERVICE_SINCE_YEAR = 2022;
 // Tout le reste (libellés de dates, année affichée, JSON-LD, emails,
 // référence commande, pages villes, landings traduites…) en est dérivé.
 // Checklist passage à l'édition suivante :
-//   1. Mettre à jour les 5 valeurs ci-dessous.
+//   1. Mettre à jour les 5 valeurs ci-dessous. Possible des mois à l'avance :
+//      avant BOOKING_START_DATE, le site affiche « pas encore ouvert » et
+//      collecte la liste d'attente de l'édition (cf. lib/booking).
 //   2. Créer la ligne `inventory` de la nouvelle année dans Supabase.
 //      Sans cette ligne, le site reste fermé (liste d'attente).
 //   3. Figer la date de l'édition qui se termine dans PAST_AID_DATES
 //      (lib/stripe-analytics.ts).
-export const CURRENT_YEAR = 2026;
-export const AID_HIJRI_YEAR = 1447; // 10 Dhul Hijjah de cette année hégirienne
-export const AID_DATE = new Date("2026-05-27T06:00:00+01:00");
+export const CURRENT_YEAR = 2027;
+export const AID_HIJRI_YEAR = 1448; // 10 Dhul Hijjah de cette année hégirienne
+// Date provisoire : à confirmer avec l'observation de la lune, ~10 jours avant.
+export const AID_DATE = new Date("2027-05-16T06:00:00+02:00");
 
-// Cut-off réel des commandes — date communiquée publiquement. Initialement
-// fixée à la veille de l'Aïd 23h59, étendue le 24 mai (J-3) à 03h00 le matin
-// de l'Aïd pour donner quelques heures supplémentaires aux clients tout en
-// laissant 3h au cheikh pour finaliser la liste avant le sacrifice (06h).
-export const ORDER_CUTOFF_DATE = new Date("2026-05-27T03:00:00+01:00");
+// Cut-off réel des commandes — date communiquée publiquement : 3h du matin
+// (heure de Paris, UTC+2 en mai) le jour de l'Aïd, ce qui laisse 3h au cheikh
+// pour finaliser la liste avant le sacrifice (06h).
+export const ORDER_CUTOFF_DATE = new Date("2027-05-16T03:00:00+02:00");
 
 // Première édition vendue sur ce site. Avant (2025), les ventes passaient
 // par Shopify : pas de commandes en base ni de sessions de paiement.
 export const FIRST_SITE_SEASON = 2026;
 
-// Ouverture de la fenêtre de réservation (sert à la jauge de progression).
-export const BOOKING_START_DATE = new Date("2026-04-01T00:00:00Z");
+// Ouverture des réservations (heure de Paris, UTC+1 mi-mars). Aucune commande
+// n'est acceptée avant, même si le stock est déjà configuré. Après, il faut
+// en plus une ligne `inventory` ouverte pour l'année en cours.
+export const BOOKING_START_DATE = new Date("2027-03-15T00:00:00+01:00");
 // ═════════════════════════════════════════════════════════════════════════
 
 // ─── Dérivés (ne pas modifier à la main) ───
@@ -145,14 +149,14 @@ export function aidDateIntl(
     .replace(/[,،]\s*/g, " ");
 }
 
-export const AID_DATE_ISO = aidIso(0);                      // 2026-05-27
-export const AID_DATE_LONG = aidDateFr(0, "long");          // mercredi 27 mai 2026
-export const AID_DATE_FULL = aidDateFr(0, "full");          // 27 mai 2026
-export const AID_DATE_WEEKDAY = aidDateFr(0, "weekday");    // mercredi 27 mai
-export const AID_DATE_SHORT = aidDateFr(0, "short");        // 27 mai
-export const ARAFAT_DATE_SHORT = aidDateFr(-1, "short");    // 26 mai
-export const TASHRIQ_END_ISO = aidIso(3);                   // 2026-05-30
-export const TASHRIQ_END_SHORT = aidDateFr(3, "short");     // 30 mai
+export const AID_DATE_ISO = aidIso(0);                      // 2027-05-16
+export const AID_DATE_LONG = aidDateFr(0, "long");          // dimanche 16 mai 2027
+export const AID_DATE_FULL = aidDateFr(0, "full");          // 16 mai 2027
+export const AID_DATE_WEEKDAY = aidDateFr(0, "weekday");    // dimanche 16 mai
+export const AID_DATE_SHORT = aidDateFr(0, "short");        // 16 mai
+export const ARAFAT_DATE_SHORT = aidDateFr(-1, "short");    // 15 mai
+export const TASHRIQ_END_ISO = aidIso(3);                   // 2027-05-19
+export const TASHRIQ_END_SHORT = aidDateFr(3, "short");     // 19 mai
 
 const AID_MONTH_NAME = FR_MONTHS[aidDay(0).getUTCMonth()];
 // « Mai 2026 » (badge Hero, image OG)
@@ -182,11 +186,30 @@ export const ORDER_CUTOFF_LABEL = `la nuit du ${
     : aidDateFr(-1, "short")
 } au ${AID_DATE_FULL} à ${ORDER_CUTOFF_HOUR_LABEL}`;
 
+// « 15 mars 2027 » (heure de Paris)
+export const BOOKING_START_LABEL = (() => {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+    .format(BOOKING_START_DATE)
+    .split("-")
+    .map(Number);
+  return `${d} ${FR_MONTHS[m - 1]} ${y}`;
+})();
+
+export function isBeforeOpening(now: Date = new Date()): boolean {
+  return now.getTime() < BOOKING_START_DATE.getTime();
+}
+
 // Hard cutoff pour les commandes — on n'accepte plus aucun paiement à partir
 // du cut-off communiqué. Avant ça, le sacrifice est sourcé et préparé. Après,
 // impossible de garantir l'exécution → on coupe l'API + l'UI.
+// Faux également avant BOOKING_START_DATE.
 export function isOrderingOpen(now: Date = new Date()): boolean {
-  return now.getTime() < ORDER_CUTOFF_DATE.getTime();
+  return !isBeforeOpening(now) && now.getTime() < ORDER_CUTOFF_DATE.getTime();
 }
 
 // ─── Contact ───
@@ -219,10 +242,27 @@ export interface UrgencyMessage {
   long: string;  // exit popup / section offer (1 phrase complète)
 }
 
-export function getUrgencyMessage(now: Date = new Date()): UrgencyMessage {
+// `notOpenYet` : à passer quand le stock n'est pas encore configuré alors que
+// la date d'ouverture est atteinte (cf. lib/booking).
+export function getUrgencyMessage(
+  now: Date = new Date(),
+  notOpenYet = false
+): UrgencyMessage {
   // Jours calendaires en heure de Paris : même résultat sur le serveur (UTC)
   // et dans le navigateur, donc pas d'écart d'un jour ni d'erreur d'hydratation.
   const daysUntilAid = Math.max(0, daysUntilAidParis(now));
+
+  if (isBeforeOpening(now) || notOpenYet) {
+    const opening = isBeforeOpening(now)
+      ? `Ouverture le ${BOOKING_START_LABEL}`
+      : "Ouverture prochaine";
+    return {
+      tier: "low",
+      daysUntilAid,
+      short: opening,
+      long: `${opening} des réservations pour l'Aïd al-Adha ${AID_YEAR}. Inscrivez-vous sur la liste d'attente pour être prévenu(e) dès l'ouverture.`,
+    };
+  }
 
   // « Clôturé » suit la vraie clôture des commandes, pas le changement de
   // date : le matin de l'Aïd, tant que le cut-off n'est pas passé, on reste ouvert.

@@ -7,7 +7,6 @@ import type { City } from "@/lib/cities";
 import {
   AID_DATE_FULL,
   AID_DATE_LONG,
-  AID_DATE_WEEKDAY,
   AID_YEAR,
   ORDER_CUTOFF_LABEL,
   ARAFAT_DATE_SHORT,
@@ -17,6 +16,8 @@ import {
   PRICE_AMOUNT,
 } from "@/lib/constants";
 
+// Les articles liés ci-dessous portent sur 2026 : leurs libellés le disent, à
+// changer quand les articles de la nouvelle édition sont en ligne.
 export default function CityLanding({ city }: { city: City }) {
   return (
     <>
@@ -199,7 +200,7 @@ export default function CityLanding({ city }: { city: City }) {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix {AID_YEAR}</Link>.
+                  Avec Qurbaniya, le prix est de <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong>, partout en France. Pour comparer avec les autres options (boucherie halal, mouton vivant + abattoir), voir notre <Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-gold hover:underline">comparatif des prix (édition 2026)</Link>.
                 </p>
               </details>
             </div>
@@ -210,8 +211,8 @@ export default function CityLanding({ city }: { city: City }) {
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
               <li><Link href="/commander" className="text-text-primary hover:text-gold transition-colors">→ Commander mon sacrifice ({PRICE_AMOUNT}€ tout inclus)</Link></li>
-              <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR} : c&apos;est le {AID_DATE_WEEKDAY}</Link></li>
-              <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûte un mouton de l&apos;Aïd {AID_YEAR} en France ?</Link></li>
+              <li><Link href="/blog/date-aid-al-adha-2026" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha 2026</Link></li>
+              <li><Link href="/blog/combien-coute-mouton-aid-2026-france" className="text-text-primary hover:text-gold transition-colors">→ Combien coûtait un mouton de l&apos;Aïd 2026 en France ?</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
               <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ FAQ Aïd al-Adha {AID_YEAR}</Link></li>
             </ul>

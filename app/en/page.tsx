@@ -130,7 +130,7 @@ export default function EnHomePage() {
           <div>
             <h3 className="font-bold text-text-primary mb-2">By when should I book?</h3>
             <p className="text-text-muted leading-relaxed">
-              Bookings close automatically on {AID_FULL} at 06:00 (Paris time). We recommend booking at least 7-15 days in advance to guarantee your sacrifice as places are limited.
+              Bookings close automatically on {AID_FULL} at 03:00 (Paris time). We recommend booking at least 7-15 days in advance to guarantee your sacrifice as places are limited.
             </p>
           </div>
         </div>

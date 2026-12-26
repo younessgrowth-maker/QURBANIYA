@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
 
@@ -16,6 +17,7 @@ const FRANCE_PRICE = 380;
 const quantities = [1, 2, 3, 4, 5];
 
 export default function ImpactCalculator() {
+  const { isWaitlist, waitlistYear } = useInventory();
   const [qty, setQty] = useState(1);
 
   const meals = qty * MEALS_PER_SHEEP;
@@ -136,7 +138,9 @@ export default function ImpactCalculator() {
         <div className="text-center">
           <Link href={qty > 1 ? `/commander?qty=${qty}` : "/commander"}>
             <Button size="lg" variant="secondary" className="uppercase glow-pulse">
-              Réserver {qty > 1 ? `mes ${qty} moutons` : "mon mouton"} →
+              {isWaitlist
+                ? `Liste d'attente Aïd ${waitlistYear}`
+                : `Réserver ${qty > 1 ? `mes ${qty} moutons` : "mon mouton"} →`}
             </Button>
           </Link>
         </div>

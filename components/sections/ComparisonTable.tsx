@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import { PRICE_AMOUNT } from "@/lib/constants";
 
 const rows = [
@@ -16,6 +17,7 @@ const rows = [
 ];
 
 export default function ComparisonTable() {
+  const { isWaitlist, waitlistYear } = useInventory();
   return (
     <section className="bg-bg-secondary section-padding" id="comparatif">
       <div className="max-w-4xl mx-auto">
@@ -76,7 +78,7 @@ export default function ComparisonTable() {
         >
           <Link href="/commander">
             <Button size="lg" variant="primary" className="uppercase">
-              Accomplir mon sacrifice → {PRICE_AMOUNT}€
+              {isWaitlist ? `Liste d'attente Aïd ${waitlistYear}` : `Accomplir mon sacrifice → ${PRICE_AMOUNT}€`}
             </Button>
           </Link>
         </motion.div>

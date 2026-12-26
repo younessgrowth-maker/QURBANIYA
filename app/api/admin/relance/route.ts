@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
   // Commandes closes : on n'envoie plus de lien de paiement.
   if (!isOrderingOpen()) {
     return NextResponse.json(
-      { error: "Les commandes sont closes : aucune relance de paiement n'est envoyée." },
+      { error: "Les commandes ne sont pas ouvertes : aucune relance de paiement n'est envoyée." },
       { status: 409 }
     );
   }

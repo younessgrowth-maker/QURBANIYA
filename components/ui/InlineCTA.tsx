@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import { PRICE_AMOUNT } from "@/lib/constants";
 
 interface InlineCTAProps {
@@ -16,6 +17,8 @@ export default function InlineCTA({
   subtitle,
   variant = "subtle",
 }: InlineCTAProps) {
+  const { isWaitlist, waitlistYear } = useInventory();
+  const label = isWaitlist ? `Liste d'attente Aïd ${waitlistYear}` : text;
   if (variant === "primary") {
     return (
       <motion.div
@@ -32,7 +35,7 @@ export default function InlineCTA({
           href="/commander"
           className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold uppercase text-sm px-8 py-4 rounded-xl transition-all duration-200 shadow-glow-primary hover:shadow-lg"
         >
-          {text}
+          {label}
           <ArrowRight size={16} />
         </Link>
       </motion.div>
@@ -54,7 +57,7 @@ export default function InlineCTA({
         href="/commander"
         className="inline-flex items-center gap-2 text-primary font-bold text-sm hover:text-primary-dark transition-colors group"
       >
-        {text}
+        {label}
         <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
       </Link>
     </motion.div>

@@ -3,7 +3,9 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin-guard";
 import { Users, Mail, Phone, Download, ArrowLeft } from "lucide-react";
 import OpeningAnnouncementPanel from "@/components/admin/OpeningAnnouncementPanel";
-import { NEXT_AID_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR } from "@/lib/constants";
+import { getBookingPhase, waitlistYearLabel } from "@/lib/booking";
+import { getInventory } from "@/lib/supabase/queries";
 import { getOpeningAnnouncementStatus } from "@/lib/opening-announcement";
 
 // ─── Liste d'attente ────────────────────────────────────────────
@@ -32,6 +34,7 @@ export default async function AdminWaitlistPage() {
     .order("created_at", { ascending: false });
 
   const list = (rows ?? []) as WaitlistRow[];
+  const targetYear = waitlistYearLabel(getBookingPhase(await getInventory(CURRENT_YEAR)));
   const announcement = await getOpeningAnnouncementStatus(supabase).catch(() => null);
   const withPhone = list.filter((r) => r.telephone && r.telephone.trim().length > 5);
 
@@ -48,7 +51,7 @@ export default async function AdminWaitlistPage() {
           </Link>
         </div>
         <h1 className="font-playfair text-3xl md:text-4xl font-bold mb-2">
-          Liste d&apos;attente <span className="text-gold">Aïd {NEXT_AID_YEAR}</span>
+          Liste d&apos;attente <span className="text-gold">Aïd {targetYear}</span>
         </h1>
         <p className="text-text-muted mb-8">
           Personnes qui ont demandé à être prévenues à l&apos;ouverture des

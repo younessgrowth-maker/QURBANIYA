@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Clock, ArrowRight } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
-import { AID_DATE } from "@/lib/constants";
+
+// Article de l'édition 2026 : date figée, elle ne suit pas l'édition en cours.
+const AID_2026_DATE = "2026-05-27T06:00:00+02:00";
 
 export const metadata: Metadata = {
   title: "🌙 Aïd al-Adha 2026 dans combien de jours ? Compte à rebours officiel",
@@ -101,7 +103,7 @@ function ArticleFaqJsonLd(daysLeft: number) {
 
 export default function ArticleCountdown() {
   const now = new Date();
-  const aid = new Date(AID_DATE);
+  const aid = new Date(AID_2026_DATE);
   const msPerDay = 86_400_000;
   const daysLeft = Math.max(
     0,

@@ -1,5 +1,6 @@
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
+import { getBookingPhase } from "@/lib/booking";
+import { CURRENT_YEAR } from "@/lib/constants";
 import { getInventory } from "@/lib/supabase/queries";
 
 // Annonce d'ouverture de l'édition en cours, envoyée depuis /admin/waitlist.
@@ -97,7 +98,8 @@ export async function getAudienceStatus(
 /** Les réservations sont-elles réellement ouvertes ? (date + stock) */
 export async function getOpeningState(): Promise<{ open: boolean; totalSlots: number }> {
   const inventory = await getInventory(CURRENT_YEAR);
-  const open = isOrderingOpen() && !!inventory?.isOpen && inventory.remaining > 0;
+  // Supabase injoignable : on n'annonce rien.
+  const open = !!inventory && getBookingPhase(inventory) === "open";
   return { open, totalSlots: inventory?.total ?? 0 };
 }
 

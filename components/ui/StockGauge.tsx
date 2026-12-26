@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import { AID_DATE, getUrgencyMessage, AID_DATE_FULL, BOOKING_START_DATE } from "@/lib/constants";
 
 interface StockGaugeProps {
@@ -36,7 +37,8 @@ export default function StockGauge({
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-40px" });
   const { percent, daysLeft } = computeWindowProgress();
-  const urgency = getUrgencyMessage();
+  const { phase } = useInventory();
+  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
 
   const barColor =
     percent >= 75
