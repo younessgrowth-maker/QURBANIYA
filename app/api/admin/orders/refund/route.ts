@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
+import { alertAdmins, unreleasedSlotsProblem } from "@/lib/alerts";
 import { getStripe } from "@/lib/stripe";
 import { CURRENT_YEAR } from "@/lib/constants";
 import type { Order } from "@/types";
@@ -144,6 +145,7 @@ export async function POST(req: NextRequest) {
     });
     if (invErr) {
       console.error("Inventory release failed:", invErr.message);
+      await alertAdmins(unreleasedSlotsProblem(typed, qtyToRelease));
     } else {
       console.log(`Inventory released: -${qtyToRelease} slot(s) for refund ${typed.id}`);
     }

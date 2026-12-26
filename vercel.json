@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/daily-check",
+      "schedule": "0 7 * * *"
+    },
+    {
       "path": "/api/cron/abandoned-cart",
       "schedule": "0 9 * * *"
     },

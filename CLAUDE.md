@@ -55,7 +55,7 @@ app/
   api/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
     stripe/webhook/    Paiement confirmé ou expiré (idempotent, rejoué par Stripe en cas d'échec)
-    cron/              abandoned-cart (9h UTC), aid-reminder (10h), review-requests (11h) — vercel.json
+    cron/              daily-check (7h UTC), abandoned-cart (9h UTC), aid-reminder (10h), review-requests (11h) — vercel.json
     admin/             Relances, annonce d'ouverture, étiquettes PDF, vidéos, remboursements, affiliés, avis
     waitlist/  referral/validate/  inventory/  track/  avis/  unsubscribe/  account/orders/
 
@@ -72,12 +72,13 @@ lib/
   whatsapp.ts         Messages WhatsApp (Whapi)
   referral.ts, self-promo.ts   Avoir des parrains 2026 (seule remise restante)
   opening-announcement.ts      Annonce d'ouverture : destinataires, anti-doublon (table announcement_sends)
+  alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0029, source de vérité du schéma
+supabase/migrations/  0001 → 0030, source de vérité du schéma
 scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
@@ -87,7 +88,7 @@ proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic l
 ```
 NEXT_PUBLIC_SUPABASE_URL  NEXT_PUBLIC_SUPABASE_ANON_KEY  SUPABASE_SERVICE_ROLE_KEY
 STRIPE_SECRET_KEY  STRIPE_WEBHOOK_SECRET
-RESEND_API_KEY  WHAPI_TOKEN
+RESEND_API_KEY  WHAPI_TOKEN  ALERT_WHATSAPP_TO (facultatif : secours des alertes)
 CRON_SECRET  UNSUBSCRIBE_SECRET
 ADMIN_EMAILS  ANALYTICS_TEST_EMAILS
 NEXT_PUBLIC_BASE_URL
@@ -117,6 +118,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Stock** : table `inventory` par année. Le passage en `paid` et la réservation des places se font dans une seule transaction (RPC `mark_paid_and_reserve`).
 - **Base** : toutes les tables ont la RLS activée. Seules deux policies existent : lecture publique de `inventory` et lecture de ses propres commandes dans `orders`. Tout le reste passe par le service role côté serveur. Toute nouvelle table active la RLS dans sa migration ; toute nouvelle fonction `SECURITY DEFINER` retire le droit d'exécution à `public`, `anon`, `authenticated`.
 - **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded` et libère ses places.
+- **Alertes de panne** : `alertAdmins()` (`lib/alerts.ts`) écrit aux `ADMIN_EMAILS`, sans jamais lever. Toute nouvelle tâche automatique passe par `withCronAlert`. Le cron `daily-check` compare Stripe et la base sur 72 h ; il signale, il ne corrige pas.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.

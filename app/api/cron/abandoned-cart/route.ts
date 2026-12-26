@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withCronAlert } from "@/lib/alerts";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getStripe } from "@/lib/stripe";
 import { sendAbandonedCartReminder } from "@/lib/resend";
@@ -43,7 +44,7 @@ async function expireCheckoutSession(
   }
 }
 
-export async function GET(req: NextRequest) {
+export const GET = withCronAlert("abandoned-cart", async (req: NextRequest) => {
   const auth = req.headers.get("authorization");
   const expected = `Bearer ${process.env.CRON_SECRET}`;
   if (!process.env.CRON_SECRET || auth !== expected) {
@@ -168,4 +169,4 @@ export async function GET(req: NextRequest) {
     skipped,
     errors,
   });
-}
+});
