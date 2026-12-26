@@ -691,6 +691,79 @@ export async function sendGiftVideoDelivery(
 }
 
 /* ═══════════════════════════════════════════
+   EMAIL 9 — REMBOURSEMENT INTÉGRAL
+   ═══════════════════════════════════════════ */
+export async function sendRefundConfirmation(order: Order) {
+  const ref = orderRef(order);
+  const total = order.amount * (order.quantity ?? 1) - (order.discount_amount ?? 0);
+  const amount = `${total.toFixed(2).replace(".", ",")} €`;
+  const isMulti = (order.quantity ?? 1) > 1;
+
+  // Remboursement accordé après la vidéo (geste du SAV) : le sacrifice a bien
+  // eu lieu, ne pas écrire le contraire.
+  const cancelled = !order.video_sent;
+  const recipient = order.recipient_name?.trim() || "le bénéficiaire";
+
+  const html = emailLayout(
+    `
+    <h1 style="color:#1A1A18;font-size:24px;margin:0 0 20px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
+      Votre commande est remboursée
+    </h1>
+    <p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
+      Salam aleykoum ${esc(order.prenom)},
+    </p>
+    <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
+      ${
+        cancelled
+          ? `Votre commande est annulée et intégralement remboursée. ${
+              isMulti ? "Les sacrifices prévus ne seront" : "Le sacrifice prévu ne sera"
+            } donc pas ${isMulti ? "accomplis" : "accompli"}.`
+          : "Votre commande est intégralement remboursée."
+      }
+    </p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-radius:8px;margin:0 0 24px;">
+      <tr>
+        <td style="padding:16px 20px 6px;color:#8C8279;font-size:14px;">Commande</td>
+        <td style="padding:16px 20px 6px;color:#1A1A18;font-size:14px;font-weight:bold;text-align:right;white-space:nowrap;">${ref}</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 20px 16px;color:#8C8279;font-size:14px;">Montant remboursé</td>
+        <td style="padding:6px 20px 16px;color:#1A1A18;font-size:14px;font-weight:bold;text-align:right;white-space:nowrap;">${amount}</td>
+      </tr>
+    </table>
+    <p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
+      Le remboursement est effectué sur le moyen de paiement utilisé lors de la commande.
+      Il apparaît en général sur votre compte sous 5 à 10 jours ouvrés, selon votre banque.
+    </p>
+    ${
+      cancelled && shouldNotifyRecipient(order)
+        ? `<p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
+      Nous n'avons pas informé ${esc(recipient)} de cette annulation : nous vous laissons le soin de le faire.
+    </p>`
+        : ""
+    }
+    <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
+      Si vous n'êtes pas à l'origine de cette demande ou si vous avez une question,
+      écrivez-nous à <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;font-weight:bold;">${SUPPORT_EMAIL}</a>
+      ou sur <a href="${WHATSAPP_LINK}" style="color:#1B4332;font-weight:bold;">WhatsApp</a>.
+    </p>
+    <p style="margin:0;color:#5C5347;font-size:15px;line-height:1.7;">
+      L'équipe Qurbaniya
+    </p>
+  `,
+    order.email
+  );
+
+  return sendEmail({
+    from: FROM,
+    to: order.email,
+    headers: unsubscribeHeaders(order.email),
+    subject: `Votre commande ${ref} est remboursée`,
+    html,
+  });
+}
+
+/* ═══════════════════════════════════════════
    EMAIL 6 — DEMANDE D'AVIS GOOGLE (J+3 post-vidéo)
    ═══════════════════════════════════════════ */
 const GOOGLE_REVIEW_URL = "https://g.page/r/CQT3MFQZ9CcfEBM/review";
