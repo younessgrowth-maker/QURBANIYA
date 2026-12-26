@@ -1,7 +1,6 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import StickyTopBar from "@/components/layout/StickyTopBar";
-import FloatingCTA from "@/components/ui/FloatingCTA";
 import SocialProofToast from "@/components/ui/SocialProofToast";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import ExitIntentPopup from "@/components/ui/ExitIntentPopup";
@@ -35,7 +34,6 @@ export default async function MarketingLayout({
       {/* Incitations à commander : sans objet quand on ne peut pas commander. */}
       {phase === "open" && (
         <>
-          <FloatingCTA />
           <SocialProofToast recentActivities={recentActivities} />
           <ExitIntentPopup />
         </>

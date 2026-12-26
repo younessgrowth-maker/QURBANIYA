@@ -29,7 +29,7 @@ QURBA2/
 │   ├── sitemap.ts                    # Sitemap XML dynamique (7 URLs)
 │   │
 │   ├── (marketing)/                  # Groupe de routes — Landing page
-│   │   ├── layout.tsx                # Wrapper : StickyTopBar, Header, Footer, FloatingCTA, SocialProofToast, WhatsAppButton, ExitIntentPopup
+│   │   ├── layout.tsx                # Wrapper : StickyTopBar, Header, Footer, MobileStickyCTA, SocialProofToast, WhatsAppButton, ExitIntentPopup
 │   │   └── page.tsx                  # Landing page (13 sections + 4 JSON-LD)
 │   │
 │   ├── (account)/                    # Groupe de routes — Espace compte (noindex)
@@ -92,7 +92,6 @@ QURBA2/
 │   │   ├── TrustBar.tsx              # 6 badges de confiance horizontaux
 │   │   ├── CountdownTimer.tsx        # Compte a rebours Aid (flip-card animation)
 │   │   ├── CountdownBadge.tsx        # [ORPHELIN] Badge urgence avec pulse
-│   │   ├── FloatingCTA.tsx           # CTA mobile sticky (apparait apres scroll 600px)
 │   │   ├── ExitIntentPopup.tsx       # Popup exit-intent (CSS pur, vouvoiement)
 │   │   ├── SocialProofToast.tsx      # Notifications rotatives (reservations, temoignages)
 │   │   ├── WhatsAppButton.tsx        # Bouton WhatsApp fixe (bottom-right, apparait apres 3s)
@@ -217,7 +216,6 @@ QURBA2/
 | `StockGauge` | 2 | `(marketing)/page`, Offer |
 | `CountdownTimer` | 1 | Hero |
 | `TrustBar` | 1 | `(marketing)/page` |
-| `FloatingCTA` | 1 | `(marketing)/layout` |
 | `ExitIntentPopup` | 1 | `(marketing)/layout` |
 | `SocialProofToast` | 1 | `(marketing)/layout` |
 | `WhatsAppButton` | 1 | `(marketing)/layout` |
@@ -291,7 +289,7 @@ NEXT_PUBLIC_BASE_URL=http://localhost:3000
 
 | Constante | Valeur | Utilisee dans |
 |-----------|--------|---------------|
-| `STOCK.total` | 200 | StockGauge, Header, StickyTopBar, FloatingCTA, ExitIntentPopup, Offer, SocialProofToast, Hero |
+| `STOCK.total` | 200 | StockGauge, Header, StickyTopBar, ExitIntentPopup, Offer, SocialProofToast, Hero |
 | `STOCK.reserved` | 147 | idem |
 | `STOCK.remaining` | 53 | idem |
 | `PRICE_AMOUNT` | 140 | ImpactCalculator, composants affichage prix |
