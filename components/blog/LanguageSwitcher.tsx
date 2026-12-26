@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LOCALE_CONFIG, LOCALES, blogArticleUrl, type Locale } from "@/lib/i18n";
+import { LOCALE_CONFIG, LOCALES, blogArticleUrl, isBlogArticlePublished, type Locale } from "@/lib/i18n";
 
 // Affiche un sélecteur de langue compact en haut/bas des articles blog
 // pour que les utilisateurs (et Google) sachent que des versions traduites
@@ -12,24 +12,27 @@ import { LOCALE_CONFIG, LOCALES, blogArticleUrl, type Locale } from "@/lib/i18n"
 interface LanguageSwitcherProps {
   canonicalSlug: string;
   currentLocale: Locale;
+  label: string;
   className?: string;
 }
 
 export default function LanguageSwitcher({
   canonicalSlug,
   currentLocale,
+  label,
   className = "",
 }: LanguageSwitcherProps) {
+  const locales = LOCALES.filter((l) => l === currentLocale || isBlogArticlePublished(canonicalSlug, l));
   return (
     <div
       className={`flex flex-wrap items-center gap-2 text-xs font-inter ${className}`}
       role="navigation"
-      aria-label="Available languages"
+      aria-label={label}
     >
-      <span className="text-text-muted-light uppercase tracking-wider mr-1">
-        Lire dans :
+      <span className="text-text-muted-light uppercase tracking-wider me-1">
+        {label}
       </span>
-      {LOCALES.map((locale) => {
+      {locales.map((locale) => {
         const cfg = LOCALE_CONFIG[locale];
         const isCurrent = locale === currentLocale;
         const href = blogArticleUrl(canonicalSlug, locale);

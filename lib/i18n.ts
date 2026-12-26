@@ -48,17 +48,17 @@ export interface BlogArticleI18n {
 export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
   "jour-arafat": {
     fr: "jour-arafat",
-    en: "day-of-arafah-2026",
-    ar: "yawm-arafah-2026",
-    tr: "arefe-gunu-2026",
-    es: "dia-de-arafah-2026",
+    en: "day-of-arafah",
+    ar: "yawm-arafah",
+    tr: "arefe-gunu",
+    es: "dia-de-arafah",
   },
   "date-aid-al-adha": {
     fr: "date-aid-al-adha",
-    en: "eid-al-adha-2026-date",
-    ar: "tarikh-eid-al-adha-2026",
-    tr: "kurban-bayrami-2026-tarihi",
-    es: "fecha-eid-al-adha-2026",
+    en: "eid-al-adha-date",
+    ar: "tarikh-eid-al-adha",
+    tr: "kurban-bayrami-tarihi",
+    es: "fecha-eid-al-adha",
   },
   "sacrifice-aid-en-ligne-comment-ca-marche": {
     fr: "sacrifice-aid-en-ligne-comment-ca-marche",
@@ -67,59 +67,31 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
     tr: "online-kurban-nasil-yapilir",
     es: "qurbani-online-como-funciona",
   },
-  // Page permanente (sans année), issue de la fusion des deux articles prix 2026.
   "prix-mouton-aid": {
     fr: "prix-mouton-aid",
-    en: "sheep-price-france-2026",
-    ar: "siar-al-kharuf-fransa-2026",
-    tr: "fransa-koyun-fiyati-2026",
-    es: "precio-cordero-francia-2026",
-  },
-  "combien-coute-mouton-aid-2026-france": {
-    fr: "combien-coute-mouton-aid-2026-france",
-    en: "how-much-eid-sheep-2026-france",
-    ar: "thaman-kharuf-eid-2026-fransa",
-    tr: "kurban-koyunu-fiyati-2026-fransa",
-    es: "cuanto-cuesta-cordero-eid-2026-francia",
+    en: "sheep-price-france",
+    ar: "siar-al-kharuf-fransa",
+    tr: "fransa-koyun-fiyati",
+    es: "precio-cordero-francia",
   },
   "tabaski": {
     fr: "tabaski",
-    en: "tabaski-2026-france",
-    ar: "tabaski-2026-fransa",
-    tr: "tabaski-2026-fransa",
-    es: "tabaski-2026-francia",
-  },
-  "aid-al-adha-2026-dans-combien-de-jours": {
-    fr: "aid-al-adha-2026-dans-combien-de-jours",
-    en: "eid-al-adha-2026-countdown",
-    ar: "eid-al-adha-2026-aad-tanazuli",
-    tr: "kurban-bayrami-2026-geri-sayim",
-    es: "eid-al-adha-2026-cuenta-regresiva",
-  },
-  "reserver-mouton-aid-derniere-minute-2026": {
-    fr: "reserver-mouton-aid-derniere-minute-2026",
-    en: "last-minute-eid-sheep-booking-2026",
-    ar: "hajz-kharuf-eid-akhir-lahza-2026",
-    tr: "son-dakika-kurban-rezervasyonu-2026",
-    es: "reserva-ultima-hora-cordero-eid-2026",
+    en: "tabaski",
+    ar: "tabaski",
+    tr: "tabaski",
+    es: "tabaski",
   },
 };
 
 // ─── Articles RÉELLEMENT publiés par langue ───────────────────────────────
 // `BLOG_ARTICLES_I18N` prévoit un slug dans chaque langue, mais toutes les
-// traductions n'existent pas sur disque (turc : 1 article sur 8). Source
-// unique utilisée par le sitemap, les balises hreflang et les sélecteurs de
-// langue, pour ne jamais pointer vers une page en 404. Ajouter ici le slug
-// FR d'un article quand sa traduction est commitée.
+// traductions n'existent pas (turc : un seul article). Source unique utilisée
+// par le sitemap, les balises hreflang et les sélecteurs de langue, pour ne
+// jamais pointer vers une page en 404. Les textes traduits sont dans
+// components/blog/guides/.
 const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
-// Articles dont la version française a été fusionnée dans une autre page
-// (redirection dans next.config) : seules leurs traductions existent encore.
-const MERGED_IN_FRENCH: Record<string, string> = {
-  "combien-coute-mouton-aid-2026-france": "prix-mouton-aid",
-  "aid-al-adha-2026-dans-combien-de-jours": "date-aid-al-adha",
-};
 export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
-  fr: new Set(ALL_ARTICLES.filter((slug) => !(slug in MERGED_IN_FRENCH))),
+  fr: new Set(ALL_ARTICLES),
   en: new Set(ALL_ARTICLES),
   ar: new Set(ALL_ARTICLES),
   es: new Set(ALL_ARTICLES),
@@ -140,14 +112,16 @@ export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
     return `${base}/blog/${canonicalSlug}`;
   }
   const config = LOCALE_CONFIG[locale];
-  if (locale === "fr" && MERGED_IN_FRENCH[canonicalSlug]) {
-    return `${base}/blog/${MERGED_IN_FRENCH[canonicalSlug]}`;
-  }
   if (!isBlogArticlePublished(canonicalSlug, locale)) {
     return `${base}${config.baseUrl}/blog`;
   }
   const slug = slugs[locale];
   return `${base}${config.baseUrl}/blog/${slug}`;
+}
+
+/** Même chose, sans le domaine : pour les liens internes. */
+export function blogArticlePath(canonicalSlug: string, locale: Locale): string {
+  return blogArticleUrl(canonicalSlug, locale).replace("https://qurbaniya.fr", "");
 }
 
 // ─── Helper : objet `alternates.languages` pour Next Metadata ─────────────
@@ -170,7 +144,7 @@ export function blogHreflangAlternates(canonicalSlug: string): Record<string, st
 
 // ─── Mapping inverse : slug traduit → slug FR canonique ───────────────────
 // Pré-calculé une fois pour que translatePath() soit instantané.
-// Ex: "day-of-arafah-2026" → { canonical: "jour-arafat", from: "en" }
+// Ex: "day-of-arafah" → { canonical: "jour-arafat", from: "en" }
 type ReverseMapEntry = { canonical: string; from: Locale };
 const REVERSE_SLUG_MAP: Record<string, ReverseMapEntry> = {};
 for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
@@ -181,8 +155,8 @@ for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
 
 // ─── Helper : traduit un chemin courant vers la même page en autre langue ─
 // Exemples :
-//   translatePath("/blog/jour-arafat", "en") → "/en/blog/day-of-arafah-2026"
-//   translatePath("/en/blog/day-of-arafah-2026", "fr") → "/blog/jour-arafat"
+//   translatePath("/blog/jour-arafat", "en") → "/en/blog/day-of-arafah"
+//   translatePath("/en/blog/day-of-arafah", "fr") → "/blog/jour-arafat"
 //   translatePath("/blog", "tr") → "/tr/blog"
 //   translatePath("/commander", "en") → "/en" (pas de version /en/commander → fallback homepage)
 //   translatePath("/", "ar") → "/ar"
@@ -217,9 +191,6 @@ export function translatePath(currentPath: string, targetLocale: Locale): string
     const slug = blogMatch[2];
     const reverse = REVERSE_SLUG_MAP[slug];
     if (reverse) {
-      if (targetLocale === "fr" && MERGED_IN_FRENCH[reverse.canonical]) {
-        return `/blog/${MERGED_IN_FRENCH[reverse.canonical]}`;
-      }
       // Traduction absente dans la langue cible → index du blog de cette langue.
       if (!isBlogArticlePublished(reverse.canonical, targetLocale)) {
         return `${targetPrefix}/blog`;

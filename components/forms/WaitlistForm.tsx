@@ -3,12 +3,15 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { useLocale, useUi } from "@/components/providers/LocaleProvider";
 import { track } from "@/lib/track";
 import { joinWaitlist } from "@/lib/waitlist-client";
 
 /** Inscription courte à la liste d'attente, posée sur un fond sombre. */
 export default function WaitlistForm({ source, year }: { source: string; year: string }) {
   const id = useId();
+  const locale = useLocale();
+  const { form } = useUi();
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -21,7 +24,8 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
     setSubmitting(true);
     const message = await joinWaitlist({ prenom, email, source });
     setSubmitting(false);
-    setError(message);
+    // Le serveur répond en français : message générique dans les autres langues.
+    setError(message && locale !== "fr" ? form.error : message);
     if (!message) {
       setSubmitted(true);
       track("lead_captured", { source });
@@ -32,7 +36,7 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
     return (
       <p role="status" className="flex items-center justify-center gap-2 text-white font-semibold font-inter">
         <CheckCircle2 className="text-gold flex-shrink-0" size={22} />
-        C&apos;est noté : nous vous écrirons à l&apos;ouverture des réservations {year}.
+        {form.done(year)}
       </p>
     );
   }
@@ -41,11 +45,11 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
     "w-full px-3 py-3 rounded-lg bg-white text-text-primary text-base border border-transparent focus:outline-none focus:ring-2 focus:ring-gold";
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl mx-auto text-left font-inter">
+    <form onSubmit={handleSubmit} className="max-w-xl mx-auto text-start font-inter">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor={`${id}-prenom`} className="block text-sm font-semibold text-white mb-1">
-            Prénom
+            {form.firstName}
           </label>
           <input
             id={`${id}-prenom`}
@@ -61,7 +65,7 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
         </div>
         <div>
           <label htmlFor={`${id}-email`} className="block text-sm font-semibold text-white mb-1">
-            Email
+            {form.email}
           </label>
           <input
             id={`${id}-email`}
@@ -87,12 +91,12 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
         className="mt-4 w-full bg-gold hover:bg-gold-light disabled:opacity-60 text-white font-bold uppercase text-sm py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2"
       >
         {submitting && <Loader2 size={16} className="animate-spin" />}
-        {submitting ? "Inscription…" : "Me prévenir de l'ouverture"}
+        {submitting ? form.sending : form.submit}
       </button>
       <p className="mt-3 text-xs text-white/80 text-center">
-        Gratuit et sans engagement.{" "}
+        {form.free}{" "}
         <Link href="/confidentialite" className="underline underline-offset-2">
-          Vos données
+          {form.data}
         </Link>
       </p>
     </form>

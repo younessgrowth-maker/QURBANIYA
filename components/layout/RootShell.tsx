@@ -6,7 +6,9 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@/app/globals.css";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/JsonLd";
 import Tracker from "@/components/analytics/Tracker";
+import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
+import type { Locale } from "@/lib/i18n";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inter = Inter({
@@ -110,7 +112,7 @@ export default function RootShell({
   dir = "ltr",
   children,
 }: Readonly<{
-  lang: string;
+  lang: Locale;
   dir?: "ltr" | "rtl";
   children: React.ReactNode;
 }>) {
@@ -134,8 +136,10 @@ export default function RootShell({
         <Suspense fallback={null}>
           <Tracker />
         </Suspense>
-        {children}
-        <WhatsAppFloat />
+        <LocaleProvider locale={lang}>
+          {children}
+          <WhatsAppFloat />
+        </LocaleProvider>
         <Analytics />
         <SpeedInsights />
       </body>

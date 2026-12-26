@@ -4,31 +4,31 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import WaitlistForm from "@/components/forms/WaitlistForm";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { AID_YEAR, BOOKING_START_LABEL, PRICE_AMOUNT } from "@/lib/constants";
+import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { bookingStartLabel } from "@/lib/locale-dates";
 
 export const BOOKING_CTA_ID = "reserver";
 
 /**
- * Encart d'appel à l'action (blog, pages villes) : bouton de réservation, ou
- * inscription sur place à la liste d'attente si l'on ne peut pas commander.
- * `source` indique dans l'admin de quelle page vient l'inscription.
+ * Encart d'appel à l'action (blog, pages villes, accueils traduits) : bouton de
+ * réservation, ou inscription sur place à la liste d'attente si l'on ne peut pas
+ * commander. `source` indique dans l'admin de quelle page vient l'inscription.
  */
 export default function BookingCta({ source }: { source: string }) {
   const { isWaitlist, waitlistYear, phase } = useInventory();
+  const locale = useLocale();
+  const { cta } = useUi();
   return (
     <section
       id={BOOKING_CTA_ID}
       className="scroll-mt-32 bg-gradient-to-r from-primary to-primary-light rounded-xl p-6 md:p-8 text-center my-10"
     >
       <h2 className="text-white font-bold text-lg md:text-xl mb-2 font-playfair">
-        {isWaitlist
-          ? `Aïd ${waitlistYear} : soyez prévenu de l'ouverture`
-          : `Votre sacrifice pour l'Aïd ${AID_YEAR} : ${PRICE_AMOUNT} € tout inclus`}
+        {isWaitlist ? cta.waitlistTitle(waitlistYear) : cta.orderTitle(AID_YEAR, PRICE_AMOUNT)}
       </h2>
       <p className="text-white/80 text-sm mb-5 font-inter">
-        {phase === "upcoming"
-          ? `Les réservations ouvrent le ${BOOKING_START_LABEL}, à ${PRICE_AMOUNT} € tout inclus. Laissez votre email : nous vous prévenons dès l'ouverture.`
-          : "Mouton, sacrifice, vidéo nominative et distribution de la viande."}
+        {phase === "upcoming" ? cta.opening(bookingStartLabel(locale), PRICE_AMOUNT) : cta.included}
       </p>
       {isWaitlist ? (
         <WaitlistForm source={source} year={waitlistYear} />
@@ -37,7 +37,7 @@ export default function BookingCta({ source }: { source: string }) {
           href="/commander"
           className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
         >
-          Réserver mon mouton <ArrowRight size={14} />
+          {cta.order} <ArrowRight size={14} className="rtl:rotate-180" />
         </Link>
       )}
     </section>
@@ -47,10 +47,11 @@ export default function BookingCta({ source }: { source: string }) {
 /** Bouton de haut de page : commande, ou descente vers l'encart ci-dessus. */
 export function BookingLink({ className }: { className?: string }) {
   const { isWaitlist, waitlistYear } = useInventory();
+  const { cta, footer } = useUi();
   return (
     <a href={isWaitlist ? `#${BOOKING_CTA_ID}` : "/commander"} className={className}>
-      {isWaitlist ? `Être prévenu pour l'Aïd ${waitlistYear}` : "Commander mon sacrifice"}{" "}
-      <ArrowRight size={14} />
+      {isWaitlist ? cta.notify(waitlistYear) : footer.order}{" "}
+      <ArrowRight size={14} className="rtl:rotate-180" />
     </a>
   );
 }
