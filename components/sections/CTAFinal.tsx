@@ -5,10 +5,10 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { Zap } from "lucide-react";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { PRICE_AMOUNT } from "@/lib/constants";
 
 export default function CTAFinal() {
-  const { isSoldOut } = useInventory();
+  const { isWaitlist, waitlistYear } = useInventory();
   return (
     <section className="relative overflow-hidden py-12 md:py-16 lg:py-20 px-5">
       <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-primary-light animated-gradient-bg" style={{ backgroundSize: "200% 200%" }} />
@@ -49,7 +49,9 @@ export default function CTAFinal() {
           }}
           className="text-white/70 text-lg mb-10 max-w-xl mx-auto font-light"
         >
-          Le nombre de moutons est limité. Réservez maintenant pour être sûr d&apos;avoir le vôtre le jour J.
+          {isWaitlist
+            ? "Le nombre de moutons est limité. Inscrivez-vous pour être prévenu(e) dès l'ouverture des réservations."
+            : "Le nombre de moutons est limité. Réservez maintenant pour être sûr d'avoir le vôtre le jour J."}
         </motion.p>
         <motion.div
           variants={{
@@ -59,7 +61,7 @@ export default function CTAFinal() {
         >
           <Link href="/commander">
             <Button size="lg" variant="secondary" className="text-lg px-10 py-5 uppercase glow-pulse">
-              {isSoldOut ? `Liste d'attente Aïd ${NEXT_AID_YEAR}` : `Réserver mon sacrifice — ${PRICE_AMOUNT}€`}
+              {isWaitlist ? `Liste d'attente Aïd ${waitlistYear}` : `Réserver mon sacrifice — ${PRICE_AMOUNT}€`}
             </Button>
           </Link>
         </motion.div>

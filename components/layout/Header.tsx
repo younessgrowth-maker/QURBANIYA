@@ -7,7 +7,7 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, Zap, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
-import { getUrgencyMessage, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { getUrgencyMessage, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const NAV_LINKS = [
@@ -37,8 +37,8 @@ export default function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const urgency = getUrgencyMessage();
-  const { isSoldOut } = useInventory();
+  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -168,7 +168,7 @@ export default function Header() {
             {/* CTA — bascule en liste d'attente quand sold-out */}
             <Link href="/commander" className="hidden sm:block">
               <Button size="sm" variant="primary">
-                {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : `COMMANDER — ${PRICE_AMOUNT}€`}
+                {isWaitlist ? `LISTE D'ATTENTE ${waitlistYear}` : `COMMANDER — ${PRICE_AMOUNT}€`}
               </Button>
             </Link>
 
@@ -258,7 +258,7 @@ export default function Header() {
               >
                 <Link href="/commander" onClick={() => setOpen(false)}>
                   <Button size="lg" variant="primary">
-                    {isSoldOut ? `LISTE D'ATTENTE ${NEXT_AID_YEAR}` : `COMMANDER MON SACRIFICE — ${PRICE_AMOUNT}€`}
+                    {isWaitlist ? `LISTE D'ATTENTE ${waitlistYear}` : `COMMANDER MON SACRIFICE — ${PRICE_AMOUNT}€`}
                   </Button>
                 </Link>
               </motion.div>

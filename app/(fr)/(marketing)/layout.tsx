@@ -8,32 +8,10 @@ import ExitIntentPopup from "@/components/ui/ExitIntentPopup";
 import MobileStickyCTA from "@/components/ui/MobileStickyCTA";
 import { InventoryProvider } from "@/components/providers/InventoryProvider";
 import FramerMotionFallback from "@/components/providers/FramerMotionFallback";
-import { createServiceRoleClient } from "@/lib/supabase/server";
+import { getInventory } from "@/lib/supabase/queries";
+import { getBookingPhase } from "@/lib/booking";
 import { CURRENT_YEAR } from "@/lib/constants";
 import { fetchRecentActivities } from "@/lib/recent-activity";
-
-async function fetchInventorySnapshot(): Promise<{
-  remaining: number;
-  total: number;
-}> {
-  try {
-    const supabase = createServiceRoleClient();
-    const { data, error } = await supabase
-      .from("inventory")
-      .select("total_slots, reserved_slots")
-      .eq("year", CURRENT_YEAR)
-      .maybeSingle();
-    if (error) return { remaining: 53, total: 200 };
-    // Ligne absente = édition non configurée : rien à vendre (les CTA
-    // basculent sur la liste d'attente) plutôt qu'un stock inventé.
-    if (!data) return { remaining: 0, total: 0 };
-    const total = data.total_slots ?? 200;
-    const reserved = data.reserved_slots ?? 0;
-    return { remaining: Math.max(0, total - reserved), total };
-  } catch {
-    return { remaining: 53, total: 200 };
-  }
-}
 
 export default async function MarketingLayout({
   children,
@@ -41,19 +19,28 @@ export default async function MarketingLayout({
   children: React.ReactNode;
 }) {
   const [inventory, recentActivities] = await Promise.all([
-    fetchInventorySnapshot(),
+    getInventory(CURRENT_YEAR),
     fetchRecentActivities(8),
   ]);
+  const phase = getBookingPhase(inventory);
+  // Supabase injoignable : aucun message de stock plutôt qu'un chiffre inventé.
+  const remaining = Math.max(0, inventory?.remaining ?? 1);
+  const total = inventory?.total ?? 1;
   return (
-    <InventoryProvider remaining={inventory.remaining} total={inventory.total}>
-      <StickyTopBar inventory={inventory} />
+    <InventoryProvider phase={phase} remaining={remaining} total={total}>
+      <StickyTopBar />
       <Header />
       <main>{children}</main>
       <Footer />
-      <FloatingCTA />
-      <SocialProofToast recentActivities={recentActivities} />
+      {/* Incitations à commander : sans objet quand on ne peut pas commander. */}
+      {phase === "open" && (
+        <>
+          <FloatingCTA />
+          <SocialProofToast recentActivities={recentActivities} />
+          <ExitIntentPopup />
+        </>
+      )}
       <WhatsAppButton />
-      <ExitIntentPopup />
       <MobileStickyCTA />
       <FramerMotionFallback />
     </InventoryProvider>

@@ -10,7 +10,8 @@ import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import {
   CURRENT_YEAR,
-  isOrderingOpen,
+  BOOKING_START_LABEL,
+  isBeforeOpening,
   AID_DATE_FULL,
   AID_DATE_LONG,
   AID_DATE_SHORT,
@@ -20,6 +21,7 @@ import {
   NEXT_AID_YEAR,
   PRICE_AMOUNT,
 } from "@/lib/constants";
+import { getBookingPhase } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 
 // Revalidation courte pour que la bascule "complet" se propage rapidement
@@ -116,14 +118,14 @@ function CommanderFaqJsonLd() {
 }
 
 export default async function CommanderPage() {
-  const open = isOrderingOpen();
   // Inventory lecture côté serveur — détermine si on bascule en mode
   // "Complet → liste d'attente" plutôt que d'afficher le formulaire.
   // Fail-open : si Supabase est down, on garde le tunnel ouvert (l'API
   // /api/orders refusera la commande si vraiment plein).
-  const inventory = open ? await getInventory(CURRENT_YEAR) : null;
-  const isFull =
-    !!inventory && (!inventory.isOpen || inventory.remaining <= 0);
+  const phase = getBookingPhase(await getInventory(CURRENT_YEAR));
+  const open = phase === "open";
+  const isFull = phase === "soldout";
+  const isUpcoming = phase === "upcoming";
 
   return (
     <>
@@ -140,7 +142,7 @@ export default async function CommanderPage() {
             { label: "Commander mon sacrifice", },
           ]} />
           {/* Compteur de places dynamique (visible uniquement si stock < 75) */}
-          {open && !isFull && <InventoryStatus className="mb-6" showCta={false} />}
+          {open && <InventoryStatus className="mb-6" showCta={false} />}
 
           {/* Page header */}
           <div className="text-center mb-10">
@@ -152,6 +154,10 @@ export default async function CommanderPage() {
               ) : open ? (
                 <>
                   COMMANDER MON MOUTON <span className="text-gold">POUR L&apos;AÏD {AID_YEAR}</span>
+                </>
+              ) : isUpcoming ? (
+                <>
+                  RÉSERVATIONS <span className="text-gold">AÏD {AID_YEAR} : BIENTÔT</span>
                 </>
               ) : (
                 <>
@@ -167,6 +173,13 @@ export default async function CommanderPage() {
               ) : open ? (
                 <>
                   Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
+                </>
+              ) : isUpcoming ? (
+                <>
+                  {isBeforeOpening()
+                    ? `Les réservations ouvrent le ${BOOKING_START_LABEL}.`
+                    : "Les réservations ouvrent prochainement."}{" "}
+                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
                 </>
               ) : (
                 <>
@@ -200,18 +213,18 @@ export default async function CommanderPage() {
             </div>
             </>
           ) : (
-            /* État fermé (Aïd passé / cut-off dépassé) : on réutilise le
+            /* Pas encore ouvert, ou Aïd passé / cut-off dépassé : on réutilise le
                SoldOutPanel en mode "closed" qui propose le même formulaire
                de waitlist (prénom + email + tel) mais avec un copy adapté
                (inscription pour l'édition suivante vs sold-out de l'édition en cours). Les
                inscriptions atterrissent dans la même table `waitlist`
                avec source="commander_closed", utile pour segmenter ensuite. */
             <>
-              <SoldOutPanel variant="closed" />
+              <SoldOutPanel variant={isUpcoming ? "upcoming" : "closed"} />
               <div className="max-w-2xl mx-auto mt-6 text-center">
                 <p className="text-sm text-text-muted-light">
                   Une question ?{" "}
-                  <a href={`mailto:support@qurbaniya.fr?subject=A%C3%AFd%20${NEXT_AID_YEAR}`} className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
+                  <a href={`mailto:support@qurbaniya.fr?subject=A%C3%AFd%20${isUpcoming ? AID_YEAR : NEXT_AID_YEAR}`} className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
                   {" · "}
                   <Link href="/blog" className="text-gold hover:underline font-semibold">blog</Link>
                   {" · "}
@@ -222,7 +235,7 @@ export default async function CommanderPage() {
           )}
 
           {/* Avis vérifiés — preuve sociale après le tunnel, juste avant la FAQ. */}
-          {open && !isFull && (
+          {open && (
             <section className="mt-16" aria-label="Avis de nos clients">
               <CommanderTrustStrip />
             </section>
@@ -251,7 +264,7 @@ export default async function CommanderPage() {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France {AID_YEAR}</Link>.
+                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-france-2026" className="text-gold hover:underline">guide des prix du mouton en France (édition 2026)</Link>.
                 </p>
               </details>
 

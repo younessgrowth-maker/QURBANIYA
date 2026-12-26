@@ -210,8 +210,8 @@ export default function StripeAnalyticsDashboard({
   yoy: YoYAnalytics;
   forecast: ForecastResult;
   daysUntilAid: number;
-  /** "open" : ventes en cours. "soldOut" : complet. "over" : édition terminée. */
-  phase: "open" | "soldOut" | "over";
+  /** "upcoming" : ventes pas encore ouvertes. "open" : ventes en cours. "soldOut" : complet. "over" : édition terminée. */
+  phase: "upcoming" | "open" | "soldOut" | "over";
 }) {
   const { current, previous } = yoy;
   // Les projections n'ont de sens que tant qu'il reste des ventes à venir.
@@ -227,9 +227,15 @@ export default function StripeAnalyticsDashboard({
       {!live && (
         <div className="border border-gray-200 bg-bg-tertiary rounded-xl p-4 text-sm text-text-primary">
           <strong>
-            {phase === "over" ? "Édition terminée." : "Édition complète."}
+            {phase === "upcoming"
+              ? "Édition pas encore ouverte."
+              : phase === "over"
+              ? "Édition terminée."
+              : "Édition complète."}
           </strong>{" "}
-          {phase === "over"
+          {phase === "upcoming"
+            ? "Les chiffres apparaîtront avec les premières ventes."
+            : phase === "over"
             ? "Les chiffres ci-dessous sont le bilan de l'édition : il n'y a plus de projection."
             : "Il ne reste aucune place : il n'y a plus de projection."}
         </div>

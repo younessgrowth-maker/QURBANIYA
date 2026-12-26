@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AID_DATE } from "@/lib/constants";
+import { useInventory } from "@/components/providers/InventoryProvider";
 import { useIsClient } from "@/lib/use-is-client";
 
 // AID_DATE est désormais importée depuis lib/constants pour rester en sync
@@ -69,6 +70,7 @@ interface CountdownTimerProps {
 export default function CountdownTimer({ className = "", variant = "hero" }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const mounted = useIsClient();
+  const { phase } = useInventory();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -108,7 +110,9 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
         <FlipDigit value={timeLeft.seconds} label="sec" />
       </div>
       <p className="text-white/40 text-xs md:text-sm font-inter mt-3 text-center md:text-left">
-        Nombre de moutons limité · commandes ouvertes jusqu&apos;au jour de l&apos;Aïd
+        {phase === "open"
+          ? "Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd"
+          : "Temps restant avant l'Aïd al-Adha"}
       </p>
     </div>
   );

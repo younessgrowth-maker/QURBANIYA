@@ -6,7 +6,7 @@ import StockGauge from "@/components/ui/StockGauge";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { getUrgencyMessage, AID_YEAR, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { getUrgencyMessage, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const inclusions = [
@@ -18,8 +18,8 @@ const inclusions = [
 ];
 
 export default function Offer() {
-  const urgency = getUrgencyMessage();
-  const { isSoldOut } = useInventory();
+  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
   return (
     <section className="bg-bg-secondary section-padding" id="offre">
       <div className="max-w-5xl mx-auto">
@@ -88,7 +88,7 @@ export default function Offer() {
               {/* CTA — bascule en liste d'attente quand sold-out */}
               <Link href="/commander" className="block">
                 <Button size="lg" variant="primary" className="w-full text-base glow-pulse">
-                  {isSoldOut ? `S'INSCRIRE À LA LISTE D'ATTENTE ${NEXT_AID_YEAR}` : "RÉSERVER MON SACRIFICE MAINTENANT"}
+                  {isWaitlist ? `S'INSCRIRE À LA LISTE D'ATTENTE ${waitlistYear}` : "RÉSERVER MON SACRIFICE MAINTENANT"}
                 </Button>
               </Link>
 

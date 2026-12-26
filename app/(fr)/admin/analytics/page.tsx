@@ -7,7 +7,7 @@ import { fetchYearOverYearAnalytics } from "@/lib/stripe-analytics";
 import { fetchPulseStats } from "@/lib/pulse-stats";
 import { buildForecast, type ForecastResult } from "@/lib/forecasting";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE, CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
+import { AID_DATE, CURRENT_YEAR, isBeforeOpening, isOrderingOpen } from "@/lib/constants";
 import { requireAdmin } from "@/lib/admin-guard";
 
 export const dynamic = "force-dynamic";
@@ -112,7 +112,7 @@ async function AnalyticsContent() {
           forecast={forecast}
           daysUntilAid={daysUntilAid}
           phase={
-            !isOrderingOpen(now) ? "over" : stockRemaining <= 0 ? "soldOut" : "open"
+            isBeforeOpening(now) ? "upcoming" : !isOrderingOpen(now) ? "over" : stockRemaining <= 0 ? "soldOut" : "open"
           }
         />
       )}

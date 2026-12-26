@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NEXT_AID_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR } from "@/lib/constants";
+import { getBookingPhase, waitlistYearLabel } from "@/lib/booking";
+import { getInventory } from "@/lib/supabase/queries";
 
 export const metadata: Metadata = {
   title: "Nos actions — L'impact de vos sacrifices | Qurbaniya",
@@ -39,7 +41,8 @@ const VIDEO_2025 = {
   poster: `${BASE_2025}/distribution-1.jpg`,
 };
 
-export default function ImpactPage() {
+export default async function ImpactPage() {
+  const phase = getBookingPhase(await getInventory(CURRENT_YEAR));
   return (
     <main className="bg-bg-primary">
       {/* Hero — pt augmenté pour dégager le header fixe (72px) */}
@@ -164,17 +167,19 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      {/* CTA waitlist édition suivante */}
+      {/* CTA réservation ou liste d'attente */}
       <section className="pb-20">
         <div className="max-w-2xl mx-auto px-4 text-center">
           <p className="text-text-muted mb-4">
-            Vous souhaitez renouveler votre confiance l&apos;an prochain&nbsp;?
+            Vous souhaitez renouveler votre confiance&nbsp;?
           </p>
           <Link
             href="/commander"
             className="inline-flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
           >
-            S&apos;inscrire pour l&apos;Aïd {NEXT_AID_YEAR}
+            {phase === "open"
+              ? `Réserver pour l'Aïd ${CURRENT_YEAR}`
+              : `S'inscrire pour l'Aïd ${waitlistYearLabel(phase)}`}
           </Link>
         </div>
       </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import { getBookingPhase, waitlistYearLabel, type BookingPhase } from "@/lib/booking";
 
 // ─── Contexte d'inventaire global pour les CTAs publics ──────────────────
 // Pourquoi un contexte plutôt qu'un fetch dans chaque CTA :
@@ -8,48 +9,55 @@ import { createContext, useContext, type ReactNode } from "react";
 //     (1 seul appel Supabase par requête). Plutôt que de re-fetch dans
 //     chaque composant client (N×/api/inventory), on hydrate les CTAs
 //     via ce contexte.
-//   - Quand stock=0, on veut basculer le label de TOUS les CTAs publics
-//     ("RÉSERVER 140€" → "LISTE D'ATTENTE 2027") en cohérence. Sans
+//   - Quand on ne peut pas commander, on veut basculer le label de TOUS les CTAs publics
+//     ("RÉSERVER 140€" → "LISTE D'ATTENTE") en cohérence. Sans
 //     contexte, certains CTAs garderaient l'ancien label car ils sont
 //     statiques (Hero, Offer, CTAFinal, ComparisonTable…) → frustration
 //     visiteur qui clique avant de découvrir le sold-out.
 //
-// Valeur par défaut : open (au cas où le contexte n'est pas wrappé,
-// fallback sur le comportement actuel sans casser le site).
+// Hors contexte (blog, FAQ, pages villes, landings…) : état déduit du seul
+// calendrier. /commander affiche toujours l'état réel.
 
 export interface InventoryState {
   remaining: number;
   total: number;
-  isSoldOut: boolean;
+  phase: BookingPhase;
+  /** On ne peut pas commander : les boutons mènent à la liste d'attente. */
+  isWaitlist: boolean;
+  /** Édition visée par la liste d'attente. */
+  waitlistYear: string;
 }
 
-const InventoryContext = createContext<InventoryState>({
-  remaining: 53,
-  total: 300,
-  isSoldOut: false,
-});
+function buildState(phase: BookingPhase, remaining: number, total: number): InventoryState {
+  return {
+    remaining,
+    total,
+    phase,
+    isWaitlist: phase !== "open",
+    waitlistYear: waitlistYearLabel(phase),
+  };
+}
+
+const InventoryContext = createContext<InventoryState | null>(null);
 
 export function InventoryProvider({
+  phase,
   remaining,
   total,
   children,
 }: {
+  phase: BookingPhase;
   remaining: number;
   total: number;
   children: ReactNode;
 }) {
-  const value: InventoryState = {
-    remaining,
-    total,
-    isSoldOut: remaining <= 0,
-  };
   return (
-    <InventoryContext.Provider value={value}>
+    <InventoryContext.Provider value={buildState(phase, remaining, total)}>
       {children}
     </InventoryContext.Provider>
   );
 }
 
 export function useInventory(): InventoryState {
-  return useContext(InventoryContext);
+  return useContext(InventoryContext) ?? buildState(getBookingPhase(null), 0, 0);
 }

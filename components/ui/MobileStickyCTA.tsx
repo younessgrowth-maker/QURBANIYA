@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { track } from "@/lib/track";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { AID_YEAR, NEXT_AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { getStockStatus } from "@/lib/stock";
 
 // Sticky bottom CTA mobile-only. Apparaît après 500px de scroll.
@@ -19,7 +19,7 @@ import { getStockStatus } from "@/lib/stock";
 export default function MobileStickyCTA() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
-  const { isSoldOut, remaining, total } = useInventory();
+  const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
   const stock = getStockStatus(remaining, total);
 
   useEffect(() => {
@@ -52,16 +52,20 @@ export default function MobileStickyCTA() {
               <div className="flex items-center gap-1.5">
                 <AlertTriangle size={12} className="text-urgency flex-shrink-0" />
                 <span className="text-[11px] font-bold text-urgency uppercase tracking-wide leading-none">
-                  {isSoldOut
+                  {phase === "soldout"
                     ? `Complet pour ${AID_YEAR}`
+                    : phase === "closed"
+                    ? `Aïd ${AID_YEAR} : clos`
+                    : phase === "upcoming"
+                    ? "Bientôt ouvert"
                     : stock.level === "critical"
                       ? "Dernières places"
                       : `Aïd al-Adha ${AID_YEAR}`}
                 </span>
               </div>
               <div className="text-[13px] text-text-primary font-semibold leading-tight mt-1">
-                {isSoldOut ? (
-                  <>Réservez votre place pour <span className="text-gold">Aïd {NEXT_AID_YEAR}</span></>
+                {isWaitlist ? (
+                  <>Liste d&apos;attente <span className="text-gold">Aïd {waitlistYear}</span></>
                 ) : (
                   <>Sacrifice à <span className="text-gold">{PRICE_AMOUNT}€</span> · <span className="text-text-muted font-normal">Vidéo garantie</span></>
                 )}
@@ -74,7 +78,7 @@ export default function MobileStickyCTA() {
               }
               className="flex-shrink-0 bg-urgency text-white font-bold uppercase text-xs px-4 py-3 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
             >
-              {isSoldOut ? "M'inscrire →" : "Réserver →"}
+              {isWaitlist ? "M'inscrire →" : "Réserver →"}
             </Link>
           </div>
         </motion.div>

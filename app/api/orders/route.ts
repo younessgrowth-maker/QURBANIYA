@@ -5,7 +5,8 @@ import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
 import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
-import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
+import { getBookingPhase } from "@/lib/booking";
+import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, isBeforeOpening, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
 import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
@@ -19,6 +20,16 @@ export async function POST(req: NextRequest) {
   const orderId = randomUUID();
   let selfPromoReserved = false;
   try {
+    if (isBeforeOpening()) {
+      return NextResponse.json(
+        {
+          error: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).`,
+          code: "not_open_yet",
+        },
+        { status: 403 }
+      );
+    }
+
     // Hard cutoff : aucune commande après le jour de l'Aïd. Vérifié AVANT le parse
     // pour court-circuiter Stripe et la DB si la fenêtre est fermée.
     if (!isOrderingOpen()) {
@@ -59,6 +70,15 @@ export async function POST(req: NextRequest) {
     const quantity = Math.max(1, Math.min(5, data.quantity ?? 1));
 
     const inventory = await getInventory(CURRENT_YEAR);
+    if (getBookingPhase(inventory) === "upcoming") {
+      return NextResponse.json(
+        {
+          error: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).`,
+          code: "not_open_yet",
+        },
+        { status: 403 }
+      );
+    }
     if (inventory && (!inventory.isOpen || inventory.remaining <= 0)) {
       return NextResponse.json(
         {
