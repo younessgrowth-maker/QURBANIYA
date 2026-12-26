@@ -21,6 +21,7 @@ type WaitlistRow = {
   email: string;
   telephone: string | null;
   year: number;
+  source: string | null;
   created_at: string;
 };
 
@@ -90,7 +91,7 @@ export default async function AdminWaitlistPage() {
               Aucun inscrit pour l&apos;instant.
               <br />
               La liste se remplit automatiquement quand des visiteurs s&apos;inscrivent
-              sur la page <code>/commander</code> en mode sold-out.
+              sur la page <code>/commander</code>, le blog ou une page ville.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -101,6 +102,7 @@ export default async function AdminWaitlistPage() {
                     <th className="px-4 py-3 text-left">Prénom</th>
                     <th className="px-4 py-3 text-left">Email</th>
                     <th className="px-4 py-3 text-left">Téléphone</th>
+                    <th className="px-4 py-3 text-left">Origine</th>
                     <th className="px-4 py-3 text-left">Année cible</th>
                   </tr>
                 </thead>
@@ -130,6 +132,9 @@ export default async function AdminWaitlistPage() {
                       </td>
                       <td className="px-4 py-3 text-text-muted font-mono">
                         {row.telephone || "—"}
+                      </td>
+                      <td className="px-4 py-3 text-text-muted whitespace-nowrap">
+                        {row.source?.replace(/_/g, " ") || "—"}
                       </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-gold/10 text-gold text-xs font-semibold">

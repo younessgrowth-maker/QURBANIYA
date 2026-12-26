@@ -142,7 +142,7 @@ export default function BlogPage() {
         ))}
       </div>
 
-      <BookingCta />
+      <BookingCta source="blog" />
     </div>
   );
 }
