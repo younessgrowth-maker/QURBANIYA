@@ -95,7 +95,7 @@ export default function ArticleSacrificeEnLigne() {
           <section>
             <h2 className="text-2xl font-bold text-text-primary mb-4">La delegation du sacrifice est-elle valide en Islam ?</h2>
             <p className="text-text-muted leading-relaxed mb-4">
-              Oui, absolument. La delegation du sacrifice (appelee <strong className="text-text-primary">tawkil</strong>) est unanimement reconnue comme valide par les quatre ecoles juridiques de l&apos;Islam (hanafite, malikite, chafiite et hanbalite).
+              Oui. Confier son sacrifice à une autre personne (<strong className="text-text-primary">tawkil</strong>) est admis par les quatre écoles juridiques sunnites. Les avis divergent en revanche sur le fait de le faire accomplir dans un autre pays : des savants l&apos;acceptent, surtout là où les besoins sont plus grands, d&apos;autres recommandent de sacrifier là où l&apos;on vit. En cas de doute, demandez l&apos;avis de votre imam.
             </p>
             <p className="text-text-muted leading-relaxed">
               Le Prophete (paix et benedictions sur lui) a lui-meme delegue des sacrifices. Ali ibn Abi Talib (qu&apos;Allah l&apos;agree) a ete mandate pour superviser les sacrifices restants lors du pelerinage d&apos;adieu.
