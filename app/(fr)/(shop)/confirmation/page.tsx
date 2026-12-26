@@ -594,7 +594,7 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
         <RecapRow label="Année" value={`Aïd el-Kébir ${CURRENT_YEAR}`} />
         {discount > 0 && (
           <RecapRow
-            label="Réduction appliquée"
+            label="Avoir"
             value={`−${formatAmount(discount)}`}
             color="text-emerald"
           />

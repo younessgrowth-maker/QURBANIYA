@@ -85,12 +85,13 @@ export default function SocialProofToast({
   return (
     <AnimatePresence>
       {visible && notif && (
+        // Sur mobile : au-dessus du bouton « Réserver » et de la bulle WhatsApp.
         <motion.div
           initial={{ x: -320, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: -320, opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-4 left-4 z-50 max-w-[340px] bg-white rounded-xl shadow-elevated border border-gray-100 p-4 font-inter md:bottom-6 md:left-6"
+          className="fixed bottom-44 left-4 z-50 max-w-[340px] bg-white rounded-xl shadow-elevated border border-gray-100 p-4 font-inter md:bottom-6 md:left-6"
         >
           <button
             onClick={() => setVisible(false)}
