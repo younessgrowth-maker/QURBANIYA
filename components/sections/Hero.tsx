@@ -29,7 +29,7 @@ const fadeUp = {
 };
 
 // Photo prise par l'équipe : distribution de la viande, Aïd 2026.
-const HERO_IMAGE = "/images/distribution-aid-2026.jpg";
+const HERO_IMAGE = "/images/distribution-familles-2026.jpg";
 
 export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
   const { phase, isWaitlist, waitlistYear } = useInventory();
@@ -40,18 +40,18 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
       <section className="relative min-h-[92vh] flex items-center overflow-hidden">
         <Image
           src={HERO_IMAGE}
-          alt="Familles réunies pour la distribution de la viande de l'Aïd 2026 à Madagascar"
+          alt="Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026"
           fill
-          className="object-cover"
+          className="object-cover object-[72%_60%] md:object-[50%_62%]"
           priority
           sizes="100vw"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/85 via-black/65 to-black/45 md:to-black/20"
+          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/80 via-black/55 to-black/35 md:from-black/90 md:via-black/50 md:to-transparent"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-5 py-20 md:py-32 lg:py-40 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 pt-36 pb-16 md:pt-36 md:pb-20 w-full">
           {/* BUG FIX 26/05 — Hero invisible J-1 :
               le `initial="hidden"` + `staggerChildren: 0.12` laissait parfois
               les enfants stuck à opacity:0 (vu via Chrome MCP + report user
@@ -64,7 +64,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
 
             <motion.div variants={fadeUp}>
               <span
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 text-white text-[11px] font-inter font-semibold uppercase tracking-widest mb-8 border border-white/25 backdrop-blur-md"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 text-white text-[11px] font-inter font-semibold uppercase tracking-widest mb-6 border border-white/25 backdrop-blur-md"
                 style={{ textShadow: "0 1px 3px rgba(0,0,0,0.3)" }}
               >
                 {`Aïd el-Kébir ${aidDate}`}
@@ -116,11 +116,6 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
               ))}
             </motion.div>
 
-            {/* Countdown Timer */}
-            <motion.div variants={fadeUp} className="mb-8">
-              <CountdownTimer />
-            </motion.div>
-
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 mb-5">
               <Link href="/commander">
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto uppercase glow-pulse">
@@ -151,6 +146,11 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
                 <Zap size={13} className="fill-current" />
                 {urgency.short}
               </span>
+            </motion.div>
+
+            {/* Countdown Timer */}
+            <motion.div variants={fadeUp} className="mt-8">
+              <CountdownTimer />
             </motion.div>
           </motion.div>
         </div>

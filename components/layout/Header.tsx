@@ -101,12 +101,12 @@ export default function Header() {
       <motion.header
         initial={false}
         animate={{
-          backgroundColor: scrolled ? "rgba(255, 251, 245, 0.85)" : "rgba(255, 251, 245, 0)",
+          backgroundColor: "rgba(255, 251, 245, 0.92)",
           boxShadow: scrolled ? "0 4px 30px rgba(44, 36, 24, 0.08)" : "0 0 0 rgba(0,0,0,0)",
           height: scrolled ? 60 : 72,
         }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 glass border-b border-gray-200/50"
+        className="fixed top-[var(--topbar-h,0px)] left-0 right-0 z-50 glass border-b border-gray-200/50 transition-[top] duration-300"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between px-4 h-full">
           {/* Logo */}

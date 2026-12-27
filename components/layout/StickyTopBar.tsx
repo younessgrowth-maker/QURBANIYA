@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
@@ -40,6 +40,23 @@ export default function StickyTopBar() {
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(AID_DATE));
+  const barRef = useRef<HTMLDivElement>(null);
+  const shown = visible && !dismissed && !timeLeft.isClosed;
+
+  // Le menu se place sous le bandeau (cf. Header) au lieu d'être recouvert.
+  useEffect(() => {
+    const root = document.documentElement;
+    const bar = barRef.current;
+    if (!shown || !bar) return;
+    const place = () => root.style.setProperty("--topbar-h", `${bar.offsetHeight}px`);
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--topbar-h");
+    };
+  }, [shown]);
 
   useEffect(() => {
     // Affichage : dès que la page existe (pas besoin de scroll dans
@@ -79,6 +96,7 @@ export default function StickyTopBar() {
     <AnimatePresence>
       {visible && (
         <motion.div
+          ref={barRef}
           initial={{ y: -64, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -64, opacity: 0 }}
