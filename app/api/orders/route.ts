@@ -12,6 +12,7 @@ import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, isBeforeOpening, AID_YEAR, 
 import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
+import { cleanSourceValue } from "@/lib/traffic-source";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 /** Les clients ne peuvent plus commander. Une alerte par jour au plus. */
@@ -235,7 +236,7 @@ export async function POST(req: NextRequest) {
       ],
       mode: "payment",
       success_url: `${getBaseUrl()}/confirmation?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
-      cancel_url: `${getBaseUrl()}/commander`,
+      cancel_url: `${getBaseUrl()}/commander?paiement=annule`,
       customer_email: data.email,
       metadata: {
         order_id: orderId,
@@ -292,6 +293,10 @@ export async function POST(req: NextRequest) {
       // incidence sur le prix/Stripe — la commission est attribuée
       // au webhook après paiement si l'affilié est approuvé.
       affiliate_code: sanitizeAffiliateCode(data.affiliate_code),
+      // Provenance du visiteur. Hors du schéma Zod : une valeur absente ou
+      // malformée ne doit jamais empêcher une commande.
+      traffic_source: cleanSourceValue(body?.traffic?.source),
+      traffic_campaign: cleanSourceValue(body?.traffic?.campaign),
     });
 
     if (insertError) {

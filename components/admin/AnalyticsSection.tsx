@@ -1,12 +1,16 @@
 import { Eye, Users, Globe, Zap } from "lucide-react";
 import { KpiCard } from "@/components/admin/KpiCard";
 import type { AnalyticsSummary } from "@/lib/analytics-queries";
+import { CURRENT_YEAR } from "@/lib/constants";
 
 const EVENT_LABELS: Record<string, string> = {
   page_view: "Pages vues",
   cta_click: "Clics CTA",
   whatsapp_click: "Clics WhatsApp",
   order_started: "Form. démarré",
+  order_contact_done: "Coordonnées remplies",
+  order_error: "Erreurs de formulaire",
+  payment_cancelled: "Paiement abandonné",
   order_submitted: "Form. soumis",
   payment_started: "Paiement initié",
   exit_popup_shown: "Exit popup affiché",
@@ -23,9 +27,9 @@ function Sparkline({ data }: { data: { date: string; count: number }[] }) {
       {data.map((d) => {
         const h = Math.max(2, (d.count / max) * 100);
         return (
-          <div key={d.date} className="flex-1 group relative">
+          <div key={d.date} className="flex-1 h-full flex items-end">
             <div
-              className="bg-gold/70 hover:bg-gold rounded-sm transition-colors"
+              className="w-full bg-gold/70 hover:bg-gold rounded-sm transition-colors"
               style={{ height: `${h}%` }}
               title={`${d.date} : ${d.count} vues`}
             />
@@ -33,6 +37,33 @@ function Sparkline({ data }: { data: { date: string; count: number }[] }) {
         );
       })}
     </div>
+  );
+}
+
+function OrderFunnel({ steps }: { steps: AnalyticsSummary["orderFunnel30d"] }) {
+  const top = steps[0]?.sessions ?? 0;
+  if (top === 0) {
+    return <p className="text-text-muted-light text-xs">Aucune visite de la page de commande.</p>;
+  }
+  return (
+    <ul className="space-y-3">
+      {steps.map(({ step, sessions }) => {
+        const pct = Math.min(100, Math.round((sessions / top) * 100));
+        return (
+          <li key={step}>
+            <div className="flex items-baseline justify-between gap-2 text-xs mb-1">
+              <span className="text-text-primary">{step}</span>
+              <span className="tabular-nums text-text-muted">
+                <strong className="text-text-primary">{sessions}</strong> · {pct} %
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-bg-tertiary overflow-hidden">
+              <div className="h-full bg-gold rounded-full" style={{ width: `${pct}%` }} />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -125,6 +156,35 @@ export default function AnalyticsSection({ data }: { data: AnalyticsSummary }) {
                 <li key={r.referrer} className="flex items-center justify-between gap-2 text-sm">
                   <span className="text-text-primary text-xs truncate">{r.referrer}</span>
                   <span className="text-gold font-bold tabular-nums">{r.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {/* Tunnel de commande + provenance des ventes */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <div className="flex items-baseline justify-between mb-4">
+            <h3 className="text-sm font-bold text-text-primary">Où les visiteurs s&apos;arrêtent</h3>
+            <span className="text-text-muted-light text-xs">Visites · 30 jours</span>
+          </div>
+          <OrderFunnel steps={data.orderFunnel30d} />
+        </div>
+        <div className="bg-white border border-gray-200 rounded-xl p-5">
+          <div className="flex items-baseline justify-between mb-4">
+            <h3 className="text-sm font-bold text-text-primary">Commandes payées par provenance</h3>
+            <span className="text-text-muted-light text-xs">Édition {CURRENT_YEAR}</span>
+          </div>
+          {data.paidBySource.length === 0 ? (
+            <p className="text-text-muted-light text-xs">Aucune commande payée pour cette édition.</p>
+          ) : (
+            <ul className="space-y-2">
+              {data.paidBySource.slice(0, 10).map((s) => (
+                <li key={s.source} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-text-primary text-xs truncate">{s.source}</span>
+                  <span className="text-gold font-bold tabular-nums">{s.orders}</span>
                 </li>
               ))}
             </ul>

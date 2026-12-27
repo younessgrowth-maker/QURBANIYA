@@ -48,6 +48,9 @@ export interface Order {
   referral_broadcast_sent_at: string | null;
   // Broadcast WhatsApp parrainage (migration 0013)
   whatsapp_broadcast_sent_at: string | null;
+  // Provenance de la commande (migration 0032)
+  traffic_source: string | null;
+  traffic_campaign: string | null;
   // Rappel J-7 (migration 0016)
   aid_reminder_sent_at: string | null;
   // Multi-moutons par commande (migration 0018) : 1 à 5

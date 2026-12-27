@@ -5,12 +5,15 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { orderSchema, type OrderFormValues } from "@/lib/validations";
-import { User, Users, Heart, CreditCard, Check, X, Loader2 } from "lucide-react";
+import { User, Users, Heart, CreditCard, Check, X, Loader2, Gift } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
+import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
+import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
+import type { Intention } from "@/types";
 import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import {
   REFERRER_CREDIT_EUR,
@@ -76,53 +79,42 @@ function Field({ label, error, optional, hint, children, htmlFor }: {
 const inputClass =
   "w-full bg-bg-tertiary border border-gray-200 text-text-primary rounded-lg px-4 py-3.5 text-base placeholder:text-text-muted-light/60 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/50 transition-all duration-250 input-glow";
 
-/* ── Radio card ── */
-function RadioCard({ label, icon: Icon, description, selected, onSelect }: {
+/* ── Choix d'intention ── */
+const INTENTIONS: { value: Intention; label: string; icon: LucideIcon }[] = [
+  { value: "pour_moi", label: "Pour moi", icon: User },
+  { value: "famille", label: "Ma famille", icon: Users },
+  { value: "sadaqa", label: "En sadaqa", icon: Heart },
+];
+
+function IntentionCard({ label, icon: Icon, selected, onSelect }: {
   label: string;
   icon: LucideIcon;
-  description?: string;
   selected: boolean;
   onSelect: () => void;
 }) {
   return (
-    <motion.button
+    <button
       type="button"
       onClick={onSelect}
-      animate={selected ? { scale: [1, 1.015, 1] } : {}}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        "flex items-center gap-3 p-4 rounded-lg border-2 transition-all duration-250 text-left w-full hover:-translate-y-0.5 hover:shadow-soft",
+        "flex flex-col items-center justify-center gap-1.5 min-h-[76px] px-2 py-3 rounded-lg border-2 transition-all duration-250 text-center",
         selected
-          ? "border-gold bg-gold/5"
-          : "border-gray-200 bg-white hover:border-gold/30"
+          ? "border-gold bg-gold/5 text-gold"
+          : "border-gray-200 bg-white text-text-primary hover:border-gold/30"
       )}
       aria-pressed={selected}
     >
-      <div className={cn(
-        "w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0",
-        selected ? "bg-gold/20 text-gold" : "bg-bg-tertiary text-text-muted"
-      )}>
-        <Icon size={18} />
-      </div>
-      <div>
-        <span className={cn("font-semibold text-sm block", selected ? "text-gold" : "text-text-primary")}>
-          {label}
-        </span>
-        {description && <span className="text-text-muted-light text-xs">{description}</span>}
-      </div>
-      <div className={cn(
-        "ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0",
-        selected ? "border-gold" : "border-text-muted-light/30"
-      )}>
-        {selected && <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 500, damping: 15 }}
-          className="w-2.5 h-2.5 rounded-full bg-gold"
-        />}
-      </div>
-    </motion.button>
+      <Icon size={18} aria-hidden />
+      <span className="font-semibold text-sm leading-tight">{label}</span>
+    </button>
   );
+}
+
+/** Nom proposé d'office selon l'intention ; le client peut toujours le changer. */
+function suggestedNiyyah(intention: Intention, prenom: string, nom: string): string {
+  if (intention === "pour_moi") return prenom.trim();
+  if (intention === "famille" && nom.trim()) return `Famille ${nom.trim()}`;
+  return "";
 }
 
 export default function OrderForm() {
@@ -140,12 +132,19 @@ export default function OrderForm() {
   // disabled très vite, mais un useRef évite toute fenêtre de race entre clic
   // et passage en isSubmitting (et survit aux re-renders sans bouger).
   const inFlightRef = useRef(false);
+  // Retour de Stripe sans paiement : la saisie est restaurée et on l'explique.
+  const [paymentCancelled, setPaymentCancelled] = useState(false);
+  // Dernier nom proposé d'office : un nom tapé par le client n'est jamais écrasé.
+  const suggestedRef = useRef("");
+  const trackedStepsRef = useRef(new Set<string>());
   const {
     register,
     handleSubmit,
     watch,
     setValue,
     getValues,
+    reset,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<OrderFormValues>({
     resolver: zodResolver(orderSchema),
@@ -166,6 +165,56 @@ export default function OrderForm() {
   const notifyRecipient = watch("notify_recipient");
   const referralCode = watch("referred_by_code") || "";
   const email = watch("email") || "";
+  const prenom = watch("prenom") || "";
+  const nom = watch("nom") || "";
+  const firstIntention = sacrifices[0]?.intention ?? "pour_moi";
+
+  // Une étape n'est comptée qu'une fois par affichage du formulaire.
+  const trackStep = (event: "order_started" | "order_contact_done") => {
+    if (trackedStepsRef.current.has(event)) return;
+    trackedStepsRef.current.add(event);
+    track(event);
+  };
+
+  const trackContactDone = () => {
+    const v = getValues();
+    if (
+      v.prenom?.trim() &&
+      v.nom?.trim() &&
+      v.email?.includes("@") &&
+      (v.telephone?.match(/\d/g) ?? []).length >= 9
+    ) {
+      trackStep("order_contact_done");
+    }
+  };
+
+  // Propose le nom du premier sacrifice à partir de l'identité déjà saisie.
+  useEffect(() => {
+    const current = getValues("sacrifices.0.niyyah") ?? "";
+    if (current !== "" && current !== suggestedRef.current) return;
+    const next = suggestedNiyyah(firstIntention, prenom, nom);
+    suggestedRef.current = next;
+    if (next !== current) setValue("sacrifices.0.niyyah", next);
+    if (next) clearErrors("sacrifices.0.niyyah");
+  }, [prenom, nom, firstIntention, getValues, setValue, clearErrors]);
+
+  useEffect(() => {
+    const draft = readOrderDraft();
+    if (draft) reset(draft);
+    if (new URLSearchParams(window.location.search).get("paiement") === "annule") {
+      setPaymentCancelled(true);
+      track("payment_cancelled");
+    }
+    // Bouton « retour » depuis Stripe : le navigateur peut réafficher la page
+    // telle quelle, bloquée sur « Redirection en cours ».
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      inFlightRef.current = false;
+      setSubmitSuccess(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [reset]);
 
   // Synchronise atomiquement quantity ET la longueur de `sacrifices`.
   // Avant : un useEffect séparé étendait le tableau APRÈS le rendu de la
@@ -280,9 +329,11 @@ export default function OrderForm() {
       // incidence sur le prix : le serveur ne crée la commission qu'au
       // webhook si l'affilié est approuvé.
       const affiliateCode = readAffiliateCookie();
-      const payload = affiliateCode
-        ? { ...data, affiliate_code: affiliateCode }
-        : data;
+      const payload = {
+        ...data,
+        ...(affiliateCode ? { affiliate_code: affiliateCode } : {}),
+        traffic: readTrafficSource(),
+      };
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -291,11 +342,9 @@ export default function OrderForm() {
       const result = await res.json().catch(() => ({}));
       if (result.checkout_url) {
         track("payment_started", { payment_method: data.payment_method });
+        saveOrderDraft(data);
         setSubmitSuccess(true);
-        // Brief success animation before redirect
-        setTimeout(() => {
-          window.location.href = result.checkout_url;
-        }, 800);
+        window.location.href = result.checkout_url;
       } else {
         // L'API a refusé (inventaire plein, aid_closed, validation, etc.).
         // Avant : silent fail — l'utilisateur ne savait pas ce qui s'était
@@ -305,21 +354,41 @@ export default function OrderForm() {
         const message =
           typeof result?.error === "string" && result.error.length > 0
             ? result.error
-            : "Impossible de créer la commande pour le moment. Réessaie dans quelques instants ou contacte-nous.";
+            : "Impossible de créer la commande pour le moment. Réessayez dans quelques instants ou contactez-nous.";
+        track("order_error", { code: result?.code ?? `http_${res.status}` });
         setSubmitError({ code: result?.code, message });
         inFlightRef.current = false;
       }
     } catch {
+      track("order_error", { code: "network" });
       setSubmitError({
         message:
-          "Erreur réseau pendant l'envoi. Vérifie ta connexion et réessaie.",
+          "Erreur réseau pendant l'envoi. Vérifiez votre connexion et réessayez.",
       });
       inFlightRef.current = false;
     }
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+    <form
+      onSubmit={handleSubmit(onSubmit, (invalid) =>
+        // Noms des champs seulement, jamais ce qui a été saisi.
+        track("order_error", { code: "invalid", fields: Object.keys(invalid) })
+      )}
+      onFocusCapture={() => trackStep("order_started")}
+      onClickCapture={() => trackStep("order_started")}
+      onBlurCapture={trackContactDone}
+      className="space-y-8"
+    >
+      {paymentCancelled && !submitError && (
+        <div role="status" className="rounded-card border border-gold/30 bg-gold/5 p-4 text-sm">
+          <p className="font-bold text-text-primary mb-1">Votre paiement n&apos;a pas été effectué</p>
+          <p className="text-text-muted leading-relaxed">
+            Rien n&apos;a été débité. Vérifiez vos informations ci-dessous, puis reprenez quand vous
+            le souhaitez.
+          </p>
+        </div>
+      )}
 
       {/* ── Informations ── */}
       <div>
@@ -378,9 +447,7 @@ export default function OrderForm() {
           Nombre de sacrifices
         </h3>
         <p className="text-sm text-text-muted mb-5 leading-relaxed">
-          Un sacrifice par adulte du foyer est traditionnellement encouragé.
-          Vous pourrez préciser une intention différente pour chaque sacrifice
-          ci-dessous.
+          Chaque sacrifice a sa propre intention, son nom et sa vidéo.
         </p>
         {errors.quantity && (
           <p className="text-urgency text-sm mb-3">{errors.quantity.message}</p>
@@ -403,7 +470,7 @@ export default function OrderForm() {
                 key={pack.qty}
                 type="button"
                 onClick={() => setQuantity(pack.qty)}
-                className={`relative text-left rounded-xl p-4 transition-all duration-200 ${
+                className={`relative text-left rounded-xl p-3.5 transition-all duration-200 ${
                   selected
                     ? "bg-primary text-white shadow-glow-primary scale-[1.02] border-2 border-primary"
                     : pack.popular
@@ -423,18 +490,6 @@ export default function OrderForm() {
                     Le plus populaire
                   </span>
                 )}
-                <div className="text-2xl mb-2 leading-none" aria-hidden>
-                  {"🐑".repeat(Math.min(pack.qty, 3))}
-                  {pack.qty > 3 && (
-                    <span
-                      className={`text-sm font-bold align-middle ml-1 ${
-                        selected ? "text-white" : "text-text-muted"
-                      }`}
-                    >
-                      × {pack.qty}
-                    </span>
-                  )}
-                </div>
                 <div className="font-bold text-sm leading-tight">
                   {pack.title}
                 </div>
@@ -445,7 +500,7 @@ export default function OrderForm() {
                 >
                   {pack.subtitle}
                 </div>
-                <div className="mt-3 pt-2 border-t border-current/15">
+                <div className="mt-2 pt-2 border-t border-current/15">
                   <span className="text-lg font-black tabular-nums">
                     {pack.qty * PRICE_AMOUNT}€
                   </span>
@@ -539,39 +594,20 @@ export default function OrderForm() {
               {intentionError && (
                 <p className="text-urgency text-sm mb-3">{intentionError}</p>
               )}
-              <div className="space-y-2">
-                <RadioCard
-                  label="Pour moi"
-                  icon={User}
-                  selected={blockIntention === "pour_moi"}
-                  onSelect={() =>
-                    setValue(`sacrifices.${idx}.intention`, "pour_moi", {
-                      shouldValidate: true,
-                    })
-                  }
-                />
-                <RadioCard
-                  label="Pour ma famille"
-                  icon={Users}
-                  description="Épouse, parents, enfants..."
-                  selected={blockIntention === "famille"}
-                  onSelect={() =>
-                    setValue(`sacrifices.${idx}.intention`, "famille", {
-                      shouldValidate: true,
-                    })
-                  }
-                />
-                <RadioCard
-                  label="En sadaqa"
-                  icon={Heart}
-                  description="Pour un proche décédé ou vivant"
-                  selected={blockIntention === "sadaqa"}
-                  onSelect={() =>
-                    setValue(`sacrifices.${idx}.intention`, "sadaqa", {
-                      shouldValidate: true,
-                    })
-                  }
-                />
+              <div className="grid grid-cols-3 gap-2">
+                {INTENTIONS.map((option) => (
+                  <IntentionCard
+                    key={option.value}
+                    label={option.label}
+                    icon={option.icon}
+                    selected={blockIntention === option.value}
+                    onSelect={() =>
+                      setValue(`sacrifices.${idx}.intention`, option.value, {
+                        shouldValidate: true,
+                      })
+                    }
+                  />
+                ))}
               </div>
             </div>
 
@@ -579,17 +615,13 @@ export default function OrderForm() {
             <Field
               label={
                 blockIntention === "famille"
-                  ? "Nom de famille pour ce sacrifice"
+                  ? "Nom prononcé pour votre famille"
                   : blockIntention === "sadaqa"
-                  ? "Prénom du bénéficiaire"
-                  : "Prénom pour ce sacrifice"
+                  ? "Prénom du proche, vivant ou défunt"
+                  : "Prénom prononcé lors du sacrifice"
               }
               error={niyyahError}
-              hint={
-                blockIntention === "famille"
-                  ? "Ce nom de famille sera mentionné lors du sacrifice"
-                  : "Ce prénom sera mentionné lors du sacrifice"
-              }
+              hint="Le sacrifice est accompli à ce nom. Modifiez-le si besoin."
               htmlFor={`form-niyyah-${idx}`}
             >
               <input
@@ -599,7 +631,7 @@ export default function OrderForm() {
                 className={inputClass}
                 placeholder={
                   blockIntention === "famille"
-                    ? "Ex : Famille Mrabet"
+                    ? "Ex : Famille Ben Ali"
                     : blockIntention === "sadaqa"
                     ? "Prénom du proche / défunt"
                     : "Votre prénom"
@@ -612,27 +644,26 @@ export default function OrderForm() {
 
       {/* ── Mode cadeau ── */}
       <div>
-        <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-5">
-          Mode
-        </h3>
-        <div className="flex rounded-lg border-2 border-gray-200 overflow-hidden mb-4">
-          <button
-            type="button"
-            onClick={() => setValue("is_gift", false)}
-            className={`flex-1 py-3 text-sm font-semibold font-inter transition-all ${!isGift ? "bg-primary text-white" : "bg-white text-text-muted hover:bg-gray-50"}`}
-            aria-pressed={!isGift}
-          >
-            Pour moi
-          </button>
-          <button
-            type="button"
-            onClick={() => setValue("is_gift", true)}
-            className={`flex-1 py-3 text-sm font-semibold font-inter transition-all ${isGift ? "bg-primary text-white" : "bg-white text-text-muted hover:bg-gray-50"}`}
-            aria-pressed={!!isGift}
-          >
-            🎁 Offrir à un proche
-          </button>
-        </div>
+        <label className="flex items-center gap-3 p-4 mb-4 rounded-lg border border-gray-200 bg-white cursor-pointer hover:border-gold/30 transition-colors">
+          <input
+            type="checkbox"
+            checked={!!isGift}
+            onChange={(e) => {
+              setValue("is_gift", e.target.checked);
+              if (!e.target.checked) {
+                // Un champ masqué ne doit pas bloquer l'envoi.
+                setValue("notify_recipient", false);
+                setValue("recipient_email", "");
+              }
+            }}
+            className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
+          />
+          <Gift size={18} className="text-gold flex-shrink-0" aria-hidden />
+          <span className="text-sm">
+            <span className="font-semibold text-text-primary block">J&apos;offre ce sacrifice en cadeau</span>
+            <span className="text-text-muted-light text-xs">Ajoutez un message et prévenez votre proche par email</span>
+          </span>
+        </label>
 
         {isGift && (
           <motion.div
@@ -763,7 +794,7 @@ export default function OrderForm() {
           <div>
             <span className="font-semibold text-sm block text-gold">Carte bancaire</span>
             <span className="text-text-muted-light text-xs">
-              Visa, Mastercard — paiement sécurisé via Stripe
+              Visa, Mastercard ou Apple Pay, via Stripe
             </span>
           </div>
         </div>

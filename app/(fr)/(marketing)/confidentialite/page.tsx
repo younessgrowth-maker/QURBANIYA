@@ -13,7 +13,7 @@ export default function ConfidentialitePage() {
   return (
     <LegalPage
       title="Politique de confidentialité"
-      updatedAt="17 décembre 2026"
+      updatedAt="27 décembre 2026"
     >
       <p>
         La présente politique de confidentialité décrit la manière dont
@@ -44,8 +44,7 @@ export default function ConfidentialitePage() {
           nom duquel le sacrifice est accompli) ;
         </li>
         <li>
-          <strong>Contact :</strong> adresse email, numéro de téléphone
-          (facultatif), ville (facultative) ;
+          <strong>Contact :</strong> adresse email, numéro de téléphone ;
         </li>
         <li>
           <strong>Liste d&apos;attente :</strong> prénom, adresse email et
@@ -54,7 +53,8 @@ export default function ConfidentialitePage() {
         </li>
         <li>
           <strong>Transaction :</strong> identifiant de session Stripe, moyen
-          de paiement, statut de paiement, montant (les informations bancaires
+          de paiement, statut de paiement, montant, canal par lequel vous avez
+          découvert le site (moteur de recherche, réseau social, publicité) (les informations bancaires
           complètes ne transitent jamais par nos serveurs — elles sont gérées
           directement par Stripe) ;
         </li>
@@ -203,6 +203,12 @@ export default function ConfidentialitePage() {
         données du site), et Vercel Analytics, fourni par notre hébergeur,
         qui produit des statistiques agrégées de fréquentation et de
         performance.
+      </p>
+      <p>
+        Le temps de votre visite, votre navigateur garde aussi le canal par
+        lequel vous êtes arrivé(e) et, si vous partez payer, le contenu de votre
+        formulaire de commande, afin de ne pas avoir à le ressaisir. Ces éléments
+        disparaissent à la fermeture de l&apos;onglet.
       </p>
       <p>
         Vous pouvez configurer votre navigateur pour refuser les cookies ou

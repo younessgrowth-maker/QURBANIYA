@@ -11,7 +11,11 @@ import { CURRENT_YEAR, isOrderingOpen } from "@/lib/constants";
 // - Cherche les orders payment_status='pending' créés entre 1h et 24h
 //   (avant 1h : laisse au client le temps de payer ; au-delà de 24h la
 //   session Stripe est expirée et `session.status !== "open"` filtre).
-// - Envoie un seul email de relance par commande (reminder_sent_at).
+// - Passe une fois par heure de 6 h à 20 h UTC (8 h à 22 h en France l'été) :
+//   une entrée par heure dans vercel.json, chacune quotidienne, car l'offre
+//   Hobby refuse un cron qui tourne plusieurs fois par jour.
+// - Envoie un seul email de relance par commande (reminder_sent_at), et un seul
+//   par client et par 24 h s'il a commencé plusieurs commandes.
 // - Récupère l'URL Stripe Checkout encore valide pour repasser direct au paiement.
 //
 // Sécurisé par le header Authorization: Bearer $CRON_SECRET (Vercel Cron
@@ -69,7 +73,9 @@ export const GET = withCronAlert("abandoned-cart", async (req: NextRequest) => {
     .eq("season", CURRENT_YEAR)
     .is("reminder_sent_at", null)
     .lte("created_at", oneHourAgo)
-    .gte("created_at", twentyFourHoursAgo);
+    .gte("created_at", twentyFourHoursAgo)
+    // La plus récente d'abord : c'est celle que le client a voulu payer.
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("[cron/abandoned-cart] DB query failed:", error);
@@ -131,6 +137,19 @@ export const GET = withCronAlert("abandoned-cart", async (req: NextRequest) => {
           })
           .eq("id", order.id)
           .eq("payment_status", "pending");
+        skipped++;
+        continue;
+      }
+
+      const { data: alreadyReminded } = await supabase
+        .from("orders")
+        .select("id")
+        .ilike("email", escapeLike(order.email))
+        .eq("season", order.season ?? CURRENT_YEAR)
+        .gte("reminder_sent_at", twentyFourHoursAgo)
+        .limit(1)
+        .maybeSingle();
+      if (alreadyReminded) {
         skipped++;
         continue;
       }
