@@ -17,7 +17,7 @@ function contentSecurityPolicy({ admin = false } = {}) {
     }`,
     ...(admin ? ["worker-src 'self' blob:"] : []),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://smhpeolksotaabdnfcxf.supabase.co https://images.unsplash.com",
+    "img-src 'self' data: blob: https://smhpeolksotaabdnfcxf.supabase.co",
     "media-src 'self' https://smhpeolksotaabdnfcxf.supabase.co",
     "font-src 'self' data:",
     `connect-src 'self' https://smhpeolksotaabdnfcxf.supabase.co https://va.vercel-scripts.com${
@@ -41,12 +41,6 @@ const nextConfig = {
   // racine par langue.
   experimental: { globalNotFound: true },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
     formats: ["image/avif", "image/webp"],
   },
   async redirects() {

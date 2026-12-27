@@ -7,7 +7,7 @@ import { Lock, Zap, ArrowDown, Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
-import { getUrgencyMessage, AID_MONTH_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { getUrgencyMessage, AID_MONTH_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 interface HeroProps {
@@ -28,7 +28,8 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: easeOutExpo } },
 };
 
-const HERO_IMAGE = "https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=1600&q=80";
+// Photo prise par l'équipe : distribution de la viande, Aïd 2026.
+const HERO_IMAGE = "/images/distribution-aid-2026.jpg";
 
 export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
   const { phase, isWaitlist, waitlistYear } = useInventory();
@@ -39,12 +40,15 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
       <section className="relative min-h-[92vh] flex items-center overflow-hidden">
         <Image
           src={HERO_IMAGE}
-          alt={`Mouton pour le sacrifice de l'Aïd al-Adha ${AID_YEAR} — Qurbaniya`}
+          alt="Familles réunies pour la distribution de la viande de l'Aïd 2026 à Madagascar"
           fill
           className="object-cover"
           priority
           sizes="100vw"
-          style={{ filter: "brightness(0.92) saturate(1.08) contrast(1.05)" }}
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/85 via-black/65 to-black/45 md:to-black/20"
+          aria-hidden="true"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-5 py-20 md:py-32 lg:py-40 w-full">
@@ -97,7 +101,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
               className="text-white text-lg md:text-xl font-light leading-relaxed max-w-lg mb-8"
               style={{ textShadow: "0 2px 18px rgba(0,0,0,0.65), 0 1px 3px rgba(0,0,0,0.45)" }}
             >
-              Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp.
+              Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. {PRICE_AMOUNT}&nbsp;€ tout compris, viande distribuée aux familles.
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-8">
@@ -151,6 +155,9 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
           </motion.div>
         </div>
 
+        <p className="absolute bottom-3 right-4 z-10 text-white/75 text-[11px]">
+          Distribution de l&apos;Aïd 2026, Madagascar
+        </p>
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.5, repeat: Infinity }} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30">
           <ArrowDown size={20} />
         </motion.div>

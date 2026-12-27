@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SERVICE_SINCE_YEAR } from "@/lib/constants";
 
 export const orderSchema = z
   .object({
@@ -145,7 +146,7 @@ export const reviewSchema = z.object({
   year: z
     .number()
     .int()
-    .min(2022)
+    .min(SERVICE_SINCE_YEAR)
     .max(2030)
     .optional(),
   // Honeypot anti-spam — doit rester vide

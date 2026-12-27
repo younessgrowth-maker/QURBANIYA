@@ -19,10 +19,11 @@ export const STATS = {
   rating: 5.0,              // = moyenne réelle Google (cf. lib/google-reviews)
 } as const;
 
-// Année de lancement du service. Seule mention d'ancienneté autorisée sur le
+// Première édition de Qurbaniya (avant 2025, c'était une autre organisation :
+// ne pas s'en prévaloir). Seule mention d'ancienneté autorisée sur le
 // site : « depuis {SERVICE_SINCE_YEAR} » (pas de « X ans », qui devient faux
 // chaque année, ni de taux de satisfaction non mesuré).
-export const SERVICE_SINCE_YEAR = 2022;
+export const SERVICE_SINCE_YEAR = 2025;
 
 // ═══ ÉDITION EN COURS — les seules valeurs à changer chaque année ═══════
 // Tout le reste (libellés de dates, année affichée, JSON-LD, emails,
