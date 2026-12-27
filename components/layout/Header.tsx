@@ -13,7 +13,7 @@ import { getUrgencyMessage, isBeforeOpening, PRICE_AMOUNT } from "@/lib/constant
 import { LOCALE_CONFIG } from "@/lib/i18n";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
-const SECTION_IDS = ["comment-ca-marche", "temoignages", "faq"];
+const SECTION_IDS = ["comment-ca-marche", "avis-google", "faq"];
 
 function ScrollProgress() {
   const { scrollYProgress } = useScroll();

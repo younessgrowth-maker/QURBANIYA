@@ -65,7 +65,7 @@ export const UI: Record<Locale, UiStrings> = {
   fr: {
     nav: [
       { label: "Comment ça marche", href: "#comment-ca-marche" },
-      { label: "Témoignages", href: "#temoignages" },
+      { label: "Avis", href: "#avis-google" },
       { label: "Nos actions", href: "/impact" },
       { label: "Blog", href: "/blog" },
       { label: "FAQ", href: "#faq" },

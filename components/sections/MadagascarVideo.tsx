@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Play, MapPin } from "lucide-react";
 
@@ -79,6 +80,11 @@ export default function MadagascarVideo() {
             />
           )}
         </motion.div>
+        <p className="text-center mt-5">
+          <Link href="/impact" className="text-gold-dark font-semibold hover:underline">
+            Voir la distribution de la viande aux familles
+          </Link>
+        </p>
       </div>
     </section>
   );

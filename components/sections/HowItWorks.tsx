@@ -30,14 +30,14 @@ const steps: Step[] = [
   {
     num: "03",
     icon: Video,
-    title: "LE JOUR J",
+    title: "LE SACRIFICE",
     details: ["Sacrifice conforme à la Sunnah", "Par notre cheikh diplômé", "Filmé en votre nom"],
   },
   {
     num: "04",
     icon: Mail,
     title: "VOUS RECEVEZ",
-    details: ["Vidéo nominative", "Certificat de sacrifice", "Envoyés par WhatsApp"],
+    details: ["Vidéo nominative", "Au nom que vous avez indiqué", "Envoyée par WhatsApp"],
   },
 ];
 

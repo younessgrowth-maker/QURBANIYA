@@ -265,9 +265,7 @@ export default function OrderForm() {
     }
   }, [quantity, getValues, setValue]);
 
-  // Pré-remplissage `quantity` depuis l'URL (?qty=N) — propagation depuis
-  // l'ImpactCalculator de la home pour éviter à l'utilisateur de re-sélectionner
-  // le nombre de moutons qu'il vient juste de choisir. Borne 1-5 pour suivre le schema.
+  // Pré-remplissage `quantity` depuis l'URL (?qty=N), borné à 1-5 comme le schéma.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);

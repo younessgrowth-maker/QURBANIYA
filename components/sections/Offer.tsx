@@ -11,7 +11,7 @@ import { useInventory } from "@/components/providers/InventoryProvider";
 
 const inclusions = [
   "Mouton sélectionné conforme aux critères islamiques",
-  "Sacrifice effectué par notre cheikh le jour de l'Aïd",
+  "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd",
   "Preuve vidéo nominative envoyée par WhatsApp",
   "Distribution de la viande aux familles dans le besoin",
   "Reçu numérique de votre sacrifice",

@@ -10,10 +10,10 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { reviewSchema, type ReviewFormValues } from "@/lib/validations";
 import { cn } from "@/lib/utils";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, SERVICE_SINCE_YEAR } from "@/lib/constants";
 
-// Éditions proposées dans le formulaire d'avis : de l'édition en cours à 2022.
-const REVIEW_YEARS = Array.from({ length: CURRENT_YEAR - 2022 + 1 }, (_, i) => CURRENT_YEAR - i);
+// Éditions proposées dans le formulaire d'avis : de l'édition en cours à la première.
+const REVIEW_YEARS = Array.from({ length: CURRENT_YEAR - SERVICE_SINCE_YEAR + 1 }, (_, i) => CURRENT_YEAR - i);
 
 // text-base (16px) — anti zoom auto iOS Safari sur tap input.
 const inputClass =
