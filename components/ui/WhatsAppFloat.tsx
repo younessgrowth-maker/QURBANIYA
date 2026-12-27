@@ -16,6 +16,7 @@ import { whatsappUrl } from "@/lib/constants";
 const PAGES_WITH_OWN_BUTTON = [
   "/",
   "/impact",
+  "/qui-sommes-nous",
   "/cgv",
   "/confidentialite",
   "/mentions-legales",

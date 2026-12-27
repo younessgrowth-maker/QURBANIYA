@@ -68,6 +68,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${baseUrl}/qui-sommes-nous`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
       url: `${baseUrl}/impact`,
       changeFrequency: "monthly",
       priority: 0.6,

@@ -302,7 +302,7 @@ export function getUrgencyMessage(
       daysUntilAid,
       short: `Plus que ${daysUntilAid} jours avant l'Aïd`,
       long:
-        "L'Aïd approche : réservez dès maintenant pour garantir votre sacrifice et recevoir votre preuve vidéo le jour J.",
+        "L'Aïd approche : réservez dès maintenant pour garantir votre sacrifice et recevoir votre preuve vidéo.",
     };
   }
   if (daysUntilAid <= 60) {

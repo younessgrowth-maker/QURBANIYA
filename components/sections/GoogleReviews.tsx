@@ -1,6 +1,7 @@
 import { Star, ExternalLink, ArrowRight } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import {
+  GOOGLE_PROFILE_URL,
   GOOGLE_REVIEWS_URL,
   getAverageRating,
   getFeaturedReviews,
@@ -188,7 +189,7 @@ export default function GoogleReviews() {
         {/* CTAs : voir tous + laisser un avis */}
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">
           <a
-            href={GOOGLE_REVIEWS_URL}
+            href={GOOGLE_PROFILE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-white border-2 border-gray-200 hover:border-gold/40 text-text-primary font-semibold px-5 py-3 rounded-xl transition-colors"

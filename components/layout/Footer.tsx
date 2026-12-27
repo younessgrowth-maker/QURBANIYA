@@ -36,6 +36,7 @@ export default function Footer() {
   const links = [
     { label: ui.footer.order, href: "/commander" },
     { label: ui.account, href: "/mes-commandes" },
+    ...(locale === "fr" ? [{ label: "Qui sommes-nous", href: "/qui-sommes-nous" }] : []),
     { label: "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
     { label: ui.footer.blog, href: locale === "fr" ? "/blog" : `${homeHref}/blog` },
     { label: ui.footer.contact, href: "mailto:support@qurbaniya.fr" },

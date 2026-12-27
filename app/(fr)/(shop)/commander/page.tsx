@@ -238,6 +238,11 @@ export default async function CommanderPage() {
           {open && (
             <section className="mt-16" aria-label="Avis de nos clients">
               <CommanderTrustStrip />
+              <p className="text-center text-sm">
+                <Link href="/qui-sommes-nous" className="text-gold hover:underline font-semibold">
+                  Qui sommes-nous, et comment vérifier votre sacrifice&nbsp;?
+                </Link>
+              </p>
             </section>
           )}
 
