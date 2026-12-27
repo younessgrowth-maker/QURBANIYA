@@ -4,14 +4,27 @@ import {
   AID_DATE_ISO,
   TASHRIQ_END_ISO,
   PRICE_AMOUNT,
+  WHATSAPP_NUMBER,
 } from "@/lib/constants";
 import { FAQS } from "@/lib/faq";
+import { LEGAL } from "@/lib/legal";
 
 export function OrganizationJsonLd() {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Qurbaniya",
+    name: LEGAL.nomCommercial,
+    legalName: LEGAL.raisonSociale,
+    identifier: { "@type": "PropertyValue", propertyID: "SIREN", value: LEGAL.siren },
+    vatID: LEGAL.tvaIntracom,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: LEGAL.siegeSocial.voie,
+      postalCode: LEGAL.siegeSocial.codePostal,
+      addressLocality: LEGAL.siegeSocial.ville,
+      addressCountry: "FR",
+    },
+    sameAs: ["https://instagram.com/qurbaniya", "https://tiktok.com/@qurbaniya"],
     url: "https://qurbaniya.fr",
     logo: "https://qurbaniya.fr/logos/qurbaniya-logo-dark.svg",
     description:
@@ -19,6 +32,8 @@ export function OrganizationJsonLd() {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
+      email: LEGAL.email,
+      telephone: `+${WHATSAPP_NUMBER}`,
       availableLanguage: ["French", "Arabic"],
     },
     areaServed: {

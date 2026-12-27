@@ -5,7 +5,7 @@ import { LEGAL } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Mentions légales — Qurbaniya",
   description: "Informations légales du site Qurbaniya.",
-  robots: { index: false, follow: false },
+  alternates: { canonical: "https://qurbaniya.fr/mentions-legales" },
 };
 
 export default function MentionsLegalesPage() {

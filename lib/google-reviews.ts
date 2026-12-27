@@ -31,6 +31,8 @@ export interface GoogleReview {
   featured?: boolean;
 }
 
+/** Fiche Google, pour lire les avis (GOOGLE_REVIEWS_URL ouvre la rédaction d'un avis). */
+export const GOOGLE_PROFILE_URL = "https://g.page/r/CQT3MFQZ9CcfEBM";
 export const GOOGLE_REVIEWS_URL = "https://g.page/r/CQT3MFQZ9CcfEBM/review";
 
 export const GOOGLE_REVIEWS: GoogleReview[] = [

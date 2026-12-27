@@ -35,7 +35,7 @@ const pillars: Pillar[] = [
   {
     icon: Video,
     title: "TRAÇABLE",
-    text: "Vous recevez la preuve vidéo nominative par WhatsApp le jour J.",
+    text: "Vous recevez la preuve vidéo nominative par WhatsApp une fois le sacrifice accompli.",
   },
 ];
 

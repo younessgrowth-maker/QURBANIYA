@@ -46,7 +46,7 @@ Tout le reste en est dérivé : libellés de dates, année affichée, emails, Wh
 ```
 app/
   (fr)/             Layout racine français ; contient tous les dossiers ci-dessous sauf api/, auth/ et en/ es/ ar/ tr/
-  (marketing)/      Accueil, /impact, /cgv, /confidentialite, /mentions-legales
+  (marketing)/      Accueil, /impact, /qui-sommes-nous, /cgv, /confidentialite, /mentions-legales
   (shop)/           /commander, /confirmation, /ma-commande/[orderId], /ma-video
   (account)/        /login (magic link), /mes-commandes
   admin/            Dashboard (sélecteur d'édition ?saison=), analytics, vidéos, avis, liste d'attente
