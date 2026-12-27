@@ -48,7 +48,7 @@ export default function QuiSommesNousPage() {
   const rating = getAverageRating().toFixed(1).replace(".", ",");
 
   return (
-    <main className="bg-bg-primary pt-24 pb-16 px-4">
+    <main className="bg-bg-primary pt-36 pb-16 px-4">
       <BreadcrumbJsonLd
         items={[
           { name: "Accueil", url: "https://qurbaniya.fr" },

@@ -10,7 +10,7 @@ interface LegalPageProps {
 export default function LegalPage({ title, updatedAt, children }: LegalPageProps) {
   return (
     <article className="bg-bg-primary">
-      <div className="max-w-3xl mx-auto px-4 py-16 md:py-24">
+      <div className="max-w-3xl mx-auto px-4 pt-36 pb-16">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-primary transition-colors mb-8"
