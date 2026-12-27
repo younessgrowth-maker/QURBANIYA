@@ -19,6 +19,7 @@ import {
 import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
 import { orderRef } from "@/lib/utils";
+import { clearOrderDraft } from "@/lib/order-draft";
 import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
 import type { Intention, PaymentMethod, PaymentStatus } from "@/types";
 
@@ -57,6 +58,7 @@ export default function ConfirmationPage() {
 }
 
 function ConfirmationContent() {
+  useEffect(() => clearOrderDraft(), []);
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
   const orderId = searchParams.get("order_id");

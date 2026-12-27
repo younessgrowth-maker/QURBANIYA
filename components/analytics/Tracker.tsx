@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { track } from "@/lib/track";
+import { rememberTrafficSource } from "@/lib/traffic-source";
 
 /**
  * Tracker global — fire automatically une page_view à chaque navigation.
@@ -20,6 +21,8 @@ export default function Tracker() {
     const key = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
     if (lastTracked.current === key) return;
     lastTracked.current = key;
+
+    rememberTrafficSource();
 
     track("page_view");
   }, [pathname, searchParams]);
