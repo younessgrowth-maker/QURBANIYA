@@ -792,7 +792,7 @@ export default function OrderForm() {
           <div>
             <span className="font-semibold text-sm block text-gold">Carte bancaire</span>
             <span className="text-text-muted-light text-xs">
-              Visa, Mastercard ou Apple Pay, via Stripe
+              Visa, Mastercard, Apple Pay ou Google Pay, via Stripe
             </span>
           </div>
         </div>

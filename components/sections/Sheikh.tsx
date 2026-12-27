@@ -50,7 +50,7 @@ export default function Sheikh() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3, duration: 0.4 }}
-              className="absolute -bottom-4 left-1/2 -translate-x-1/2"
+              className="absolute -bottom-4 inset-x-0 flex justify-center"
             >
               <div className="flex items-center gap-2 bg-bg-primary border border-emerald rounded-full px-5 py-2.5 shadow-lg">
                 <Check size={14} className="text-emerald" strokeWidth={3} />
