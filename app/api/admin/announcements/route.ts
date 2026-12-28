@@ -2,22 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerSupabaseClient, createServiceRoleClient } from "@/lib/supabase/server";
 import { isAdminEmail } from "@/lib/admin";
-import { openingAnnouncementEmail, sendOpeningAnnouncement } from "@/lib/resend";
+import { announcementEmail, sendAnnouncement } from "@/lib/resend";
 import {
-  OPENING_CAMPAIGN,
+  ANNOUNCEMENT_KINDS,
+  campaignKey,
+  getAnnouncementsStatus,
   getAudienceStatus,
-  getOpeningAnnouncementStatus,
   getOpeningState,
-  type Audience,
-} from "@/lib/opening-announcement";
+  isInSendWindow,
+} from "@/lib/announcements";
 
-// Annonce d'ouverture de l'édition en cours (admin uniquement).
-//   GET  → état des deux publics (à envoyer, déjà envoyés, désinscrits)
-//   GET ?preview=waitlist|clients → le message tel qu'il sera reçu (HTML)
-//   POST → { audience, mode: "test" }  envoie un seul email à l'admin connecté
-//          { audience, mode: "send" }  envoie un lot, à rappeler tant qu'il reste
-// L'envoi réel est refusé tant que les réservations ne sont pas ouvertes :
-// on n'annonce pas une ouverture qui n'a pas eu lieu.
+// Annonce d'ouverture et rappels de l'édition en cours (admin uniquement).
+//   GET  → pour chaque message, état des deux publics et ventes obtenues
+//   GET ?kind=…&preview=waitlist|clients → le message tel qu'il sera reçu (HTML)
+//   POST → { kind, audience, mode: "test" }  envoie un seul email à l'admin connecté
+//          { kind, audience, mode: "send" }  envoie un lot, à rappeler tant qu'il reste
+// L'envoi réel est refusé si les réservations ne sont pas ouvertes, ou si le
+// rappel est hors de sa période (cf. lib/announcements).
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -26,7 +27,10 @@ const BATCH_SIZE = 25;
 // Resend accepte 2 requêtes par seconde.
 const DELAY_MS = 550;
 
+const kindSchema = z.enum(ANNOUNCEMENT_KINDS);
+
 const schema = z.object({
+  kind: kindSchema,
   audience: z.enum(["waitlist", "clients"]),
   mode: z.enum(["test", "send"]),
 });
@@ -47,8 +51,13 @@ export async function GET(req: NextRequest) {
 
   const preview = req.nextUrl.searchParams.get("preview");
   if (preview === "waitlist" || preview === "clients") {
+    const kind = kindSchema.safeParse(req.nextUrl.searchParams.get("kind"));
+    if (!kind.success) {
+      return NextResponse.json({ error: "Invalid kind" }, { status: 400 });
+    }
     const { totalSlots } = await getOpeningState();
-    const { html } = openingAnnouncementEmail({
+    const { html } = announcementEmail({
+      kind: kind.data,
       email: user.email,
       prenom: "Prénom",
       audience: preview,
@@ -61,7 +70,7 @@ export async function GET(req: NextRequest) {
 
   const supabase = createServiceRoleClient();
   try {
-    return NextResponse.json(await getOpeningAnnouncementStatus(supabase));
+    return NextResponse.json(await getAnnouncementsStatus(supabase));
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     return NextResponse.json({ error: msg }, { status: 500 });
@@ -78,12 +87,14 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
-  const audience: Audience = parsed.data.audience;
+  const { kind, audience } = parsed.data;
+  const campaign = campaignKey(kind);
   const { open, totalSlots } = await getOpeningState();
 
   if (parsed.data.mode === "test") {
     try {
-      const result = await sendOpeningAnnouncement({
+      const result = await sendAnnouncement({
+        kind,
         email: user.email,
         prenom: "",
         audience,
@@ -104,7 +115,13 @@ export async function POST(req: NextRequest) {
 
   if (!open) {
     return NextResponse.json(
-      { error: "Les réservations ne sont pas ouvertes : l'annonce ne peut pas partir." },
+      { error: "Les réservations ne sont pas ouvertes : le message ne peut pas partir." },
+      { status: 409 }
+    );
+  }
+  if (!isInSendWindow(kind)) {
+    return NextResponse.json(
+      { error: "Ce rappel est hors de sa période d'envoi." },
       { status: 409 }
     );
   }
@@ -112,7 +129,7 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceRoleClient();
   let status;
   try {
-    status = await getAudienceStatus(supabase, audience);
+    status = await getAudienceStatus(supabase, kind, audience);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     return NextResponse.json({ error: msg }, { status: 500 });
@@ -129,7 +146,7 @@ export async function POST(req: NextRequest) {
     // Réservation AVANT l'envoi : la clé primaire empêche un double envoi si
     // deux lots tournent en même temps.
     const { error: reserveError } = await supabase.from("announcement_sends").insert({
-      campaign: OPENING_CAMPAIGN,
+      campaign,
       email: recipient.email,
       audience,
     });
@@ -141,13 +158,13 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-      const result = await sendOpeningAnnouncement({ ...recipient, audience, totalSlots });
+      const result = await sendAnnouncement({ ...recipient, kind, audience, totalSlots });
       if (!result) {
         // Désinscrit entre-temps : on libère la réservation.
         await supabase
           .from("announcement_sends")
           .delete()
-          .eq("campaign", OPENING_CAMPAIGN)
+          .eq("campaign", campaign)
           .eq("email", recipient.email);
         skipped += 1;
         continue;
@@ -165,7 +182,7 @@ export async function POST(req: NextRequest) {
       await supabase
         .from("announcement_sends")
         .delete()
-        .eq("campaign", OPENING_CAMPAIGN)
+        .eq("campaign", campaign)
         .eq("email", recipient.email);
       failures.push(e instanceof Error ? e.message : String(e));
     }

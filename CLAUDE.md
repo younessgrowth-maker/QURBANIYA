@@ -35,7 +35,7 @@
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Blog : les pages à adresse permanente (`/blog/prix-mouton-aid`) se mettent à jour sur place, sans créer de nouvelle URL. Relever de nouveaux prix sourcés et changer la date de mise à jour. Pages de dates (`/blog/date-aid-al-adha`, `/blog/tabaski`, `/blog/jour-arafat`) : elles suivent `lib/constants.ts` ; relire les passages propres à l'année, et remplacer « prévu » par « confirmé » quand la date officielle est annoncée. Les versions traduites (en, es, ar, tr) reprennent les mêmes faits dans `components/blog/guides/<langue>.ts` : modifier les deux ensemble. Les textes du menu, du pied de page et des formulaires sont dans `lib/ui-strings.ts`.
 5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer le bloc.
-6. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes). L'envoi est bloqué tant que les réservations sont fermées.
+6. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes), puis les rappels J-30, J-10 et J-3 depuis le même écran. L'envoi est bloqué tant que les réservations sont fermées, et chaque rappel hors de sa période (`lib/announcements.ts`).
 
 Tout le reste en est dérivé : libellés de dates, année affichée, emails, WhatsApp, référence de commande, JSON-LD, pages villes, landings traduites.
 
@@ -72,7 +72,7 @@ lib/
   resend.ts           Emails (les échecs d'envoi lèvent une erreur)
   whatsapp.ts         Messages WhatsApp (Whapi)
   referral.ts, self-promo.ts   Avoir des parrains 2026 (seule remise restante)
-  opening-announcement.ts      Annonce d'ouverture : destinataires, anti-doublon (table announcement_sends)
+  announcements.ts    Annonce d'ouverture et rappels J-30, J-10, J-3 : destinataires, périodes d'envoi, anti-doublon (table announcement_sends)
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
