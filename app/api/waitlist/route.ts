@@ -5,6 +5,7 @@ import { CURRENT_YEAR } from "@/lib/constants";
 import { getBookingPhase, waitlistYear } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 import { escapeLike } from "@/lib/utils";
+import { cleanSourceValue } from "@/lib/traffic-source";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -69,6 +70,8 @@ export async function POST(req: Request) {
       email: data.email,
       telephone: data.telephone ?? null,
       source: data.source ?? "commander",
+      traffic_source: cleanSourceValue(body?.traffic?.source),
+      traffic_campaign: cleanSourceValue(body?.traffic?.campaign),
     });
 
     if (error) {

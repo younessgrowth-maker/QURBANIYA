@@ -22,6 +22,8 @@ type WaitlistRow = {
   telephone: string | null;
   year: number;
   source: string | null;
+  traffic_source: string | null;
+  traffic_campaign: string | null;
   created_at: string;
 };
 
@@ -37,6 +39,7 @@ export default async function AdminWaitlistPage() {
   const list = (rows ?? []) as WaitlistRow[];
   const targetYear = waitlistYearLabel(getBookingPhase(await getInventory(CURRENT_YEAR)));
   const announcements = await getAnnouncementsStatus(supabase).catch(() => null);
+  const bySource = countBySource(list.filter((r) => String(r.year) === targetYear));
   const withPhone = list.filter((r) => r.telephone && r.telephone.trim().length > 5);
 
   return (
@@ -72,6 +75,23 @@ export default async function AdminWaitlistPage() {
           />
         </div>
 
+        {/* Provenance */}
+        {bySource.length > 0 && (
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-soft p-5 mb-8">
+            <h2 className="font-bold text-text-primary mb-3">
+              D&apos;où viennent les inscrits {targetYear}
+            </h2>
+            <ul className="divide-y divide-gray-100 text-sm">
+              {bySource.map(({ label, count }) => (
+                <li key={label} className="flex justify-between gap-4 py-2">
+                  <span className="text-text-primary">{label}</span>
+                  <span className="font-bold text-text-primary">{count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Export CSV */}
         <div className="flex justify-end mb-4">
           <Link
@@ -102,7 +122,8 @@ export default async function AdminWaitlistPage() {
                     <th className="px-4 py-3 text-left">Prénom</th>
                     <th className="px-4 py-3 text-left">Email</th>
                     <th className="px-4 py-3 text-left">Téléphone</th>
-                    <th className="px-4 py-3 text-left">Origine</th>
+                    <th className="px-4 py-3 text-left">Formulaire</th>
+                    <th className="px-4 py-3 text-left">Provenance</th>
                     <th className="px-4 py-3 text-left">Année cible</th>
                   </tr>
                 </thead>
@@ -136,6 +157,9 @@ export default async function AdminWaitlistPage() {
                       <td className="px-4 py-3 text-text-muted whitespace-nowrap">
                         {row.source?.replace(/_/g, " ") || "—"}
                       </td>
+                      <td className="px-4 py-3 text-text-muted whitespace-nowrap">
+                        {sourceLabel(row)}
+                      </td>
                       <td className="px-4 py-3">
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-gold/10 text-gold text-xs font-semibold">
                           {row.year}
@@ -151,6 +175,20 @@ export default async function AdminWaitlistPage() {
       </div>
     </div>
   );
+}
+
+function sourceLabel(row: WaitlistRow): string {
+  const source = row.traffic_source ?? "inconnue";
+  return row.traffic_campaign ? `${source} (${row.traffic_campaign})` : source;
+}
+
+function countBySource(rows: WaitlistRow[]): { label: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const label = sourceLabel(row);
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return Array.from(counts, ([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
 }
 
 function KpiCard({

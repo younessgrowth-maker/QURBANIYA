@@ -48,6 +48,7 @@ export interface UiStrings {
     data: string;
     error: string;
   };
+  share: { button: string; message: (year: string) => string };
   guide: {
     updated: (date: string) => string;
     brief: string;
@@ -117,6 +118,11 @@ export const UI: Record<Locale, UiStrings> = {
       data: "Vos données",
       error: "Erreur d'enregistrement. Réessayez.",
     },
+    share: {
+      button: "Prévenir un proche sur WhatsApp",
+      message: (y) =>
+        `Salam, les réservations Qurbaniya pour l'Aïd ${y} vont ouvrir : le sacrifice est accompli à Madagascar au nom de la personne choisie, avec une vidéo. On peut laisser son email ici pour être prévenu :`,
+    },
     guide: {
       updated: (d) => `Mis à jour le ${d}`,
       brief: "En bref",
@@ -183,6 +189,11 @@ export const UI: Record<Locale, UiStrings> = {
       free: "Free, no commitment. Our emails are in French.",
       data: "Your data",
       error: "We could not save your details. Please check them and try again.",
+    },
+    share: {
+      button: "Tell someone on WhatsApp",
+      message: (y) =>
+        `Salam, Qurbaniya will soon open booking for Eid ${y}: the sacrifice is performed in Madagascar in the name you choose, with a video. You can leave your email here to be told when it opens:`,
     },
     guide: {
       updated: (d) => `Updated on ${d}`,
@@ -254,6 +265,11 @@ export const UI: Record<Locale, UiStrings> = {
       data: "Sus datos",
       error: "No hemos podido guardar sus datos. Revíselos e inténtelo de nuevo.",
     },
+    share: {
+      button: "Avisar a alguien por WhatsApp",
+      message: (y) =>
+        `Salam, Qurbaniya abrirá pronto las reservas para el Eid ${y}: el sacrificio se realiza en Madagascar a nombre de la persona elegida, con un vídeo. Se puede dejar el correo aquí para recibir el aviso:`,
+    },
     guide: {
       updated: (d) => `Actualizado el ${d}`,
       brief: "En resumen",
@@ -324,6 +340,11 @@ export const UI: Record<Locale, UiStrings> = {
       data: "بياناتك",
       error: "تعذّر حفظ بياناتك. تحقّق منها ثم حاول مرة أخرى.",
     },
+    share: {
+      button: "أخبر أحد أقاربك عبر واتساب",
+      message: (y) =>
+        `السلام عليكم، سيفتح Qurbaniya قريبًا الحجز لعيد ${y}: تُذبح الأضحية في مدغشقر باسم الشخص الذي تختاره، مع فيديو. يمكن ترك البريد الإلكتروني هنا للإعلام عند فتح الحجز:`,
+    },
     guide: {
       updated: (d) => `آخر تحديث: ${d}`,
       brief: "باختصار",
@@ -392,6 +413,11 @@ export const UI: Record<Locale, UiStrings> = {
       free: "Ücretsizdir, bağlayıcı değildir. E-postalarımız Fransızcadır.",
       data: "Verileriniz",
       error: "Bilgileriniz kaydedilemedi. Kontrol edip tekrar deneyin.",
+    },
+    share: {
+      button: "WhatsApp ile bir yakınınıza haber verin",
+      message: (y) =>
+        `Selam, Qurbaniya yakında ${y} Kurban Bayramı için rezervasyonları açıyor: kurban, seçtiğiniz kişinin adına Madagaskar'da kesilir ve videosu gönderilir. Açılıştan haberdar olmak için e-posta buraya bırakılabilir:`,
     },
     guide: {
       updated: (d) => `Güncelleme: ${d}`,
