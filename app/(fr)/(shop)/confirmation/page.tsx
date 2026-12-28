@@ -188,7 +188,7 @@ function StripeConfirmationView({
 
           <AnimatePresence mode="wait">
             {isPaid ? (
-              <PaidHeading key="paid" prenom={order!.prenom} />
+              <PaidHeading key="paid" prenom={order!.prenom} quantity={order!.quantity ?? 1} />
             ) : timedOut ? (
               <TimedOutHeading key="timedout" />
             ) : (
@@ -211,7 +211,15 @@ function StripeConfirmationView({
 
           {order && <OrderRecapCard order={order} isPaid={!!isPaid} />}
 
-          {isPaid && order && <NiyyahCard niyyah={order.niyyah} intention={order.intention} />}
+          {isPaid && order && (
+            <NiyyahCard
+              sacrifices={
+                order.sacrifices?.length
+                  ? order.sacrifices
+                  : [{ niyyah: order.niyyah, intention: order.intention }]
+              }
+            />
+          )}
 
           {isPaid && order && (
             <EmailBanner
@@ -487,7 +495,7 @@ function HeroIcon({ isPaid, timedOut }: { isPaid: boolean; timedOut: boolean }) 
   );
 }
 
-function PaidHeading({ prenom }: { prenom: string }) {
+function PaidHeading({ prenom, quantity }: { prenom: string; quantity: number }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -498,7 +506,10 @@ function PaidHeading({ prenom }: { prenom: string }) {
         BARAKALLAH <span className="text-gold">FIKOUM</span>
       </h1>
       <p className="text-text-muted text-lg leading-relaxed mb-8">
-        {prenom}, votre sacrifice a bien été enregistré.
+        {prenom},{" "}
+        {quantity > 1
+          ? `vos ${quantity} sacrifices ont bien été enregistrés.`
+          : "votre sacrifice a bien été enregistré."}
       </p>
     </motion.div>
   );
@@ -636,7 +647,7 @@ function RecapRow({
   );
 }
 
-function NiyyahCard({ niyyah, intention }: { niyyah: string; intention: Intention }) {
+function NiyyahCard({ sacrifices }: { sacrifices: { niyyah: string; intention: Intention }[] }) {
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -650,17 +661,26 @@ function NiyyahCard({ niyyah, intention }: { niyyah: string; intention: Intentio
       <div className="flex items-center justify-center gap-3 mb-4">
         <span className="text-gold/50 text-xs">✦</span>
         <p className="text-gold text-xs uppercase tracking-[0.2em] font-bold print:text-black">
-          Votre niyyah
+          {sacrifices.length > 1 ? "Vos niyyah" : "Votre niyyah"}
         </p>
         <span className="text-gold/50 text-xs">✦</span>
       </div>
 
-      <p className="text-text-primary text-xl md:text-2xl font-serif italic leading-relaxed mb-4 print:text-black">
-        &laquo; {niyyah} &raquo;
-      </p>
+      <div className="mb-4">
+        {sacrifices.map((s, i) => (
+          <p
+            key={i}
+            className="text-text-primary text-xl md:text-2xl font-serif italic leading-relaxed print:text-black"
+          >
+            &laquo; {s.niyyah} &raquo;
+          </p>
+        ))}
+      </div>
 
       <p className="text-text-muted-light text-xs italic print:text-gray-600">
-        {intentionLabel(intention)} · Qu&apos;Allah l&apos;accepte de vous
+        {sacrifices.length > 1
+          ? "Qu'Allah les accepte de vous"
+          : `${intentionLabel(sacrifices[0].intention)} · Qu'Allah l'accepte de vous`}
       </p>
     </motion.div>
   );

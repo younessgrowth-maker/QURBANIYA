@@ -5,7 +5,7 @@ import { ShoppingCart, Calendar, Video, Mail } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import InlineCTA from "@/components/ui/InlineCTA";
 import type { LucideIcon } from "lucide-react";
-import { PRICE_AMOUNT } from "@/lib/constants";
+import { MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
 
 interface Step {
   num: string;
@@ -19,7 +19,7 @@ const steps: Step[] = [
     num: "01",
     icon: ShoppingCart,
     title: "VOUS COMMANDEZ",
-    details: ["Choisissez votre sacrifice", "Indiquez le nom pour la niyyah", "Paiement 100% sécurisé"],
+    details: [`De 1 à ${MAX_QUANTITY_PER_ORDER} moutons par commande`, "Indiquez un nom pour chaque sacrifice", "Paiement 100% sécurisé"],
   },
   {
     num: "02",

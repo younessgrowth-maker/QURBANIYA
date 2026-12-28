@@ -16,6 +16,7 @@ import {
   AID_YEAR,
   ARAFAT_DATE_SHORT,
   BOOKING_START_LABEL,
+  MAX_QUANTITY_PER_ORDER,
   ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
   SACRIFICE_RANGE_LABEL,
@@ -90,7 +91,7 @@ const BENEFITS = [
 const STEPS = [
   {
     title: "Remplissez le formulaire",
-    text: "Indiquez le nom de la personne pour qui le sacrifice est fait et un numéro WhatsApp, puis réglez par carte bancaire (Stripe).",
+    text: `Choisissez de 1 à ${MAX_QUANTITY_PER_ORDER} moutons, indiquez un nom pour chaque sacrifice et un numéro WhatsApp, puis réglez par carte bancaire (Stripe).`,
   },
   {
     title: "Recevez votre confirmation",
