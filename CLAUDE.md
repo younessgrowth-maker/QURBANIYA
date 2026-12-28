@@ -18,7 +18,7 @@
 
 - L'édition 2026 est terminée (300 moutons, complet). 
 - Le code est passé à l'édition 2027 : 140 €, ouverture le 15 mars 2027, Aïd le 16 mai 2027 (**date provisoire**, à confirmer ~10 jours avant). Le site affiche « pas encore ouvert » et collecte la liste d'attente 2027.
-- Il manque le stock 2027 (supérieur à 300, chiffre à venir) : créer la ligne `inventory` 2027.
+- Le stock 2027 est créé en production (ligne `inventory` 2027, 500 moutons) : le site ouvrira seul le 15 mars 2027. L'annonce d'ouverture, elle, s'envoie à la main depuis `/admin/waitlist`.
 
 ### Reste à faire
 
