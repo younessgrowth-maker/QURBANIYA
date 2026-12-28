@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import DelegationComparison from "@/components/blog/DelegationComparison";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { AID_DATE_FULL, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { blogHreflangAlternates } from "@/lib/i18n";
@@ -301,7 +302,8 @@ export default function PrixMoutonAidPage() {
 
           <section>
             <h2 id="options" className={h2}>Boucherie, abattoir ou délégation : que comparer ?</h2>
-            <div className="space-y-4">
+            <DelegationComparison />
+            <div className="space-y-4 mt-6">
               {[
                 {
                   t: "Boucherie halal",

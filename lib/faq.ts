@@ -1,7 +1,10 @@
 import {
   AID_DATE_FULL,
   AID_YEAR,
+  BOOKING_START_LABEL,
+  MAX_QUANTITY_PER_ORDER,
   NEXT_AID_YEAR,
+  ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
   TASHRIQ_DAYS_LABEL,
 } from "@/lib/constants";
@@ -14,6 +17,10 @@ export const FAQS: { q: string; a: string }[] = [
     a: "Oui. Le sacrifice est effectué par un cheikh diplômé, selon les règles islamiques strictes : animal éligible, orientation vers la Qibla, mention du nom d'Allah, et respect de l'animal.",
   },
   {
+    q: "Où a lieu le sacrifice, et vais-je recevoir la viande ?",
+    a: "Le sacrifice a lieu à Madagascar. Vous ne recevez pas de viande : elle est entièrement distribuée sur place, à des familles dans le besoin. Vous recevez la vidéo nominative de votre sacrifice par WhatsApp.",
+  },
+  {
     q: "Comment reçois-je la preuve vidéo ?",
     a: "Vous recevez votre vidéo nominative directement par WhatsApp une fois le sacrifice accompli — nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place. La vidéo montre le sacrifice de votre mouton spécifiquement. Assurez-vous que votre numéro WhatsApp est correct lors de la commande.",
   },
@@ -23,7 +30,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Quels sont les moyens de paiement acceptés ?",
-    a: "Nous acceptons la carte bancaire (Visa, Mastercard) via Stripe. Le paiement est 100% sécurisé.",
+    a: "Carte bancaire (Visa, Mastercard), Apple Pay ou Google Pay. Le paiement est sécurisé par Stripe.",
   },
   {
     q: "Que devient la viande après le sacrifice ?",
@@ -55,7 +62,11 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Puis-je commander pour plusieurs personnes ?",
-    a: "Oui ! Vous pouvez passer plusieurs commandes avec des noms différents pour chaque sacrifice. Chaque sacrifice est filmé individuellement.",
+    a: `Oui. Une seule commande peut contenir jusqu'à ${MAX_QUANTITY_PER_ORDER} moutons, chacun au nom de la personne de votre choix. Chaque sacrifice est filmé individuellement.`,
+  },
+  {
+    q: `Quand réserver pour l'Aïd ${AID_YEAR} ?`,
+    a: `Les réservations ouvrent le ${BOOKING_START_LABEL} et se terminent ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles.`,
   },
   {
     q: `Quelle est la date de l'Aïd al-Adha ${AID_YEAR} ?`,
