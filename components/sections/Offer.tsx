@@ -6,7 +6,7 @@ import StockGauge from "@/components/ui/StockGauge";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { getUrgencyMessage, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { getUrgencyMessage, AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const inclusions = [
@@ -59,7 +59,10 @@ export default function Offer() {
                   {PRICE_AMOUNT}€
                 </div>
                 <p className="text-text-muted text-sm mt-2">
-                  Tout inclus · TVA incluse
+                  Par mouton · Tout inclus · TVA incluse
+                </p>
+                <p className="text-text-primary text-sm font-semibold mt-2">
+                  Jusqu&apos;à {MAX_QUANTITY_PER_ORDER} moutons par commande, chacun à son nom et avec sa vidéo
                 </p>
               </div>
 

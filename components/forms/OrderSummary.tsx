@@ -2,32 +2,43 @@ import { Check, CreditCard, Shield } from "lucide-react";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inclusions = [
-  "Preuve vidéo incluse",
+  "Une vidéo par sacrifice",
   "Sacrifice nominatif",
   "Conforme à la Sunnah",
 ];
 
-export default function OrderSummary() {
+export default function OrderSummary({ quantity, discount }: { quantity: number; discount: number }) {
   return (
     <div className="bg-white border border-gray-100/80 rounded-card p-6 md:p-8 shadow-soft sticky top-[88px]">
       <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-6">
         Votre commande
       </h3>
 
-      {/* Line item — prix unitaire (le total final dynamique avec quantité
-          et discount éventuel est affiché dans le formulaire). */}
       <div className="border-t border-gray-200 py-4">
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-text-primary font-medium text-[15px]">Mouton</p>
+            <p className="text-text-primary font-medium text-[15px]">
+              {quantity > 1 ? `${quantity} moutons` : "Mouton"}
+            </p>
             <p className="text-text-muted-light text-xs">Aïd el-Kébir {AID_YEAR}</p>
           </div>
-          <span className="text-text-primary font-semibold">{PRICE_AMOUNT},00€</span>
+          <span className="text-text-primary font-semibold">{quantity * PRICE_AMOUNT}€</span>
         </div>
-        <p className="text-text-muted-light text-[11px] mt-2">
-          Prix unitaire · Le total selon le nombre de moutons s&apos;affiche
-          dans le formulaire.
-        </p>
+        {quantity > 1 && (
+          <p className="text-text-muted-light text-xs mt-1">{quantity} × {PRICE_AMOUNT}€</p>
+        )}
+        {discount > 0 && (
+          <>
+            <div className="flex items-center justify-between mt-3 text-sm text-emerald">
+              <span>Avoir</span>
+              <span>−{discount}€</span>
+            </div>
+            <div className="flex items-center justify-between mt-3 font-bold text-text-primary">
+              <span>Total</span>
+              <span>{quantity * PRICE_AMOUNT - discount}€</span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Inclusions */}

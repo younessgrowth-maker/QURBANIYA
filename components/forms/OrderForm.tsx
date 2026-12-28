@@ -117,7 +117,11 @@ function suggestedNiyyah(intention: Intention, prenom: string, nom: string): str
   return "";
 }
 
-export default function OrderForm() {
+export default function OrderForm({
+  onCartChange,
+}: {
+  onCartChange?: (cart: { quantity: number; discount: number }) => void;
+}) {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   // Erreur retournée par /api/orders (inventaire plein, aid_closed, validation
   // serveur, etc.). Avant : silent fail — le spinner s'arrêtait sans message
@@ -233,7 +237,7 @@ export default function OrderForm() {
         ...current,
         ...Array.from({ length: n - current.length }, () => ({
           niyyah: "",
-          intention: "pour_moi" as const,
+          intention: "famille" as const,
         })),
       ];
     } else if (current.length > n) {
@@ -245,7 +249,11 @@ export default function OrderForm() {
 
   // Filet de sécurité : si `quantity` est jamais modifié hors de
   // `setQuantity` (ex: defaultValues, devtools), on resynchronise.
+  // La quantité est relue dans le formulaire : au retour de Stripe, le
+  // brouillon vient d'être restauré et la valeur du rendu en cours est encore
+  // l'ancienne. Elle effacerait les moutons 2 à 5.
   useEffect(() => {
+    const quantity = getValues("quantity") ?? 1;
     const current = getValues("sacrifices") ?? [];
     if (current.length === quantity) return;
     if (current.length < quantity) {
@@ -254,7 +262,7 @@ export default function OrderForm() {
         ...current,
         ...Array.from({ length: toAdd }, () => ({
           niyyah: "",
-          intention: "pour_moi" as const,
+          intention: "famille" as const,
         })),
       ];
       setValue("sacrifices", extended, { shouldValidate: false });
@@ -264,6 +272,11 @@ export default function OrderForm() {
       });
     }
   }, [quantity, getValues, setValue]);
+
+  const discount = referralState.status === "valid" ? referralState.discountEur : 0;
+  useEffect(() => {
+    onCartChange?.({ quantity, discount });
+  }, [quantity, discount, onCartChange]);
 
   // Pré-remplissage `quantity` depuis l'URL (?qty=N), borné à 1-5 comme le schéma.
   useEffect(() => {
@@ -383,7 +396,8 @@ export default function OrderForm() {
           <p className="font-bold text-text-primary mb-1">Votre paiement n&apos;a pas été effectué</p>
           <p className="text-text-muted leading-relaxed">
             Rien n&apos;a été débité. Vérifiez vos informations ci-dessous, puis reprenez quand vous
-            le souhaitez.
+            le souhaitez. Si votre carte a été refusée, vérifiez son plafond de paiement auprès de
+            votre banque ou essayez une autre carte.
           </p>
         </div>
       )}
@@ -612,14 +626,20 @@ export default function OrderForm() {
             {/* Niyyah */}
             <Field
               label={
-                blockIntention === "famille"
+                idx > 0 && blockIntention !== "sadaqa"
+                  ? "Nom prononcé lors du sacrifice"
+                  : blockIntention === "famille"
                   ? "Nom prononcé pour votre famille"
                   : blockIntention === "sadaqa"
                   ? "Prénom du proche, vivant ou défunt"
                   : "Prénom prononcé lors du sacrifice"
               }
               error={niyyahError}
-              hint="Le sacrifice est accompli à ce nom. Modifiez-le si besoin."
+              hint={
+                idx > 0
+                  ? "Le sacrifice est accompli à ce nom."
+                  : "Le sacrifice est accompli à ce nom. Modifiez-le si besoin."
+              }
               htmlFor={`form-niyyah-${idx}`}
             >
               <input
@@ -628,7 +648,9 @@ export default function OrderForm() {
                 autoComplete="off"
                 className={inputClass}
                 placeholder={
-                  blockIntention === "famille"
+                  idx > 0 && blockIntention === "famille"
+                    ? "Ex : Fatima"
+                    : blockIntention === "famille"
                     ? "Ex : Famille Ben Ali"
                     : blockIntention === "sadaqa"
                     ? "Prénom du proche / défunt"

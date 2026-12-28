@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
-import OrderForm from "@/components/forms/OrderForm";
-import OrderSummary from "@/components/forms/OrderSummary";
+import OrderCheckout from "@/components/forms/OrderCheckout";
 import InventoryStatus from "@/components/sections/InventoryStatus";
 import SoldOutPanel from "@/components/sections/SoldOutPanel";
 import CommanderTrustStrip from "@/components/sections/CommanderTrustStrip";
@@ -193,25 +192,7 @@ export default async function CommanderPage() {
             /* Stock épuisé : panneau liste d'attente */
             <SoldOutPanel />
           ) : open ? (
-            <>
-              {/* 2-col layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 lg:gap-12 items-start">
-              {/* Form */}
-              <div className="bg-white border border-gray-100/80 rounded-card p-6 md:p-8 shadow-soft">
-                <OrderForm />
-              </div>
-
-              {/* Sticky summary */}
-              <div className="hidden lg:block">
-                <OrderSummary />
-              </div>
-
-              {/* Mobile summary (above fold on mobile shows inline) */}
-              <div className="lg:hidden">
-                <OrderSummary />
-              </div>
-            </div>
-            </>
+            <OrderCheckout />
           ) : (
             /* Pas encore ouvert, ou Aïd passé / cut-off dépassé : on réutilise le
                SoldOutPanel en mode "closed" qui propose le même formulaire
