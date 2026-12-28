@@ -2,16 +2,16 @@ import Link from "next/link";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin-guard";
 import { Users, Mail, Phone, Download, ArrowLeft } from "lucide-react";
-import OpeningAnnouncementPanel from "@/components/admin/OpeningAnnouncementPanel";
+import AnnouncementsPanel from "@/components/admin/AnnouncementsPanel";
 import { CURRENT_YEAR } from "@/lib/constants";
 import { getBookingPhase, waitlistYearLabel } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
-import { getOpeningAnnouncementStatus } from "@/lib/opening-announcement";
+import { getAnnouncementsStatus } from "@/lib/announcements";
 
 // ─── Liste d'attente ────────────────────────────────────────────
 // Visiteurs inscrits quand les commandes étaient closes ou complètes, et
-// panneau d'envoi de l'annonce d'ouverture (liste d'attente + anciens
-// clients). Données : table `waitlist`.
+// panneau d'envoi de l'annonce d'ouverture et des rappels (liste d'attente +
+// anciens clients). Données : table `waitlist`.
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export default async function AdminWaitlistPage() {
 
   const list = (rows ?? []) as WaitlistRow[];
   const targetYear = waitlistYearLabel(getBookingPhase(await getInventory(CURRENT_YEAR)));
-  const announcement = await getOpeningAnnouncementStatus(supabase).catch(() => null);
+  const announcements = await getAnnouncementsStatus(supabase).catch(() => null);
   const withPhone = list.filter((r) => r.telephone && r.telephone.trim().length > 5);
 
   return (
@@ -59,7 +59,7 @@ export default async function AdminWaitlistPage() {
           réservations.
         </p>
 
-        <OpeningAnnouncementPanel initialStatus={announcement} />
+        <AnnouncementsPanel initialStatus={announcements} />
 
         {/* KPIs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

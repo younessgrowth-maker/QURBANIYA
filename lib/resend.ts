@@ -2,7 +2,15 @@ import { Resend } from "resend";
 import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_DISPLAY } from "@/lib/constants";
+import {
+  AID_DATE_LONG,
+  AID_DATE_SHORT,
+  AID_YEAR,
+  MAX_QUANTITY_PER_ORDER,
+  ORDER_CUTOFF_LABEL,
+  PRICE_DISPLAY,
+} from "@/lib/constants";
+import { campaignKey, type AnnouncementKind } from "@/lib/announcements";
 import { getBaseUrl, orderRef as formatOrderRef } from "@/lib/utils";
 
 /** Check si un email a été désinscrit. Cas marketing uniquement.
@@ -935,32 +943,75 @@ export async function sendAidReminder(order: Order) {
 }
 
 /* ═══════════════════════════════════════════
-   EMAIL 7 — ANNONCE D'OUVERTURE DE L'ÉDITION
+   EMAIL 7 — ANNONCE D'OUVERTURE ET RAPPELS DE L'ÉDITION
    ═══════════════════════════════════════════ */
-// Envoyée depuis /admin/waitlist aux inscrits de la liste d'attente puis aux
-// clients des éditions précédentes. Message d'information : aucune offre,
-// aucune urgence. Renvoie null si l'adresse s'est désinscrite.
-type OpeningAnnouncementParams = {
+// Envoyés depuis /admin/waitlist aux inscrits de la liste d'attente puis aux
+// clients des éditions précédentes : ouverture, puis rappels. Messages
+// d'information : aucune offre, et pour seule échéance la vraie clôture. Renvoie null si l'adresse s'est désinscrite.
+type AnnouncementParams = {
+  kind: AnnouncementKind;
   email: string;
   prenom: string;
   audience: "waitlist" | "clients";
   totalSlots: number;
 };
 
-/** Objet et HTML de l'annonce, sans envoi (sert aussi à l'aperçu admin). */
-export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
+type AnnouncementCopy = { subject: string; title: string; intro: string; dateToConfirm: boolean };
+
+function announcementCopy(kind: AnnouncementKind, audience: "waitlist" | "clients"): AnnouncementCopy {
+  const reason =
+    audience === "waitlist"
+      ? "Vous nous aviez demandé de vous prévenir pour le sacrifice de l'Aïd al-Adha."
+      : "Vous nous avez confié votre sacrifice lors d'une précédente édition.";
+  switch (kind) {
+    case "ouverture":
+      return {
+        subject: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`,
+        title: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`,
+        intro:
+          audience === "waitlist"
+            ? `Vous nous aviez demandé de vous prévenir à l'ouverture des réservations pour l'Aïd al-Adha ${AID_YEAR}. Elles sont ouvertes.`
+            : `Vous nous avez confié votre sacrifice lors d'une précédente édition. Nous vous informons que les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes.`,
+        dateToConfirm: true,
+      };
+    case "rappel-j30":
+      return {
+        subject: `L'Aïd al-Adha est prévu le ${AID_DATE_SHORT} : votre sacrifice`,
+        title: `L'Aïd al-Adha ${AID_YEAR} approche`,
+        intro: `${reason} L'Aïd al-Adha est prévu le ${AID_DATE_LONG}, et vous pouvez dès maintenant réserver votre sacrifice.`,
+        dateToConfirm: true,
+      };
+    case "rappel-j10":
+      return {
+        subject: `Aïd al-Adha ${AID_YEAR} : pensez à votre sacrifice`,
+        title: "L'Aïd al-Adha est dans quelques jours",
+        intro: `${reason} Si vous souhaitez nous le confier cette année, les réservations sont ouvertes jusqu'à ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles.`,
+        dateToConfirm: true,
+      };
+    // La date est confirmée au début du mois, une dizaine de jours avant.
+    case "rappel-j3":
+      return {
+        subject: `Aïd al-Adha ${AID_YEAR} : dernier rappel pour votre sacrifice`,
+        title: "Les réservations se terminent bientôt",
+        intro: `${reason} Les réservations se terminent ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles. Ceci est notre dernier rappel pour cette édition.`,
+        dateToConfirm: false,
+      };
+  }
+}
+
+/** Objet et HTML du message, sans envoi (sert aussi à l'aperçu admin). */
+export function announcementEmail(params: AnnouncementParams): {
   subject: string;
   html: string;
 } {
-  const { email, prenom, audience, totalSlots } = params;
+  const { kind, email, prenom, audience, totalSlots } = params;
+  const { subject, title, intro, dateToConfirm } = announcementCopy(kind, audience);
+  // Lien suivi : la commande garde l'email d'où elle vient (lib/traffic-source).
+  const orderUrl = `https://qurbaniya.fr/commander?utm_source=email&amp;utm_campaign=${campaignKey(kind)}`;
 
   const greeting = prenom.trim()
     ? `Salam alaykoum ${esc(prenom.trim())},`
     : "Salam alaykoum,";
-  const intro =
-    audience === "waitlist"
-      ? `Vous nous aviez demandé de vous prévenir à l'ouverture des réservations pour l'Aïd al-Adha ${AID_YEAR}. Elles sont ouvertes.`
-      : `Vous nous avez confié votre sacrifice lors d'une précédente édition. Nous vous informons que les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes.`;
   const footerNote =
     audience === "waitlist"
       ? "Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr"
@@ -975,7 +1026,7 @@ export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
   const html = emailLayout(
     `
     <h1 style="margin:0 0 20px;color:#1A1A18;font-size:24px;font-family:Georgia,serif;line-height:1.3;">
-      Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes
+      ${title}
     </h1>
     <p style="margin:0 0 14px;color:#1A1A18;">${greeting}</p>
     <p style="margin:0 0 24px;color:#1A1A18;">${intro}</p>
@@ -983,9 +1034,9 @@ export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:12px;margin:0 0 8px;">
       <tr><td style="padding:18px 22px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          ${row("Date du sacrifice", AID_DATE_LONG)}
+          ${row(dateToConfirm ? "Date prévue, à confirmer" : "Date du sacrifice", AID_DATE_LONG)}
           ${row("Prix par mouton", `${PRICE_DISPLAY} tout inclus`)}
-          ${totalSlots > 0 ? row("Moutons proposés cette année", String(totalSlots)) : ""}
+          ${kind === "ouverture" && totalSlots > 0 ? row("Moutons proposés cette année", String(totalSlots)) : ""}
         </table>
       </td></tr>
     </table>
@@ -995,8 +1046,12 @@ export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
       vous recevez une vidéo nominative et la viande est distribuée aux familles
       dans le besoin.
     </p>
+    <p style="margin:14px 0 0;color:#5C5347;font-size:14px;line-height:1.7;">
+      Vous pouvez réserver jusqu'à ${MAX_QUANTITY_PER_ORDER} moutons en une seule commande,
+      chacun au nom de la personne de votre choix.
+    </p>
 
-    ${goldButton("Réserver mon sacrifice", "https://qurbaniya.fr/commander")}
+    ${goldButton("Réserver mon sacrifice", orderUrl)}
 
     <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
       Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.
@@ -1006,17 +1061,17 @@ export function openingAnnouncementEmail(params: OpeningAnnouncementParams): {
     footerNote
   );
 
-  return { subject: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`, html };
+  return { subject, html };
 }
 
-export async function sendOpeningAnnouncement(params: OpeningAnnouncementParams) {
+export async function sendAnnouncement(params: AnnouncementParams) {
   const { email } = params;
   if (await isUnsubscribed(email)) {
-    console.log("Skip opening announcement — unsubscribed:", email);
+    console.log("Skip announcement — unsubscribed:", email);
     return null;
   }
 
-  const { subject, html } = openingAnnouncementEmail(params);
+  const { subject, html } = announcementEmail(params);
   const result = await sendEmail({
     from: FROM,
     to: email,
@@ -1025,7 +1080,7 @@ export async function sendOpeningAnnouncement(params: OpeningAnnouncementParams)
     html,
   });
 
-  console.log("Email opening announcement sent:", result.data?.id ?? "ok");
+  console.log("Email announcement sent:", result.data?.id ?? "ok");
   return result;
 }
 
