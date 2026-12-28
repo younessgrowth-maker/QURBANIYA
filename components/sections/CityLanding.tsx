@@ -5,8 +5,10 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import DelegationComparison from "@/components/blog/DelegationComparison";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import type { City } from "@/lib/cities";
+import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
 import {
   AID_DATE_FULL,
   AID_DATE_ISO,
@@ -53,7 +55,7 @@ function cityFaqs(city: City): CityFaq[] {
     },
     {
       q: `Combien coûte un mouton pour l'Aïd ${city.at} ?`,
-      a: `Avec Qurbaniya, ${PRICE_AMOUNT} € tout compris, quelle que soit votre ville : le mouton, le sacrifice, la vidéo et la distribution. Pour un animal entier acheté en France, les prix que nous avons relevés pour l'Aïd 2026 allaient de 250 à 400 €.`,
+      a: `Avec Qurbaniya, ${PRICE_AMOUNT} € tout compris, quelle que soit votre ville : le mouton, le sacrifice, la vidéo et la distribution. Pour un animal entier acheté en France, les prix que nous avons relevés pour l'Aïd ${MARKET_PRICE_YEAR} allaient de ${MARKET_PRICE_RANGE}.`,
       link: { label: "Voir les prix relevés et leurs sources", href: "/blog/prix-mouton-aid" },
     },
     {
@@ -155,6 +157,15 @@ export default function CityLanding({ city }: { city: City }) {
           </section>
 
           <section className="mb-12 max-w-3xl mx-auto">
+            <h2 className={h2}>Mouton {city.at} ou sacrifice délégué : que choisir ?</h2>
+            <DelegationComparison />
+            <p className={`${p} text-sm mt-4`}>
+              L&apos;achat en France convient si vous voulez partager la viande en famille. Le sacrifice délégué convient si vous préférez que toute la viande revienne à des familles dans le besoin.{" "}
+              <Link href="/blog/prix-mouton-aid" className={link}>Voir les prix relevés et leurs sources</Link>
+            </p>
+          </section>
+
+          <section className="mb-12 max-w-3xl mx-auto">
             <h2 className={h2}>Ce que vous recevez, et ce que vous ne recevez pas</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {BENEFITS.map(({ icon: Icon, title, text }) => (
@@ -197,18 +208,6 @@ export default function CityLanding({ city }: { city: City }) {
               </a>
               , qui renvoie vers la liste des abattoirs temporaires.
             </p>
-          </section>
-
-          <section className="mb-12 max-w-3xl mx-auto">
-            <h2 className={h2}>Abattoir ou sacrifice délégué : que choisir ?</h2>
-            <ul className={`${p} list-disc pl-5 space-y-2`}>
-              <li>
-                <strong className="text-text-primary">L&apos;abattoir près de chez vous</strong> convient si vous voulez partager la viande en famille.
-              </li>
-              <li>
-                <strong className="text-text-primary">Le sacrifice délégué</strong> convient si vous préférez que toute la viande revienne à des familles dans le besoin, sans vous déplacer.
-              </li>
-            </ul>
           </section>
 
           <section className="mb-12 max-w-3xl mx-auto">

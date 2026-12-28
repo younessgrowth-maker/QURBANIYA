@@ -48,7 +48,7 @@ export default function FAQPage() {
               FAQ Aïd al-Adha {AID_YEAR} — <span className="text-gold">sacrifice du mouton en ligne</span>
             </h1>
             <p className="text-text-muted leading-relaxed">
-              L&apos;Aïd al-Adha tombe le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Voici les réponses aux questions les plus posées sur le sacrifice en ligne avec Qurbaniya : conformité à la Sounnah, vidéo nominative WhatsApp, paiement, annulation, distribution de la viande.
+              L&apos;Aïd al-Adha est prévu le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, une date à confirmer. Voici les réponses aux questions les plus posées sur le sacrifice en ligne avec Qurbaniya : conformité à la Sounnah, vidéo nominative WhatsApp, paiement, annulation, distribution de la viande.
             </p>
           </div>
         </div>
