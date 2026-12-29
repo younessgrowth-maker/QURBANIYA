@@ -108,7 +108,7 @@ export async function GET() {
               marginTop: 8,
             }}
           >
-            Mouton conforme à la Sunnah · Vidéo nominative WhatsApp · {PRICE_AMOUNT}€
+            Mouton conforme à la Sunnah · Vidéo nominative par email · {PRICE_AMOUNT}€
           </div>
         </div>
 

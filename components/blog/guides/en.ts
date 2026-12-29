@@ -14,7 +14,7 @@ export function landing(): Landing {
     intro: `You live in France and cannot do the sacrifice yourself? We have it done for you in Madagascar. You receive a video with your name, and the meat goes to families in need. Eid is expected on **${d.eidLong}**, date to be confirmed.`,
     points: [
       { title: "A sacrifice in your name", text: "A qualified sheikh performs it according to the Sunnah, and says the name you gave us." },
-      { title: "A video as proof", text: "We film each sacrifice separately and send you the video by WhatsApp. We aim for Eid day, and at the latest within the three days that follow." },
+      { title: "A video as proof", text: "We film each sacrifice separately and send you the video by email. We aim for Eid day, and at the latest within the three days that follow." },
       { title: "Meat for families in need", text: "All the meat is distributed in Madagascar. You do not receive any yourself." },
       { title: `One price: €${PRICE_AMOUNT}`, text: "It covers the sheep, the sacrifice, the video and the distribution. You pay by card through Stripe." },
     ],
@@ -274,7 +274,7 @@ export function guides(): Guide[] {
       brief: [
         "You order online and give the name for the sacrifice.",
         "A sheikh does the sacrifice in Madagascar, and the meat is given to families in need.",
-        `You receive a video with your name by WhatsApp. Price: **€${PRICE_AMOUNT}, all included**.`,
+        `You receive a video with your name by email. Price: **€${PRICE_AMOUNT}, all included**.`,
       ],
       sections: [
         {
@@ -286,7 +286,7 @@ export function guides(): Guide[] {
                 "**You order.** You give the name for the sacrifice and pay by card. The order page is in French.",
                 "**We set aside a sheep** that meets the conditions of the sacrifice.",
                 "**The sacrifice is done** after the Eid prayer, by a qualified sheikh who says the name you gave.",
-                "**You receive your video** by WhatsApp. We aim for Eid day, and at the latest within the three days that follow.",
+                "**You receive your video** by email. We aim for Eid day, and at the latest within the three days that follow.",
               ],
             },
           ],

@@ -62,7 +62,8 @@ export default function CGVPage() {
         </li>
         <li>
           reçoit une preuve vidéo personnalisée du sacrifice, envoyée par
-          WhatsApp dans les jours suivant l&apos;exécution.
+          email, et par WhatsApp lorsque cela est possible, dans les jours
+          suivant l&apos;exécution.
         </li>
       </ul>
 

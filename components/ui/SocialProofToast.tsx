@@ -17,7 +17,7 @@ function buildStaticNotifications(): Notif[] {
     {
       kind: "static",
       emoji: "📹",
-      text: "Chaque sacrifice est filmé et envoyé par WhatsApp",
+      text: "Chaque sacrifice est filmé et envoyé par email",
     },
     {
       kind: "static",

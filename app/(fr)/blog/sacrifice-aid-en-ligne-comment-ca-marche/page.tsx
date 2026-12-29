@@ -51,7 +51,7 @@ export default function SacrificeEnLignePage() {
       brief={[
         "Vous commandez en ligne et indiquez le nom pour le sacrifice.",
         "Un cheikh fait le sacrifice à Madagascar, et la viande est distribuée à des familles dans le besoin.",
-        <>Vous recevez une vidéo nominative par WhatsApp. Prix : <strong className="text-text-primary">{PRICE_AMOUNT} € tout inclus</strong>.</>,
+        <>Vous recevez une vidéo nominative par email. Prix : <strong className="text-text-primary">{PRICE_AMOUNT} € tout inclus</strong>.</>,
       ]}
       action={<BookingLink className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />}
       faq={FAQ}
@@ -68,7 +68,7 @@ export default function SacrificeEnLignePage() {
           <li><strong className="text-text-primary">Vous commandez.</strong> Vous indiquez le nom pour le sacrifice et payez par carte.</li>
           <li><strong className="text-text-primary">Nous réservons un mouton</strong> qui remplit les conditions du sacrifice.</li>
           <li><strong className="text-text-primary">Le sacrifice a lieu</strong> après la prière de l&apos;Aïd. Un cheikh diplômé le réalise et prononce le nom indiqué.</li>
-          <li><strong className="text-text-primary">Vous recevez votre vidéo</strong> par WhatsApp. Nous visons le jour de l&apos;Aïd, et au plus tard les trois jours qui suivent.</li>
+          <li><strong className="text-text-primary">Vous recevez votre vidéo</strong> par email, et sur WhatsApp quand c&apos;est possible. Nous visons le jour de l&apos;Aïd, et au plus tard les trois jours qui suivent.</li>
         </ul>
       </section>
 

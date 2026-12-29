@@ -14,7 +14,7 @@ export function landing(): Landing {
     intro: `Fransa'da yaşıyor ve kurbanınızı kendiniz kesemiyor musunuz? Kurbanınızı Madagaskar'da sizin adınıza kestiriyoruz. Size adınıza özel bir video gönderiyoruz, et ihtiyaç sahibi ailelere dağıtılıyor. Bayramın **${d.eidLong}** günü olması bekleniyor; Fransa için tarih henüz kesinleşmedi.`,
     points: [
       { title: "Adınıza kesilen kurban", text: "Kurbanı, ehil bir hoca sünnete uygun olarak keser ve bize verdiğiniz adı söyler." },
-      { title: "Kanıt olarak video", text: "Her kurbanı ayrı ayrı videoya alır ve WhatsApp ile göndeririz. Hedefimiz bayramın ilk günü, en geç onu izleyen üç gün içindedir." },
+      { title: "Kanıt olarak video", text: "Her kurbanı ayrı ayrı videoya alır ve e-posta ile göndeririz. Hedefimiz bayramın ilk günü, en geç onu izleyen üç gün içindedir." },
       { title: "Et ihtiyaç sahibi ailelere", text: "Etin tamamı Madagaskar'da dağıtılır. Size et gönderilmez." },
       { title: `Tek fiyat: ${PRICE_AMOUNT} €`, text: "Koyun, kesim, video ve dağıtım dahildir. Ödeme Stripe üzerinden kartla yapılır." },
     ],

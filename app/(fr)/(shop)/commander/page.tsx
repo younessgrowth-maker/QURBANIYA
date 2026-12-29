@@ -30,7 +30,7 @@ export const revalidate = 30;
 export const metadata: Metadata = {
   title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) — ${PRICE_AMOUNT}€`,
   description:
-    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, viande distribuée aux nécessiteux. ${PRICE_AMOUNT}€ tout inclus, partout en France.`,
+    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative par email, viande distribuée aux nécessiteux. ${PRICE_AMOUNT}€ tout inclus, partout en France.`,
   keywords: [
     `commander mouton aid ${AID_YEAR}`,
     `reserver mouton aid ${AID_YEAR}`,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — ${PRICE_AMOUNT}€ | Qurbaniya`,
     description:
-      `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative WhatsApp, ${PRICE_AMOUNT}€ tout inclus.`,
+      `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative par email, ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/commander",
   },
 };
@@ -70,7 +70,7 @@ function CommanderFaqJsonLd() {
         name: `Combien coûte un mouton pour l'Aïd ${AID_YEAR} chez Qurbaniya ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Le prix est de ${PRICE_AMOUNT}€ tout inclus : achat de l'animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux.`,
+          text: `Le prix est de ${PRICE_AMOUNT}€ tout inclus : achat de l'animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par email, et distribution de la viande aux nécessiteux.`,
         },
       },
       {
@@ -86,7 +86,7 @@ function CommanderFaqJsonLd() {
         name: "Comment ai-je la preuve que mon sacrifice a été effectué ?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Vous recevez une vidéo nominative par WhatsApp une fois le sacrifice accompli. Nous visons le jour de l'Aïd, mais selon la zone et les imprévus sur place cela peut aller jusqu'aux 3 jours de l'Aïd, durant lesquels le sacrifice reste pleinement valide. Votre nom est prononcé lors de l'invocation, et la vidéo montre l'animal et l'abattage rituel complet.",
+          text: "Vous recevez une vidéo nominative par email, et sur WhatsApp quand c'est possible, une fois le sacrifice accompli. Nous visons le jour de l'Aïd, mais selon la zone et les imprévus sur place cela peut aller jusqu'aux 3 jours de l'Aïd, durant lesquels le sacrifice reste pleinement valide. Votre nom est prononcé lors de l'invocation, et la vidéo montre l'animal et l'abattage rituel complet.",
         },
       },
       {
@@ -171,7 +171,7 @@ export default async function CommanderPage() {
                 </>
               ) : open ? (
                 <>
-                  Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative WhatsApp, viande aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
+                  Sacrifice le <strong className="text-text-primary">{AID_DATE_LONG}</strong>. Vidéo nominative par email, viande aux nécessiteux. <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus.</strong>
                 </>
               ) : isUpcoming ? (
                 <>
@@ -250,7 +250,7 @@ export default async function CommanderPage() {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par WhatsApp, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.
+                  <strong className="text-text-primary">{PRICE_AMOUNT}€ tout inclus</strong> : achat de l&apos;animal conforme aux critères islamiques (âge, santé, intégrité), abattage rituel par un cheikh diplômé, vidéo nominative envoyée par email, et distribution de la viande aux nécessiteux. Aucun frais caché. Pour comparer avec le marché, voir notre <Link href="/blog/prix-mouton-aid" className="text-gold hover:underline">guide des prix du mouton en France</Link>.
                 </p>
               </details>
 
@@ -270,7 +270,7 @@ export default async function CommanderPage() {
                   <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
                 </summary>
                 <p className="mt-3 text-text-muted leading-relaxed text-sm">
-                  Vous recevez une <strong className="text-text-primary">vidéo nominative par WhatsApp une fois le sacrifice accompli</strong> — nous visons le jour de l&apos;Aïd, et au plus tard durant les 3 jours de l&apos;Aïd selon la zone et les imprévus sur place. Votre nom est prononcé lors de l&apos;invocation, et la vidéo montre l&apos;animal et l&apos;abattage rituel complet.
+                  Vous recevez une <strong className="text-text-primary">vidéo nominative par email une fois le sacrifice accompli</strong>, et sur WhatsApp quand c&apos;est possible — nous visons le jour de l&apos;Aïd, et au plus tard durant les 3 jours de l&apos;Aïd selon la zone et les imprévus sur place. Votre nom est prononcé lors de l&apos;invocation, et la vidéo montre l&apos;animal et l&apos;abattage rituel complet.
                 </p>
               </details>
 

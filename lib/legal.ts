@@ -79,7 +79,4 @@ export const LEGAL = {
     siteWeb: "https://www.cm2c.net",
     formulaire: "https://cm2c.net/declarer-un-litige.php",
   },
-
-  // Plateforme ODR européenne
-  odrEU: "https://ec.europa.eu/consumers/odr",
 } as const;

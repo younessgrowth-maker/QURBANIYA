@@ -70,7 +70,7 @@ export const rootMetadata: Metadata = {
     images: [OG_IMAGE],
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
-      `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par WhatsApp, à partir de ${PRICE_AMOUNT}€.`,
+      `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par email, à partir de ${PRICE_AMOUNT}€.`,
     url: "https://qurbaniya.fr",
     siteName: "Qurbaniya",
     locale: "fr_FR",

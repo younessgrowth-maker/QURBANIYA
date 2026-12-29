@@ -130,18 +130,6 @@ export default function MentionsLegalesPage() {
           </a>
         </li>
       </ul>
-      <p>
-        La plateforme européenne de règlement en ligne des litiges est également
-        accessible à l&apos;adresse :{" "}
-        <a
-          href={LEGAL.odrEU}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ec.europa.eu/consumers/odr
-        </a>
-        .
-      </p>
     </LegalPage>
   );
 }

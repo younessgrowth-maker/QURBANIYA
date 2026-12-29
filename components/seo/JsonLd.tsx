@@ -92,7 +92,7 @@ export async function ProductJsonLd() {
     "@type": "Product",
     name: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton avec vidéo nominative`,
     description:
-      `Mouton sacrifié en votre nom lors de l'Aïd al-Adha ${AID_YEAR}, conforme à la Sounnah. Vidéo nominative envoyée par WhatsApp. Viande distribuée aux nécessiteux.`,
+      `Mouton sacrifié en votre nom lors de l'Aïd al-Adha ${AID_YEAR}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.`,
     image: "https://qurbaniya.fr/opengraph-image",
     brand: {
       "@type": "Brand",

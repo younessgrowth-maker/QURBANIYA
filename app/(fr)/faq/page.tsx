@@ -9,7 +9,7 @@ import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_AMOUNT } from "@/lib/con
 export const metadata: Metadata = {
   title: `FAQ Aïd ${AID_YEAR} : sacrifice en ligne, vidéo, prix`,
   description:
-    `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative WhatsApp, paiement sécurisé, annulation, distribution de la viande. ${PRICE_AMOUNT}€ tout inclus.`,
+    `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative par email, paiement sécurisé, annulation, distribution de la viande. ${PRICE_AMOUNT}€ tout inclus.`,
   keywords: [
     `faq aid al adha ${AID_YEAR}`,
     "questions sacrifice aid",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `FAQ Aïd al-Adha ${AID_YEAR} — Sacrifice mouton en ligne | Qurbaniya`,
     description:
-      `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne : conformité, vidéo nominative WhatsApp, paiement, annulation. ${PRICE_AMOUNT}€ tout inclus.`,
+      `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne : conformité, vidéo nominative par email, paiement, annulation. ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/faq",
   },
 };
@@ -48,7 +48,7 @@ export default function FAQPage() {
               FAQ Aïd al-Adha {AID_YEAR} — <span className="text-gold">sacrifice du mouton en ligne</span>
             </h1>
             <p className="text-text-muted leading-relaxed">
-              L&apos;Aïd al-Adha est prévu le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, une date à confirmer. Voici les réponses aux questions les plus posées sur le sacrifice en ligne avec Qurbaniya : conformité à la Sounnah, vidéo nominative WhatsApp, paiement, annulation, distribution de la viande.
+              L&apos;Aïd al-Adha est prévu le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, une date à confirmer. Voici les réponses aux questions les plus posées sur le sacrifice en ligne avec Qurbaniya : conformité à la Sounnah, vidéo nominative par email, paiement, annulation, distribution de la viande.
             </p>
           </div>
         </div>

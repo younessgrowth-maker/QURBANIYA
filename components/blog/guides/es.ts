@@ -14,7 +14,7 @@ export function landing(): Landing {
     intro: `¿Vive en Francia y no puede hacer el sacrificio usted mismo? Lo encargamos por usted en Madagascar. Recibe un vídeo con su nombre y la carne se reparte entre familias necesitadas. El Eid está previsto para el **${d.eidLong}**, fecha por confirmar.`,
     points: [
       { title: "Un sacrificio en su nombre", text: "Lo realiza un jeque cualificado según la Sunna, que pronuncia el nombre que usted nos ha dado." },
-      { title: "Un vídeo como prueba", text: "Grabamos cada sacrificio por separado y le enviamos el vídeo por WhatsApp. Intentamos que sea el día del Eid y, como muy tarde, en los tres días siguientes." },
+      { title: "Un vídeo como prueba", text: "Grabamos cada sacrificio por separado y le enviamos el vídeo por correo electrónico. Intentamos que sea el día del Eid y, como muy tarde, en los tres días siguientes." },
       { title: "Carne para familias necesitadas", text: "Toda la carne se reparte en Madagascar. Usted no recibe carne." },
       { title: `Un solo precio: ${PRICE_AMOUNT} €`, text: "Incluye el cordero, el sacrificio, el vídeo y el reparto. Se paga con tarjeta a través de Stripe." },
     ],
@@ -274,7 +274,7 @@ export function guides(): Guide[] {
       brief: [
         "Hace el pedido en línea e indica el nombre para el sacrificio.",
         "Un jeque hace el sacrificio en Madagascar y la carne se reparte entre familias necesitadas.",
-        `Recibe por WhatsApp un vídeo con su nombre. Precio: **${PRICE_AMOUNT} €, todo incluido**.`,
+        `Recibe por correo electrónico un vídeo con su nombre. Precio: **${PRICE_AMOUNT} €, todo incluido**.`,
       ],
       sections: [
         {
@@ -286,7 +286,7 @@ export function guides(): Guide[] {
                 "**Usted hace el pedido.** Indica el nombre para el sacrificio y paga con tarjeta. La página de pedido está en francés.",
                 "**Reservamos un cordero** que cumple las condiciones del sacrificio.",
                 "**Se hace el sacrificio** después de la oración del Eid. Lo realiza un jeque cualificado, que pronuncia el nombre indicado.",
-                "**Recibe su vídeo** por WhatsApp. Intentamos que sea el día del Eid y, como muy tarde, en los tres días siguientes.",
+                "**Recibe su vídeo** por correo electrónico. Intentamos que sea el día del Eid y, como muy tarde, en los tres días siguientes.",
               ],
             },
           ],
