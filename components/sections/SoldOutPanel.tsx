@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Package, CalendarClock, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
+import ShareWithFriend from "@/components/ui/ShareWithFriend";
 import { whatsappUrl, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
 import { joinWaitlist } from "@/lib/waitlist-client";
@@ -75,6 +76,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
             <p className="text-text-muted leading-relaxed mb-6">
               D&apos;ici là, gardez un œil sur votre boîte mail. Aucune relance entre temps.
             </p>
+            <ShareWithFriend year={String(targetYear)} />
           </>
         ) : (
           <>

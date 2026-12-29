@@ -1,3 +1,5 @@
+import { readTrafficSource } from "@/lib/traffic-source";
+
 /**
  * Inscription à la liste d'attente depuis le navigateur.
  * Renvoie `null` si tout va bien, sinon le message à afficher.
@@ -20,6 +22,7 @@ export async function joinWaitlist(input: {
         email,
         telephone: input.telephone?.trim() || undefined,
         source: input.source,
+        traffic: readTrafficSource(),
       }),
     });
     const json = await res.json().catch(() => ({}));

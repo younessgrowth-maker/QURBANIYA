@@ -49,7 +49,8 @@ export default function ConfidentialitePage() {
         <li>
           <strong>Liste d&apos;attente :</strong> prénom, adresse email et
           numéro de téléphone (facultatif) lorsque vous demandez à être
-          prévenu(e) de l&apos;ouverture des réservations ;
+          prévenu(e) de l&apos;ouverture des réservations, ainsi que le canal
+          par lequel vous avez découvert le site ;
         </li>
         <li>
           <strong>Transaction :</strong> identifiant de session Stripe, moyen

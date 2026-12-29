@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import ShareWithFriend from "@/components/ui/ShareWithFriend";
 import { useLocale, useUi } from "@/components/providers/LocaleProvider";
 import { track } from "@/lib/track";
 import { joinWaitlist } from "@/lib/waitlist-client";
@@ -34,10 +35,13 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
 
   if (submitted) {
     return (
-      <p role="status" className="flex items-center justify-center gap-2 text-white font-semibold font-inter">
-        <CheckCircle2 className="text-gold flex-shrink-0" size={22} />
-        {form.done(year)}
-      </p>
+      <div className="flex flex-col items-center gap-5">
+        <p role="status" className="flex items-center justify-center gap-2 text-white font-semibold font-inter">
+          <CheckCircle2 className="text-gold flex-shrink-0" size={22} />
+          {form.done(year)}
+        </p>
+        <ShareWithFriend year={year} onDark />
+      </div>
     );
   }
 
