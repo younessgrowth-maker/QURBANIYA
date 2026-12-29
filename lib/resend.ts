@@ -6,6 +6,7 @@ import {
   AID_DATE_LONG,
   AID_DATE_SHORT,
   AID_YEAR,
+  BOOKING_START_LABEL,
   MAX_QUANTITY_PER_ORDER,
   ORDER_CUTOFF_LABEL,
   PRICE_DISPLAY,
@@ -1083,6 +1084,91 @@ export async function sendAnnouncement(params: AnnouncementParams) {
   });
 
   console.log("Email announcement sent:", result.data?.id ?? "ok");
+  return result;
+}
+
+/* ═══════════════════════════════════════════
+   EMAIL 8 — CONFIRMATION D'INSCRIPTION À LA LISTE D'ATTENTE
+   ═══════════════════════════════════════════ */
+/**
+ * L'inscription est publique : n'importe qui peut saisir l'adresse d'un tiers.
+ * Le prénom n'est donc repris que s'il ressemble à un prénom, pour qu'on ne
+ * puisse pas faire envoyer un message ou un lien de son choix.
+ */
+function safeFirstName(value: string): string {
+  const name = value.trim();
+  return /^[\p{L}\p{M}' ’-]{1,30}$/u.test(name) ? name : "";
+}
+
+/** Envoyé une seule fois, juste après l'inscription. Null si désinscrit. */
+export async function sendWaitlistConfirmation(params: {
+  email: string;
+  prenom: string;
+  /** Édition visée par l'inscription. */
+  year: number;
+  /** Vrai si cette édition est celle en cours, pas encore ouverte. */
+  upcoming: boolean;
+}) {
+  const { email, prenom, year, upcoming } = params;
+  if (await isUnsubscribed(email)) return null;
+
+  const name = safeFirstName(prenom);
+  const row = (label: string, value: string) => `
+      <tr>
+        <td style="color:#5C5347;font-size:14px;padding:6px 0;">${label}</td>
+        <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">${value}</td>
+      </tr>`;
+
+  const html = emailLayout(
+    `
+    <h1 style="margin:0 0 20px;color:#1A1A18;font-size:24px;font-family:Georgia,serif;line-height:1.3;">
+      Votre inscription est enregistrée
+    </h1>
+    <p style="margin:0 0 14px;color:#1A1A18;">Salam alaykoum${name ? ` ${esc(name)}` : ""},</p>
+    <p style="margin:0 0 24px;color:#1A1A18;">
+      Vous êtes sur la liste d'attente pour l'Aïd al-Adha ${year}. Nous vous écrirons
+      à cette adresse dès que vous pourrez réserver. L'inscription est gratuite et ne
+      vous engage à rien.
+    </p>
+    ${
+      upcoming
+        ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:12px;margin:0 0 24px;">
+      <tr><td style="padding:18px 22px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          ${row("Ouverture des réservations", BOOKING_START_LABEL)}
+          ${row("Aïd al-Adha, date à confirmer", AID_DATE_LONG)}
+          ${row("Prix par mouton", `${PRICE_DISPLAY} tout inclus`)}
+        </table>
+      </td></tr>
+    </table>`
+        : ""
+    }
+    <p style="margin:0 0 14px;color:#5C5347;font-size:14px;line-height:1.7;">
+      Pour être sûr de recevoir notre message, ajoutez noreply@qurbaniya.fr à vos contacts.
+      Une question ? Répondez simplement à cet email.
+    </p>
+    <p style="margin:0 0 24px;color:#5C5347;font-size:14px;line-height:1.7;">
+      Vous n'êtes pas à l'origine de cette inscription ? Utilisez le lien de désinscription
+      ci-dessous, nous ne vous écrirons plus.
+    </p>
+    <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
+      Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.
+    </p>
+  `,
+    email,
+    "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr"
+  );
+
+  const result = await sendEmail({
+    from: FROM,
+    to: email,
+    replyTo: SUPPORT_EMAIL,
+    headers: unsubscribeHeaders(email),
+    subject: `Liste d'attente Aïd al-Adha ${year} : votre inscription est enregistrée`,
+    html,
+  });
+
+  console.log("Email waitlist confirmation sent:", result.data?.id ?? "ok");
   return result;
 }
 
