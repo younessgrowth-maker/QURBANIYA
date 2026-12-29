@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { CURRENT_YEAR } from "@/lib/constants";
@@ -6,6 +6,8 @@ import { getBookingPhase, waitlistYear } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 import { escapeLike } from "@/lib/utils";
 import { cleanSourceValue } from "@/lib/traffic-source";
+import { sendWaitlistConfirmation } from "@/lib/resend";
+import { alertAdmins } from "@/lib/alerts";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -16,8 +18,10 @@ export const runtime = "nodejs";
 // fournisseur libère des places (debloque 100 moutons, p.ex.).
 //
 // Dédup : si (year, email) existe déjà → 200 silencieux, on ne plante pas
-// l'UX et on évite les doublons. Pas d'envoi d'email de confirmation pour
-// l'instant (geste manuel quand le stock revient).
+// l'UX et on évite les doublons.
+//
+// Une nouvelle inscription reçoit un email de confirmation, après la réponse :
+// un échec d'envoi ne fait jamais échouer l'inscription.
 
 const schema = z.object({
   prenom: z.string().trim().min(1).max(80),
@@ -47,7 +51,8 @@ export async function POST(req: Request) {
 
     // Édition en cours tant qu'elle n'a pas ouvert, édition suivante une fois
     // complète ou close : même règle que les libellés du site (lib/booking).
-    const targetYear = waitlistYear(getBookingPhase(await getInventory(CURRENT_YEAR)));
+    const phase = getBookingPhase(await getInventory(CURRENT_YEAR));
+    const targetYear = waitlistYear(phase);
 
     // Dédup soft : on regarde si on a déjà cet email pour l'année en cours
     const { data: existing } = await supabase
@@ -81,6 +86,26 @@ export async function POST(req: Request) {
         { status: 500 }
       );
     }
+
+    after(async () => {
+      try {
+        await sendWaitlistConfirmation({
+          email: data.email,
+          prenom: data.prenom,
+          year: targetYear,
+          upcoming: phase === "upcoming",
+        });
+      } catch (e) {
+        const reason = e instanceof Error ? e.message.slice(0, 200) : "erreur inconnue";
+        console.error("Waitlist confirmation email failed:", reason);
+        await alertAdmins({
+          key: `waitlist-confirmation:${new Date().toISOString().slice(0, 10)}`,
+          title: "Confirmations d'inscription non envoyées",
+          detail: `Au moins une personne inscrite à la liste d'attente aujourd'hui n'a pas reçu son email de confirmation. L'inscription est bien enregistrée. Erreur : ${reason}`,
+          action: "Vérifiez le quota et l'état des envois dans Resend.",
+        });
+      }
+    });
 
     return NextResponse.json({ ok: true });
   } catch (e) {
