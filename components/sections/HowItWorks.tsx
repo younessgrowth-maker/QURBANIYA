@@ -37,7 +37,7 @@ const steps: Step[] = [
     num: "04",
     icon: Mail,
     title: "VOUS RECEVEZ",
-    details: ["Vidéo nominative", "Au nom que vous avez indiqué", "Envoyée par WhatsApp"],
+    details: ["Vidéo nominative", "Au nom que vous avez indiqué", "Envoyée par email"],
   },
 ];
 

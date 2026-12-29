@@ -18,11 +18,11 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Où a lieu le sacrifice, et vais-je recevoir la viande ?",
-    a: "Le sacrifice a lieu à Madagascar. Vous ne recevez pas de viande : elle est entièrement distribuée sur place, à des familles dans le besoin. Vous recevez la vidéo nominative de votre sacrifice par WhatsApp.",
+    a: "Le sacrifice a lieu à Madagascar. Vous ne recevez pas de viande : elle est entièrement distribuée sur place, à des familles dans le besoin. Vous recevez la vidéo nominative de votre sacrifice par email.",
   },
   {
     q: "Comment reçois-je la preuve vidéo ?",
-    a: "Vous recevez votre vidéo nominative directement par WhatsApp une fois le sacrifice accompli — nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place. La vidéo montre le sacrifice de votre mouton spécifiquement. Assurez-vous que votre numéro WhatsApp est correct lors de la commande.",
+    a: "Vous recevez votre vidéo nominative par email une fois le sacrifice accompli, et sur WhatsApp quand c'est possible — nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place. La vidéo montre le sacrifice de votre mouton spécifiquement. Vérifiez bien votre adresse email lors de la commande, et pensez à regarder dans vos courriers indésirables. Vous pouvez aussi retrouver votre vidéo sur la page « Ma vidéo ».",
   },
   {
     q: "Puis-je commander pour quelqu'un d'autre ?",
@@ -58,7 +58,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Quand vais-je recevoir ma vidéo ?",
-    a: "Nous faisons notre maximum pour que votre sacrifice et votre vidéo nominative soient réalisés le jour de l'Aïd. Selon la zone du village où nous intervenons et les imprévus rencontrés sur place, cela peut toutefois prendre jusqu'aux 3 jours de l'Aïd (les jours de Tashriq), période durant laquelle le sacrifice reste pleinement valide. Dès que vous recevez votre vidéo par WhatsApp, c'est le signe que votre sacrifice a bien été accompli en votre nom.",
+    a: "Nous faisons notre maximum pour que votre sacrifice et votre vidéo nominative soient réalisés le jour de l'Aïd. Selon la zone du village où nous intervenons et les imprévus rencontrés sur place, cela peut toutefois prendre jusqu'aux 3 jours de l'Aïd (les jours de Tashriq), période durant laquelle le sacrifice reste pleinement valide. Dès que vous recevez votre vidéo, c'est le signe que votre sacrifice a bien été accompli en votre nom.",
   },
   {
     q: "Puis-je commander pour plusieurs personnes ?",

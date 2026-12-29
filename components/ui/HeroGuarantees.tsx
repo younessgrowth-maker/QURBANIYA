@@ -31,7 +31,7 @@ const COLS: Col[] = [
   {
     icon: Video,
     title: "Vidéo nominative",
-    subtitle: "Reçue par WhatsApp, à votre nom",
+    subtitle: "Reçue par email, à votre nom",
     accent: "emerald",
   },
   {

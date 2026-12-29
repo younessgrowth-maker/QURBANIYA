@@ -35,7 +35,7 @@ const STEPS = [
   {
     icon: Video,
     title: "Une vidéo à ce nom",
-    text: "Le sacrifice est filmé et la vidéo vous est envoyée par WhatsApp. Nous visons le jour de l'Aïd, et au plus tard les 3 jours qui suivent.",
+    text: "Le sacrifice est filmé et la vidéo vous est envoyée par email, et sur WhatsApp quand c'est possible. Nous visons le jour de l'Aïd, et au plus tard les 3 jours qui suivent.",
   },
   {
     icon: RotateCcw,

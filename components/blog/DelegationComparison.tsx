@@ -20,7 +20,7 @@ const ROWS: { label: string; local: string; delegated: string }[] = [
   {
     label: "Preuve",
     local: "À demander au vendeur ou à l'abattoir",
-    delegated: "Vidéo nominative par WhatsApp",
+    delegated: "Vidéo nominative par email",
   },
 ];
 

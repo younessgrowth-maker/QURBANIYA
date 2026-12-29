@@ -330,19 +330,19 @@ export async function sendOrderConfirmation(order: Order) {
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
-      ${stepItem("1", "Rappel à J-7", "Un email pour vous rappeler la date du sacrifice et confirmer votre numéro WhatsApp.")}
+      ${stepItem("1", "Rappel à J-7", "Un email pour vous rappeler la date du sacrifice et vérifier vos coordonnées.")}
       ${stepItem("2", "Jour de l'Aïd", "Le sacrifice est effectué en votre nom par le cheikh, dans le respect total de la Sunnah.")}
-      ${stepItem("3", "Vidéo nominative", "Vous recevez la preuve vidéo par WhatsApp une fois le sacrifice accompli — le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place.")}
+      ${stepItem("3", "Vidéo nominative", "Vous recevez la preuve vidéo par email une fois le sacrifice accompli — le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place.")}
     </table>
 
-    <!-- Encart WhatsApp important -->
+    <!-- Où arrivera la vidéo -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-left:4px solid #2D6A4F;border-radius:0 8px 8px 0;margin:0 0 28px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 4px;color:#1B4332;font-size:14px;font-weight:bold;">
-          📱 Vérifiez votre numéro WhatsApp
+          📩 Où recevrez-vous votre vidéo ?
         </p>
         <p style="margin:0;color:#1B4332;font-size:13px;line-height:1.6;">
-          La vidéo de votre sacrifice sera envoyée au numéro indiqué lors de la commande. Si vous avez un doute, écrivez-nous.
+          À cette adresse email, et aussi sur WhatsApp quand c'est possible. Pensez à regarder dans vos courriers indésirables.
         </p>
       </td></tr>
     </table>
@@ -891,14 +891,16 @@ export async function sendAidReminder(order: Order) {
       </td></tr>
     </table>
 
-    <!-- Action WhatsApp -->
+    <!-- Où arrivera la vidéo -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-left:4px solid #2D6A4F;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:20px 22px;">
         <p style="margin:0 0 8px;color:#1B4332;font-size:15px;font-weight:bold;">
-          📱 Confirmez votre numéro WhatsApp
+          📩 Où recevrez-vous votre vidéo ?
         </p>
         <p style="margin:0 0 4px;color:#1B4332;font-size:13px;line-height:1.6;">
-          La vidéo nominative de votre sacrifice vous sera envoyée par WhatsApp une fois le sacrifice accompli — nous visons le ${AID_DATE_SHORT} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Vérifiez que votre numéro est correct&nbsp;:
+          La vidéo nominative de votre sacrifice vous sera envoyée à cette adresse email une fois le sacrifice accompli — nous visons le ${AID_DATE_SHORT} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Pensez à regarder dans vos courriers indésirables.</p>
+        <p style="margin:8px 0 0;color:#1B4332;font-size:13px;line-height:1.6;">
+          Quand c'est possible, nous l'envoyons aussi sur WhatsApp à ce numéro&nbsp;:
         </p>
         <p style="margin:8px 0 0;color:#1A1A18;font-size:15px;font-weight:bold;font-family:monospace;">
           ${order.telephone || "—"}
@@ -912,7 +914,7 @@ export async function sendAidReminder(order: Order) {
     <!-- Étapes restantes -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
       ${stepItem("1", `Jour de l'Aïd — ${AID_DATE_SHORT}`, qty > 1 ? `Le cheikh effectue ${qty > 1 ? `vos ${qty} sacrifices` : "votre sacrifice"} en votre nom, dans le respect total de la Sunnah.` : "Le cheikh effectue le sacrifice en votre nom, dans le respect total de la Sunnah.")}
-      ${stepItem("2", qty > 1 ? "Vidéos nominatives" : "Vidéo nominative", qty > 1 ? `Vous recevez vos ${qty} vidéos par WhatsApp une fois les sacrifices accomplis — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.` : "Vous la recevez par WhatsApp une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.")}
+      ${stepItem("2", qty > 1 ? "Vidéos nominatives" : "Vidéo nominative", qty > 1 ? `Vous recevez vos ${qty} vidéos par email une fois les sacrifices accomplis — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.` : "Vous la recevez par email une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.")}
     </table>
 
     <p style="margin:24px 0 0;color:#5C5347;font-size:14px;line-height:1.6;text-align:center;">

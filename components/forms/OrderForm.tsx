@@ -428,7 +428,7 @@ export default function OrderForm({
               />
             </Field>
           </div>
-          <Field label="Email" error={errors.email?.message} htmlFor="form-email">
+          <Field label="Email" error={errors.email?.message} hint="Votre vidéo sera envoyée à cette adresse" htmlFor="form-email">
             <input
               {...register("email")}
               id="form-email"
@@ -439,7 +439,7 @@ export default function OrderForm({
               placeholder="votre@email.com"
             />
           </Field>
-          <Field label="Téléphone" error={errors.telephone?.message} hint="WhatsApp — pour recevoir la vidéo de votre sacrifice" htmlFor="form-telephone">
+          <Field label="Téléphone" error={errors.telephone?.message} hint="De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible" htmlFor="form-telephone">
             <input
               {...register("telephone")}
               id="form-telephone"

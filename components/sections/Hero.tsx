@@ -101,11 +101,11 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
               className="text-white text-lg md:text-xl font-light leading-relaxed max-w-lg mb-8"
               style={{ textShadow: "0 2px 18px rgba(0,0,0,0.65), 0 1px 3px rgba(0,0,0,0.45)" }}
             >
-              Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. {PRICE_AMOUNT}&nbsp;€ tout compris, viande distribuée aux familles.
+              Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {PRICE_AMOUNT}&nbsp;€ tout compris, viande distribuée aux familles.
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-8">
-              {["Conforme à la Sunnah", "Preuve vidéo WhatsApp", "Cheikh diplômé"].map((t) => (
+              {["Conforme à la Sunnah", "Preuve vidéo par email", "Cheikh diplômé"].map((t) => (
                 <span
                   key={t}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 text-white text-[11px] font-inter font-medium border border-white/25 backdrop-blur-md"

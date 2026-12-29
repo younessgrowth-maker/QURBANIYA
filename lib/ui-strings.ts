@@ -83,7 +83,7 @@ export const UI: Record<Locale, UiStrings> = {
     waitlistButton: (y) => `LISTE D'ATTENTE ${y}`,
     orderButton: (p) => `COMMANDER — ${p}€`,
     footer: {
-      tagline: `Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par WhatsApp. Au service des familles musulmanes depuis ${SERVICE_SINCE_YEAR}.`,
+      tagline: `Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. Au service des familles musulmanes depuis ${SERVICE_SINCE_YEAR}.`,
       links: "Liens utiles",
       order: "Commander mon sacrifice",
       legal: "Mentions légales",
@@ -155,7 +155,7 @@ export const UI: Record<Locale, UiStrings> = {
     waitlistButton: (y) => `WAITING LIST ${y}`,
     orderButton: (p) => `ORDER — €${p}`,
     footer: {
-      tagline: `Your qurbani performed in line with the Sunnah, filmed and sent to you by WhatsApp. Serving Muslim families since ${SERVICE_SINCE_YEAR}.`,
+      tagline: `Your qurbani performed in line with the Sunnah, filmed and sent to you by email. Serving Muslim families since ${SERVICE_SINCE_YEAR}.`,
       links: "Useful links",
       order: "Order my qurbani",
       legal: "Legal notice (French)",
@@ -230,7 +230,7 @@ export const UI: Record<Locale, UiStrings> = {
     waitlistButton: (y) => `LISTA DE ESPERA ${y}`,
     orderButton: (p) => `RESERVAR — ${p} €`,
     footer: {
-      tagline: `Su sacrificio conforme a la Sunna, grabado y enviado por WhatsApp. Al servicio de las familias musulmanas desde ${SERVICE_SINCE_YEAR}.`,
+      tagline: `Su sacrificio conforme a la Sunna, grabado y enviado por correo electrónico. Al servicio de las familias musulmanas desde ${SERVICE_SINCE_YEAR}.`,
       links: "Enlaces útiles",
       order: "Reservar mi sacrificio",
       legal: "Aviso legal (en francés)",
@@ -305,7 +305,7 @@ export const UI: Record<Locale, UiStrings> = {
     waitlistButton: (y) => `قائمة الانتظار ${y}`,
     orderButton: (p) => `احجز الآن — ${p} €`,
     footer: {
-      tagline: `أضحيتك وفق السنة، مصوّرة ومرسلة إليك عبر واتساب. في خدمة العائلات المسلمة منذ ${SERVICE_SINCE_YEAR}.`,
+      tagline: `أضحيتك وفق السنة، مصوّرة ومرسلة إليك عبر البريد الإلكتروني. في خدمة العائلات المسلمة منذ ${SERVICE_SINCE_YEAR}.`,
       links: "روابط مفيدة",
       order: "حجز أضحيتي",
       legal: "البيانات القانونية (بالفرنسية)",
@@ -379,7 +379,7 @@ export const UI: Record<Locale, UiStrings> = {
     waitlistButton: (y) => `BEKLEME LİSTESİ ${y}`,
     orderButton: (p) => `SİPARİŞ VER — ${p} €`,
     footer: {
-      tagline: `Sünnete uygun kurbanınız, videoya alınır ve WhatsApp ile size gönderilir. ${SERVICE_SINCE_YEAR} yılından beri Müslüman ailelerin hizmetinde.`,
+      tagline: `Sünnete uygun kurbanınız, videoya alınır ve e-posta ile size gönderilir. ${SERVICE_SINCE_YEAR} yılından beri Müslüman ailelerin hizmetinde.`,
       links: "Faydalı bağlantılar",
       order: "Kurban siparişi ver",
       legal: "Yasal bilgiler (Fransızca)",

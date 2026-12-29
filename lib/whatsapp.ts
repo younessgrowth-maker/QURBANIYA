@@ -72,14 +72,14 @@ export async function sendWhatsAppText({ to, body }: SendOptions): Promise<{ id:
 export function abandonedCartMessage(prenom: string, resumeUrl: string): string {
   return `Salam ${prenom} 🌙
 
-Tu as commencé une commande pour le sacrifice de l'Aïd al-Adha sur Qurbaniya mais le paiement n'a pas été finalisé.
+Vous avez commencé une commande pour le sacrifice de l'Aïd al-Adha sur Qurbaniya mais le paiement n'a pas été finalisé.
 
 L'Aïd c'est le ${AID_DATE_LONG}, in sha Allah. Il reste encore des places, mais leur nombre est limité.
 
-👉 Reprends ton paiement directement :
+👉 Reprenez votre paiement directement :
 ${resumeUrl}
 
-Si tu as une question, réponds à ce message.
+Pour toute question, répondez à ce message.
 
 — L'équipe Qurbaniya`;
 }

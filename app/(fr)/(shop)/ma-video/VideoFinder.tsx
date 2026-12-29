@@ -152,7 +152,7 @@ export default function VideoFinder() {
           <OrderTimeline steps={result.steps} />
           <div className="text-center bg-bg-secondary rounded-card p-4 border border-gray-100/80">
             <p className="text-sm text-text-muted mb-3">
-              Vous recevrez aussi votre vidéo par WhatsApp dès qu&apos;elle sera prête.
+              Vous recevrez aussi votre vidéo par email dès qu&apos;elle sera prête.
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
               <Link

@@ -12,7 +12,7 @@ export const orderSchema = z
     telephone: z
       .string()
       .trim()
-      .min(1, "Téléphone requis (la vidéo est envoyée sur WhatsApp)")
+      .min(1, "Téléphone requis, pour vous joindre si besoin")
       .regex(/^[+\d\s().-]+$/, "Format invalide (chiffres, +, espaces, tirets uniquement)")
       .refine((val) => (val.match(/\d/g) ?? []).length >= 9, {
         message: "Numéro invalide (au moins 9 chiffres)",

@@ -44,7 +44,7 @@ function cityFaqs(city: City): CityFaq[] {
   return [
     {
       q: `Vais-je recevoir la viande ${city.at} ?`,
-      a: "Non. Le sacrifice a lieu à Madagascar et la viande y est distribuée aux familles dans le besoin. Vous recevez par WhatsApp la vidéo nominative de votre sacrifice.",
+      a: "Non. Le sacrifice a lieu à Madagascar et la viande y est distribuée aux familles dans le besoin. Vous recevez par email la vidéo nominative de votre sacrifice.",
     },
     {
       q: `Puis-je sacrifier moi-même un mouton ${city.at} ?`,
@@ -84,14 +84,14 @@ const BENEFITS = [
   {
     icon: Video,
     title: "Vidéo nominative",
-    text: "Vous la recevez par WhatsApp : nous visons le jour de l'Aïd, au plus tard durant les 3 jours de l'Aïd.",
+    text: "Vous la recevez par email, et sur WhatsApp quand c'est possible : nous visons le jour de l'Aïd, au plus tard durant les 3 jours de l'Aïd.",
   },
 ];
 
 const STEPS = [
   {
     title: "Remplissez le formulaire",
-    text: `Choisissez de 1 à ${MAX_QUANTITY_PER_ORDER} moutons, indiquez un nom pour chaque sacrifice et un numéro WhatsApp, puis réglez par carte bancaire (Stripe).`,
+    text: `Choisissez de 1 à ${MAX_QUANTITY_PER_ORDER} moutons, indiquez un nom pour chaque sacrifice et vos coordonnées, puis réglez par carte bancaire (Stripe).`,
   },
   {
     title: "Recevez votre confirmation",
@@ -103,7 +103,7 @@ const STEPS = [
   },
   {
     title: "Recevez votre vidéo",
-    text: "Elle montre le sacrifice de votre mouton. Vous la recevez par WhatsApp.",
+    text: "Elle montre le sacrifice de votre mouton. Vous la recevez par email.",
   },
 ];
 
@@ -137,7 +137,7 @@ export default function CityLanding({ city }: { city: City }) {
             </h1>
             <p className="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
               Vous commandez en ligne. Votre mouton est sacrifié en votre nom{" "}
-              <strong className="text-text-primary">à Madagascar</strong>, où la viande est distribuée à des familles dans le besoin. Vous recevez la vidéo nominative par WhatsApp.{" "}
+              <strong className="text-text-primary">à Madagascar</strong>, où la viande est distribuée à des familles dans le besoin. Vous recevez la vidéo nominative par email.{" "}
               <strong className="text-text-primary">{PRICE_AMOUNT} € tout compris.</strong>
             </p>
             <BookingLink className="mt-7 inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />
