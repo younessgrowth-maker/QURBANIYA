@@ -87,7 +87,7 @@ export const EN = {
   "Vidéo nominative": "Video with your name",
   "Reçue par email, à votre nom": "Sent by email, in your name",
   "Cheikh Chamsouddin · Sunnah": "Sheikh Chamsouddin · Sunnah",
-  "+{count} sacrifices · depuis {year}": "{count}+ sacrifices · since {year}",
+  "+{count} sacrifices par notre équipe": "{count}+ sacrifices by our team",
   "{rating}/5 sur Google ({count} avis)": "{rating}/5 on Google ({count} reviews)",
 
   // ─── Accueil : étapes ────────────────────────────────────────────────

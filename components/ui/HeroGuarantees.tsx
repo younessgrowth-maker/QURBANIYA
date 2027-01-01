@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Shield, Video, GraduationCap, Star } from "lucide-react";
 import { useLocale, useT } from "@/components/providers/LocaleProvider";
-import { STATS, SERVICE_SINCE_YEAR } from "@/lib/constants";
+import { STATS } from "@/lib/constants";
 import { getTotalReviews, ratingLabel } from "@/lib/google-reviews";
 import type { Locale } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
@@ -43,9 +43,8 @@ const columns = (t: Translate, locale: Locale): Col[] => [
   },
   {
     icon: Star,
-    title: t("+{count} sacrifices · depuis {year}", {
+    title: t("+{count} sacrifices par notre équipe", {
       count: STATS.sacrificesCompleted,
-      year: SERVICE_SINCE_YEAR,
     }),
     // Dérivé de la vraie source (lib/google-reviews) pour ne jamais diverger.
     subtitle: t("{rating}/5 sur Google ({count} avis)", {

@@ -154,7 +154,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Animations :** Framer Motion, variants dans `lib/animations.ts`. Autorisé : fade, slide, scale, blur. Interdit : bounce, rotate, shake.
 - **Icônes :** Lucide React.
 - **Ne jamais écrire en dur** dans un composant : une année, une date, le prix, un chiffre de stock ou d'ancienneté. Tout vient de `lib/constants.ts` et `lib/stock.ts`.
-- **Honnêteté** : n'afficher que ce qui est vérifiable. Pas de fausse urgence, pas de chiffre approximé, pas de taux de satisfaction non mesuré. L'ancienneté s'écrit « depuis {SERVICE_SINCE_YEAR} ».
+- **Honnêteté** : n'afficher que ce qui est vérifiable. Pas de fausse urgence, pas de chiffre approximé, pas de taux de satisfaction non mesuré. L'ancienneté s'écrit « depuis {SERVICE_SINCE_YEAR} » (année du nom Qurbaniya). Le total « +{STATS.sacrificesCompleted} sacrifices » compte aussi les éditions faites avant 2025 par la même équipe sous un autre nom : toujours écrire « par notre équipe ».
 - **Ton :** vouvoiement, chaleureux, respectueux. Signature des emails et du SAV : « L'équipe Qurbaniya », jamais un prénom.
 
 ---

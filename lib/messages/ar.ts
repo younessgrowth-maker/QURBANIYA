@@ -89,7 +89,7 @@ export const AR: Record<MessageKey, string> = {
   "Vidéo nominative": "فيديو باسمك",
   "Reçue par email, à votre nom": "يصلك عبر البريد الإلكتروني",
   "Cheikh Chamsouddin · Sunnah": "الشيخ شمس الدين · وفق السنة",
-  "+{count} sacrifices · depuis {year}": "أكثر من {count} أضحية · منذ {year}",
+  "+{count} sacrifices par notre équipe": "أكثر من {count} أضحية أنجزها فريقنا",
   "{rating}/5 sur Google ({count} avis)": "{rating}/5 على Google (عدد التقييمات: {count})",
 
   // ─── Accueil : étapes ────────────────────────────────────────────────

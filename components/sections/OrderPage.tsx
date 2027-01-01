@@ -13,7 +13,6 @@ import {
   AID_YEAR,
   NEXT_AID_YEAR,
   PRICE_AMOUNT,
-  SERVICE_SINCE_YEAR,
   STATS,
 } from "@/lib/constants";
 import { getBookingPhase } from "@/lib/booking";
@@ -94,7 +93,7 @@ export default async function OrderPage({
             {/* Preuves vérifiables, avant de demander quoi que ce soit. */}
             <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-primary">
               <span>{t("{rating}/5 sur Google ({count} avis)", { rating: ratingLabel(locale), count: getTotalReviews() })}</span>
-              <span>{t("+{count} sacrifices · depuis {year}", { count: STATS.sacrificesCompleted, year: SERVICE_SINCE_YEAR })}</span>
+              <span>{t("+{count} sacrifices par notre équipe", { count: STATS.sacrificesCompleted })}</span>
             </p>
           </div>
 
