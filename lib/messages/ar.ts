@@ -295,8 +295,20 @@ export const AR: Record<MessageKey, string> = {
   "Ben Ali": "بن علي",
   "Votre vidéo sera envoyée à cette adresse": "نرسل الفيديو إلى هذا العنوان",
   "votre@email.com": "you@email.com",
-  "De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible":
-    "مع رمز البلد، ويُفضّل رقم واتساب: نرسل إليه الفيديو أيضًا عندما يكون ذلك ممكنًا",
+  "Pour vous joindre si besoin au sujet de votre commande":
+    "للتواصل معك بشأن حجزك عند الحاجة",
+  "Où voulez-vous recevoir votre vidéo ?":
+    "أين تريد أن يصلك الفيديو؟",
+  "Par email et sur WhatsApp":
+    "بالبريد الإلكتروني وعلى واتساب",
+  "Par email seulement":
+    "بالبريد الإلكتروني فقط",
+  "WhatsApp : au numéro ci-dessus, si possible, et uniquement pour cette commande.":
+    "واتساب: على الرقم أعلاه إن أمكن، ولهذا الحجز فقط.",
+  "Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible":
+    "أرسلوا إليّ الفيديو أيضًا على واتساب، على هذا الرقم، إن أمكن",
+  "Facultatif. Uniquement pour cette commande, jamais de publicité.":
+    "اختياري. لهذا الحجز فقط، دون أي إعلانات.",
   "+33 6 12 34 56 78": "+33 6 12 34 56 78",
   "Nombre de sacrifices": "عدد الأضاحي",
   "Chaque sacrifice a sa propre intention, son nom et sa vidéo.": "لكل أضحية نيّتها واسمها وفيديو خاص بها.",

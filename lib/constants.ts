@@ -40,6 +40,10 @@ export const CURRENT_YEAR = 2027;
 export const AID_HIJRI_YEAR = 1448; // 10 Dhul Hijjah de cette année hégirienne
 // Date provisoire : à confirmer avec l'observation de la lune, ~10 jours avant.
 export const AID_DATE = new Date("2027-05-16T06:00:00+02:00");
+// Passer à true quand la date officielle est annoncée (et la corriger au-dessus
+// si besoin). Débloque le message « date confirmée » de /admin/messages.
+// Remettre à false au changement d'édition.
+export const AID_DATE_CONFIRMED: boolean = false;
 
 // Cut-off réel des commandes — date communiquée publiquement : 3h du matin
 // (heure de Paris, UTC+2 en mai) le jour de l'Aïd, ce qui laisse 3h au cheikh

@@ -116,6 +116,76 @@ function PhoneInline({
   );
 }
 
+// ─── Noms prononcés au moment du sacrifice ───────────────────────────────
+// Un client répond au message « vérifiez le nom » : on corrige ici.
+function NamesInline({ order }: { order: Order }) {
+  const initial =
+    order.sacrifices?.length > 0 ? order.sacrifices.map((s) => s.niyyah) : [order.niyyah];
+  const [names, setNames] = useState(initial);
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    if (!draft) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/orders/names", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: order.id, names: draft }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Erreur");
+      setNames(data.names);
+      setDraft(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Réseau indisponible");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!draft) {
+    return (
+      <button
+        type="button"
+        onClick={() => setDraft(names)}
+        title="Corriger les noms à prononcer"
+        className="inline-flex items-start gap-1 text-left text-xs text-text-muted hover:text-gold"
+      >
+        <span>Au nom de : {names.join(", ")}</span>
+        <Pencil size={10} className="mt-1 shrink-0" />
+      </button>
+    );
+  }
+  return (
+    <div className="mt-1 flex flex-col gap-1">
+      {draft.map((name, i) => (
+        <input
+          key={i}
+          aria-label={`Nom du sacrifice ${i + 1}`}
+          value={name}
+          dir="auto"
+          disabled={saving}
+          onChange={(e) => setDraft(draft.map((n, j) => (j === i ? e.target.value : n)))}
+          className="w-44 rounded border border-gold/40 px-2 py-1 text-xs"
+        />
+      ))}
+      <div className="flex gap-2 text-xs font-semibold">
+        <button type="button" onClick={save} disabled={saving} className="text-emerald">
+          {saving ? "Enregistrement…" : "Enregistrer"}
+        </button>
+        <button type="button" onClick={() => { setDraft(null); setError(null); }} disabled={saving} className="text-text-muted">
+          Annuler
+        </button>
+      </div>
+      {error && <span className="text-urgency text-xs">{error}</span>}
+    </div>
+  );
+}
+
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-yellow-400/10 text-yellow-700 border-yellow-400/30",
   paid: "bg-emerald/10 text-emerald border-emerald/30",
@@ -571,6 +641,7 @@ export default function OrdersTable({ orders }: { orders: Order[] }) {
                       {o.prenom} {o.nom}
                     </div>
                     <div className="text-text-muted-light text-xs md:hidden">{o.email}</div>
+                    {o.payment_status === "paid" && <NamesInline order={o} />}
                   </td>
                   <td className="px-4 py-3 hidden md:table-cell">
                     <div className="text-text-primary text-xs">{o.email}</div>

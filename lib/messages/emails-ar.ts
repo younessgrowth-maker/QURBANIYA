@@ -251,4 +251,60 @@ export const EMAILS_AR: Record<EmailKey, string> = {
   "Pour votre proche": "عن قريبك",
   "Votre commande pour un sacrifice au nom de {name} est en attente de paiement.": "حجزك لأضحية باسم {name} في انتظار الدفع.",
   "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>.": "أضحيتك باسم {name} مؤكدة. رقم الحجز: <strong>{ref}</strong>.",
+
+  // ─── Messages de suivi (/admin/messages) ─────────────────────────────
+  "{name}, vérifiez les noms de vos sacrifices":
+    "{name}، تحقّق من أسماء أضاحيك",
+  "{name}, vérifiez le nom de votre sacrifice":
+    "{name}، تحقّق من اسم أضحيتك",
+  "Les noms sont-ils bien écrits ?":
+    "هل الأسماء مكتوبة بشكل صحيح؟",
+  "Le nom est-il bien écrit ?":
+    "هل الاسم مكتوب بشكل صحيح؟",
+  "Voici les noms enregistrés pour votre commande. Ce sont eux que le cheikh prononcera au moment de chaque sacrifice.":
+    "هذه هي الأسماء المسجّلة في حجزك، وهي التي سينطق بها الشيخ عند ذبح كل أضحية.",
+  "Voici le nom enregistré pour votre commande. C'est lui que le cheikh prononcera au moment du sacrifice.":
+    "هذا هو الاسم المسجّل في حجزك، وهو الذي سينطق به الشيخ عند الذبح.",
+  "Si tout est juste, vous n'avez rien à faire.":
+    "إذا كان كل شيء صحيحًا، فلا حاجة إلى أي إجراء منك.",
+  "Une erreur ? Répondez à cet email dès que possible, avec la bonne orthographe.":
+    "هل يوجد خطأ؟ أجب عن هذه الرسالة في أقرب وقت بالكتابة الصحيحة.",
+  "La date de l'Aïd al-Adha est confirmée : {date}":
+    "تأكّد موعد عيد الأضحى: {date}",
+  "La date est confirmée":
+    "تأكّد الموعد",
+  "L'Aïd al-Adha aura lieu le {date}, in sha Allah.":
+    "عيد الأضحى يوم {date} إن شاء الله.",
+  "Votre commande est bien enregistrée. Vous n'avez rien à faire d'ici là.":
+    "حجزك مسجّل، ولا حاجة إلى أي إجراء منك حتى ذلك اليوم.",
+  "Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone.":
+    "سيصلك الفيديو على هذا البريد بعد إتمام الذبح. نسعى إلى أن يكون ذلك يوم العيد، وفي أقصى حد خلال أيام العيد الثلاثة بحسب المنطقة.",
+  "Les sacrifices ont commencé à Madagascar":
+    "بدأ ذبح الأضاحي في مدغشقر",
+  "Les sacrifices ont commencé":
+    "بدأ ذبح الأضاحي",
+  "Aïd Moubarak, {name}. Notre équipe a commencé les sacrifices à Madagascar.":
+    "عيد مبارك {name}. بدأ فريقنا ذبح الأضاحي في مدغشقر.",
+  "Ils se font l'un après l'autre, chacun avec son nom : les vôtres sont peut-être encore à venir.":
+    "يتم الذبح أضحية تلو الأخرى، وكل أضحية باسم صاحبها، وقد يأتي دور أضاحيك لاحقًا.",
+  "Ils se font l'un après l'autre, chacun avec son nom : le vôtre est peut-être encore à venir.":
+    "يتم الذبح أضحية تلو الأخرى، وكل أضحية باسم صاحبها، وقد يأتي دور أضحيتك لاحقًا.",
+  "Votre vidéo n'est pas encore partie : où en sommes-nous":
+    "لم يُرسَل الفيديو الخاص بك بعد: آخر المستجدات",
+  "Votre vidéo n'est pas encore partie":
+    "لم يُرسَل الفيديو الخاص بك بعد",
+  "Nous ne vous avons pas encore envoyé la vidéo de votre commande. Notre équipe s'en occupe, et vous la recevrez à cette adresse.":
+    "لم نرسل إليك بعد فيديو حجزك. فريقنا يعمل على ذلك، وسيصلك على هذا البريد.",
+  "Si une vidéo manque toujours le {date}, écrivez-nous : nous vous remboursons intégralement le mouton concerné.":
+    "إذا لم يصلك أحد مقاطع الفيديو حتى {date}، فراسلنا: نعيد إليك ثمن الخروف المعني كاملًا.",
+  "Sacrifice au nom de":
+    "أضحية باسم",
+  "Nom à vérifier":
+    "مراجعة الاسم",
+  "Vidéo":
+    "الفيديو",
+  "Suivre ma commande":
+    "متابعة حجزي",
+  "À cette adresse email. Pensez à regarder dans vos courriers indésirables.":
+    "على هذا البريد الإلكتروني. تحقّق أيضًا من مجلد الرسائل غير المرغوب فيها.",
 };

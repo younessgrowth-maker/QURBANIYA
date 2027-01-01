@@ -256,4 +256,60 @@ export const EMAILS_EN = {
   "Pour votre proche": "For your loved one",
   "Votre commande pour un sacrifice au nom de {name} est en attente de paiement.": "Your order for a sacrifice in the name of {name} is waiting for payment.",
   "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>.": "Your sacrifice in the name of {name} is confirmed. Order number: <strong>{ref}</strong>.",
+
+  // ─── Messages de suivi (/admin/messages) ─────────────────────────────
+  "{name}, vérifiez les noms de vos sacrifices":
+    "{name}, please check the names for your sacrifices",
+  "{name}, vérifiez le nom de votre sacrifice":
+    "{name}, please check the name for your sacrifice",
+  "Les noms sont-ils bien écrits ?":
+    "Are the names spelled correctly?",
+  "Le nom est-il bien écrit ?":
+    "Is the name spelled correctly?",
+  "Voici les noms enregistrés pour votre commande. Ce sont eux que le cheikh prononcera au moment de chaque sacrifice.":
+    "Here are the names saved for your order. The sheikh will say them at the time of each sacrifice.",
+  "Voici le nom enregistré pour votre commande. C'est lui que le cheikh prononcera au moment du sacrifice.":
+    "Here is the name saved for your order. The sheikh will say it at the time of the sacrifice.",
+  "Si tout est juste, vous n'avez rien à faire.":
+    "If everything is correct, there is nothing you need to do.",
+  "Une erreur ? Répondez à cet email dès que possible, avec la bonne orthographe.":
+    "A mistake? Reply to this email as soon as you can, with the correct spelling.",
+  "La date de l'Aïd al-Adha est confirmée : {date}":
+    "The date of Eid al-Adha is confirmed: {date}",
+  "La date est confirmée":
+    "The date is confirmed",
+  "L'Aïd al-Adha aura lieu le {date}, in sha Allah.":
+    "Eid al-Adha will be on {date}, in sha Allah.",
+  "Votre commande est bien enregistrée. Vous n'avez rien à faire d'ici là.":
+    "Your order is in place. There is nothing you need to do until then.",
+  "Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone.":
+    "You will receive your video at this address once the sacrifice is done. We aim for Eid day, or within the 3 days of Eid at the latest, depending on the area.",
+  "Les sacrifices ont commencé à Madagascar":
+    "The sacrifices have started in Madagascar",
+  "Les sacrifices ont commencé":
+    "The sacrifices have started",
+  "Aïd Moubarak, {name}. Notre équipe a commencé les sacrifices à Madagascar.":
+    "Eid Mubarak, {name}. Our team has started the sacrifices in Madagascar.",
+  "Ils se font l'un après l'autre, chacun avec son nom : les vôtres sont peut-être encore à venir.":
+    "They are carried out one after the other, each with its own name: yours may still be to come.",
+  "Ils se font l'un après l'autre, chacun avec son nom : le vôtre est peut-être encore à venir.":
+    "They are carried out one after the other, each with its own name: yours may still be to come.",
+  "Votre vidéo n'est pas encore partie : où en sommes-nous":
+    "Your video has not been sent yet: where things stand",
+  "Votre vidéo n'est pas encore partie":
+    "Your video has not been sent yet",
+  "Nous ne vous avons pas encore envoyé la vidéo de votre commande. Notre équipe s'en occupe, et vous la recevrez à cette adresse.":
+    "We have not sent you the video for your order yet. Our team is working on it, and you will receive it at this address.",
+  "Si une vidéo manque toujours le {date}, écrivez-nous : nous vous remboursons intégralement le mouton concerné.":
+    "If a video is still missing on {date}, write to us: we refund that sheep in full.",
+  "Sacrifice au nom de":
+    "Sacrifice in the name of",
+  "Nom à vérifier":
+    "Name to check",
+  "Vidéo":
+    "Video",
+  "Suivre ma commande":
+    "Track my order",
+  "À cette adresse email. Pensez à regarder dans vos courriers indésirables.":
+    "To this email address. Remember to check your spam folder.",
 } as const;

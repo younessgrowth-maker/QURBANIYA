@@ -11,6 +11,8 @@ import {
   videoDeliveryMessage,
   videoDeliveryMessageMulti,
 } from "@/lib/whatsapp";
+import { isCloudApiConfigured, sendVideoTemplate } from "@/lib/whatsapp-cloud";
+import { hasFullJourney, parseLocale } from "@/lib/i18n";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import type { Order } from "@/types";
 
@@ -143,11 +145,33 @@ export async function POST(req: NextRequest) {
   }
 
   // ─── 3. WhatsApp (best-effort — n'échoue PAS la requête si ça plante) ───
-  // Single : message classique. Multi : message qui liste les N vidéos.
+  // Seulement si le client l'a demandé. API officielle de Meta dès qu'elle est
+  // configurée (modèle + lien vers « Ma vidéo »), sinon Whapi.
   let waSent = false;
   let waError: string | null = null;
-  const phone = normalizePhone((order as Order).telephone);
-  if (phone) {
+  const phone = normalizePhone(typedOrder.telephone);
+  if (!typedOrder.whatsapp_consent) {
+    waError = "non demandé par le client";
+  } else if (phone && isCloudApiConfigured()) {
+    try {
+      const locale = parseLocale(typedOrder.locale);
+      const id = await sendVideoTemplate({
+        to: phone,
+        prenom: typedOrder.prenom,
+        reference: orderRef(order.id, order.season),
+        orderId: order.id,
+        locale: hasFullJourney(locale) ? locale : "fr",
+      });
+      waSent = true;
+      const { error } = await supabase
+        .from("whatsapp_messages")
+        .insert({ id, order_id: order.id, kind: "video" });
+      if (error) console.error("whatsapp_messages insert failed:", error.message);
+    } catch (e) {
+      waError = e instanceof Error ? e.message.slice(0, 200) : "unknown";
+      console.warn("Video delivery WA failed:", waError);
+    }
+  } else if (phone) {
     try {
       const msg =
         videos.length > 1

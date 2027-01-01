@@ -3,7 +3,9 @@ import { Resend } from "resend";
 import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
+import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
+import type { OrderMessageKind } from "@/lib/order-messages";
+import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import { hasFullJourney, LOCALE_CONFIG, localeUrl, ordinal, parseLocale, type Locale } from "@/lib/i18n";
 import { aidLabel, bookingStartLabel, orderCutoffLabel } from "@/lib/locale-dates";
 import { getEmailT } from "@/lib/messages/emails";
@@ -373,7 +375,7 @@ export async function sendOrderConfirmation(order: Order) {
           📩 ${t("Où recevrez-vous votre vidéo ?")}
         </p>
         <p style="margin:0;color:#1B4332;font-size:13px;line-height:1.6;">
-          ${t("À cette adresse email, et aussi sur WhatsApp quand c'est possible. Pensez à regarder dans vos courriers indésirables.")}
+          ${order.whatsapp_consent ? t("À cette adresse email, et aussi sur WhatsApp quand c'est possible. Pensez à regarder dans vos courriers indésirables.") : t("À cette adresse email. Pensez à regarder dans vos courriers indésirables.")}
         </p>
       </td></tr>
     </table>
@@ -964,6 +966,7 @@ export async function sendAidReminder(order: Order) {
         </p>
         <p style="margin:0 0 4px;color:#1B4332;font-size:13px;line-height:1.6;">
           ${t("La vidéo nominative de votre sacrifice vous sera envoyée à cette adresse email une fois le sacrifice accompli — nous visons le {date} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Pensez à regarder dans vos courriers indésirables.", { date: aidShort })}</p>
+${order.whatsapp_consent ? `
         <p style="margin:8px 0 0;color:#1B4332;font-size:13px;line-height:1.6;">
           ${t("Quand c'est possible, nous l'envoyons aussi sur WhatsApp à ce numéro&nbsp;:")}
         </p>
@@ -973,6 +976,7 @@ export async function sendAidReminder(order: Order) {
         <p style="margin:8px 0 0;color:#1B4332;font-size:12px;line-height:1.6;">
           ${t("Si ce numéro est incorrect ou si vous préférez un autre, répondez simplement à cet email avec le bon numéro.")}
         </p>
+        ` : ""}
       </td></tr>
     </table>
 
@@ -1007,6 +1011,164 @@ export async function sendAidReminder(order: Order) {
 
   console.log("Email aid reminder sent:", order.email, result.data?.id ?? "ok");
   return result;
+}
+
+/* ═══════════════════════════════════════════
+   EMAILS DE SUIVI — envoyés depuis /admin/messages
+   ═══════════════════════════════════════════ */
+type OrderMessageCopy = {
+  subject: string;
+  title: string;
+  paragraphs: string[];
+  /** Encadré : ce que le client doit faire ou savoir. */
+  note: string;
+  showNames: boolean;
+  step: number;
+};
+
+function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale): OrderMessageCopy {
+  const t = getEmailT(locale);
+  const multi = (order.quantity ?? 1) > 1;
+  const name = order.prenom;
+  const date = aidLabel(locale, "long");
+  switch (kind) {
+    case "verification-nom":
+      return {
+        subject: multi
+          ? t("{name}, vérifiez les noms de vos sacrifices", { name })
+          : t("{name}, vérifiez le nom de votre sacrifice", { name }),
+        title: multi ? t("Les noms sont-ils bien écrits ?") : t("Le nom est-il bien écrit ?"),
+        paragraphs: [
+          multi
+            ? t("Voici les noms enregistrés pour votre commande. Ce sont eux que le cheikh prononcera au moment de chaque sacrifice.")
+            : t("Voici le nom enregistré pour votre commande. C'est lui que le cheikh prononcera au moment du sacrifice."),
+          t("Si tout est juste, vous n'avez rien à faire."),
+        ],
+        note: t("Une erreur ? Répondez à cet email dès que possible, avec la bonne orthographe."),
+        showNames: true,
+        step: 1,
+      };
+    case "date-confirmee":
+      return {
+        subject: t("La date de l'Aïd al-Adha est confirmée : {date}", { date: aidLabel(locale, "weekday") }),
+        title: t("La date est confirmée"),
+        paragraphs: [
+          t("L'Aïd al-Adha aura lieu le {date}, in sha Allah.", { date: `<strong>${date}</strong>` }),
+          t("Votre commande est bien enregistrée. Vous n'avez rien à faire d'ici là."),
+        ],
+        note: t("Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone."),
+        showNames: false,
+        step: 2,
+      };
+    case "debut-sacrifices":
+      return {
+        subject: t("Les sacrifices ont commencé à Madagascar"),
+        title: t("Les sacrifices ont commencé"),
+        paragraphs: [
+          t("Aïd Moubarak, {name}. Notre équipe a commencé les sacrifices à Madagascar.", { name: esc(name) }),
+          multi
+            ? t("Ils se font l'un après l'autre, chacun avec son nom : les vôtres sont peut-être encore à venir.")
+            : t("Ils se font l'un après l'autre, chacun avec son nom : le vôtre est peut-être encore à venir."),
+        ],
+        note: t("Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone."),
+        showNames: false,
+        step: 2,
+      };
+    case "video-en-attente":
+      return {
+        subject: t("Votre vidéo n'est pas encore partie : où en sommes-nous"),
+        title: t("Votre vidéo n'est pas encore partie"),
+        paragraphs: [
+          t("Salam alaykoum {name},", { name: esc(name) }),
+          t("Nous ne vous avons pas encore envoyé la vidéo de votre commande. Notre équipe s'en occupe, et vous la recevrez à cette adresse."),
+        ],
+        note: t("Si une vidéo manque toujours le {date}, écrivez-nous : nous vous remboursons intégralement le mouton concerné.", {
+          date: aidLabel(locale, "full", VIDEO_GUARANTEE_DAYS),
+        }),
+        showNames: false,
+        step: 3,
+      };
+  }
+}
+
+export type OrderMessageVariant = 1 | 2 | 3;
+
+/** Objet et HTML du message, sans envoi (sert aussi à l'aperçu admin). */
+export function orderMessageEmail(
+  order: Order,
+  kind: OrderMessageKind,
+  variant: OrderMessageVariant = 2
+): { subject: string; html: string } {
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
+  const copy = orderMessageCopy(order, kind, locale);
+  const qty = order.quantity ?? 1;
+  const sacrifices = expandOrderToSacrifices(order);
+  const trackingUrl = localeUrl(`/ma-commande/${order.id}`, locale);
+
+  const names = copy.showNames
+    ? sacrifices
+        .map((s, i) =>
+          variant === 1
+            ? `<p style="margin:0 0 6px;color:#1A1A18;font-size:17px;">${qty > 1 ? `${i + 1}. ` : ""}<strong>${esc(s.niyyah)}</strong></p>`
+            : `<tr><td style="padding:14px 20px;${i > 0 ? "border-top:1px solid #E5DCC9;" : ""}">
+          <p style="margin:0 0 2px;color:#8C8279;font-size:12px;">${qty > 1 ? t("{nth} sacrifice — au nom de", { nth: ordinal(i + 1, locale) }) : t("Sacrifice au nom de")}</p>
+          <p style="margin:0;color:#1A1A18;font-size:20px;font-weight:bold;font-family:Georgia,serif;">${esc(s.niyyah)}</p>
+        </td></tr>`
+        )
+        .join("")
+    : "";
+  const namesBlock = !names
+    ? ""
+    : variant === 1
+      ? `<div style="margin:0 0 20px;">${names}</div>`
+      : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #E5DCC9;border-radius:12px;margin:0 0 20px;">${names}</table>`;
+
+  const [first, ...rest] = copy.paragraphs;
+  const p = (text: string) =>
+    `<p style="margin:0 0 18px;color:#1A1A18;font-size:16px;line-height:1.7;">${text}</p>`;
+  const steps = [t("Commande"), t("Nom à vérifier"), t("Jour de l'Aïd"), t("Vidéo")];
+  const progress = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;"><tr>${steps
+    .map(
+      (label, i) => `<td width="25%" align="center" style="border-top:4px solid ${i <= copy.step ? "#2D6A4F" : "#E5DCC9"};padding-top:8px;color:${i === copy.step ? "#1B4332" : "#8C8279"};font-size:12px;${i === copy.step ? "font-weight:bold;" : ""}">${label}</td>`
+    )
+    .join("")}</tr></table>`;
+
+  const html = emailLayout(
+    `
+    ${variant === 3 ? progress : ""}
+    <h1 style="margin:0 0 18px;color:#1A1A18;font-size:${variant === 1 ? 22 : 26}px;font-family:Georgia,serif;line-height:1.3;">${copy.title}</h1>
+    ${p(first)}
+    ${namesBlock}
+    ${rest.map(p).join("")}
+    ${
+      variant === 1
+        ? p(copy.note)
+        : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-radius:12px;margin:0 0 8px;">
+      <tr><td style="padding:16px 20px;color:#1B4332;font-size:15px;line-height:1.6;">${copy.note}</td></tr>
+    </table>`
+    }
+    ${
+      variant === 1
+        ? p(`<a href="${trackingUrl}" style="color:#1B4332;font-weight:bold;">${t("Suivre ma commande")}</a>`)
+        : goldButton(t("Suivre ma commande"), trackingUrl)
+    }
+    <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.7;">
+      ${t("Commande")} ${orderRef(order)}<br>${t("L'équipe Qurbaniya")}
+    </p>`,
+    order.email,
+    locale
+  );
+  return { subject: copy.subject, html };
+}
+
+/**
+ * Message lié à une commande payée : il part même si l'adresse s'est
+ * désinscrite des emails promotionnels.
+ */
+export async function sendOrderMessage(order: Order, kind: OrderMessageKind, to: string = order.email) {
+  const { subject, html } = orderMessageEmail(order, kind);
+  return sendEmail({ from: FROM, to, headers: unsubscribeHeaders(to), subject, html });
 }
 
 /* ═══════════════════════════════════════════
