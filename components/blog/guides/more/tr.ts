@@ -437,7 +437,7 @@ export function guides(): Guide[] {
         { q: "Kurbanımın etinden yemek zorunda mıyım?", a: "Âlimlerin çoğuna göre zorunlu değildir. Bazıları ise bir kısmından yemek gerektiği görüşündedir." },
         { q: "Kesimde bulunmasam olur mu?", a: "Evet. Kesimde bulunmak tavsiye edilir, zorunlu değildir." },
       ],
-      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "date-aid-al-adha"],
+      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "don-association-sacrifice-aid"],
       publishedIso: DATE,
       updatedIso: DATE,
     },
@@ -765,6 +765,93 @@ export function guides(): Guide[] {
         { q: "Hayvan yaşını doldurmamışsa ne olur?", a: "Kurban geçerli olmaz. Âlimler bir alt yaş sınırı olduğunda birleşir, koyunun tam yaşında ise ayrılır." },
       ],
       related: ["prix-mouton-aid", "sacrifice-aid-en-ligne-comment-ca-marche", "sacrifice-aid-etranger", "jours-sacrifice-aid"],
+      publishedIso: DATE,
+      updatedIso: DATE,
+    },
+    {
+      slug: "don-association-sacrifice-aid",
+      title: "Kurban bağışı mı, vekâletle kurban mı?",
+      description: "Dernek mi şirket mi, bağış mı sipariş mi, vergi indirimi, video: kurbanda neyin değiştiği ve ödeme yapmadan önce sorulacak sorular.",
+      breadcrumb: "Bağış mı, kurban mı?",
+      category: "Pratik rehber",
+      h1: ["Bayramda bağış yapmak mı,", "vekâletle kurban kestirmek mi?"],
+      brief: [
+        "**Para bağışlamak ile kurban kesmek iki ayrı ibadettir.** Biri diğerinin yerini tutmaz.",
+        "**Bir dernek de bir şirket de sizin adınıza kurban kesebilir.** Önemli olan, neyi taahhüt ettiğidir.",
+        "**Vergi indirimi yaşadığınız ülkeye bağlıdır.** Fransa'da şartları taşıyan bir kuruluşa yapılan bağış vergiyi azaltabilir. Bir şirkete verilen sipariş azaltmaz.",
+      ],
+      sections: [
+        {
+          id: "fark",
+          h2: "Bağış ile kurban arasındaki fark nedir?",
+          blocks: [
+            "**Bağışta** bir amaca destek olursunuz. Kuruluş, parayı duyurduğu amaca göre kullanır.",
+            `**Vekâletle kurbanda** ise bayram günlerinde sizin yerinize bir hayvan kesmesi için birini vekil tayin edersiniz. Mısır Fetva Kurumu (Dârü'l-İftâ), bir kuruluşun bu vekâleti alabileceğini belirtir ([Dârü'l-İftâ, Fransızca](${S.mandatOrganisme.url})).`,
+          ],
+        },
+        {
+          id: "para",
+          h2: "Kurban kesmek yerine parası verilir mi?",
+          blocks: [
+            `İbn Useymîn'e göre kurban kesmek, bedelini sadaka vermekten daha faziletlidir; çünkü Peygamberimiz ﷺ böyle yapmıştır (${fatwa(36645)}).`,
+            `Hanefî mezhebine göre verilen bir cevapta, para vermek kurbanın yerini tutmaz. Bayram günlerini kaçırdıysanız bedelini fakirlere vermenize izin verilir ([Mathabah, İngilizce](${S.donHanafite.url})).`,
+            "İkisini birden yapmanıza engel yoktur. Bütçeniz kısıtlıysa imamınıza danışın.",
+          ],
+        },
+        {
+          id: "vergi",
+          h2: "Vergi indirimi alınabilir mi?",
+          blocks: [
+            `Bu, yaşadığınız ülkeye bağlıdır. **Fransa'da** bir bağış, şartları taşıyan bir kuruluşa yapılırsa vergiyi azaltabilir: kuruluş kâr amacı gütmemeli, çıkar gözetmeden yönetilmeli ve dar bir çevreye hizmet etmemelidir. Küçük değerli şeyler dışında karşılığında bir şey almamanız gerekir ([Service-Public.fr, Fransızca](${S.donImpot.url})).`,
+            {
+              ul: [
+                "Genel olarak bağışın **%66'sı**, vergiye tabi gelirin %20'si sınırıyla.",
+                "Zor durumdaki kişilere yardım eden kuruluşlara yapılan bağışın 2.000 €'ya kadar olan kısmında **%75**, üzerinde %66.",
+              ],
+            },
+            "Her dernek bu hakkı sağlamaz. Derneğinize bu işlem için vergi indiriminde geçerli bir bağış makbuzu (Fransa'da « reçu fiscal ») verip vermediğini sorun. Fatura veya ödeme makbuzu bunun yerine geçmez.",
+          ],
+        },
+        {
+          id: "sorular",
+          h2: "Ödemeden önce ne sormalı?",
+          blocks: [
+            "Derneğe de şirkete de aynı soruları sorun:",
+            {
+              table: {
+                head: ["Konu", "Sorulacak soru"],
+                rows: [
+                  ["Vekâlet", "Kurban benim adıma mı kesiliyor? Paralar ortak toplanıyorsa bundan nasıl emin olabilirim?"],
+                  ["Hayvan", "Hangi tür, kaç yaşında? Tam hayvan mı, hisse mi?"],
+                  ["Tarih", "Kesim bayram günlerinde mi, hangi ülkede yapılıyor?"],
+                  ["Et", "Kimlere dağıtılıyor?"],
+                  ["Kanıt", "Video veya fotoğraf alacak mıyım, adım geçecek mi?"],
+                  ["Fiyat", "Neler dâhil? Ek ücret var mı?"],
+                  ["İptal", "Param iade edilir mi, hangi tarihe kadar?"],
+                ],
+              },
+            },
+            "Sizin için önemli konularda yazılı cevap isteyin.",
+          ],
+        },
+        "booking",
+        {
+          id: "qurbaniya",
+          h2: "Peki ya Qurbaniya?",
+          blocks: [
+            `Qurbaniya bir dernek değil, bir **şirkettir**. Madagaskar'da adınıza bir koyun kesilir, etin tamamı oradaki ailelere dağıtılır ve adınızın geçtiği video size e-postayla gönderilir. Koyun başına fiyat, her şey dâhil ${PRICE_AMOUNT} avrodur.`,
+            "**Ödemeniz bağış değildir, vergi indirimi sağlamaz.** Vergi indirimi sizin için önemliyse bir derneğe bu bağış için bağış makbuzu verip vermediğini sorun.",
+            `Bkz. [mezheplerin yurt dışında kurban hakkındaki görüşleri](${to("sacrifice-aid-etranger")}).`,
+          ],
+        },
+      ],
+      faq: [
+        { q: "Kurban vergiden düşülür mü?", a: "Kurbanın kendisi düşülmez. Fransa'da şartları taşıyan bir kuruluşa yapılan bağış, küçük değerli şeyler dışında karşılığında bir şey almıyorsanız vergi indirimi sağlayabilir. Diğer ülkelerde kurallar farklıdır." },
+        { q: "Bir dernek benim adıma kurban kesebilir mi?", a: "Evet, bu hizmeti sunuyorsa. Paralar ortak toplanıyorsa bir kurbanın sizin adınıza nasıl ayrıldığını sorun." },
+        { q: "Ödeme makbuzu ile bağış makbuzu arasındaki fark nedir?", a: "Ödeme makbuzu, ödeme yaptığınızı gösterir. Vergi indiriminde geçerli bağış makbuzunu ise şartları taşıyan bir kuruluş verir." },
+        { q: "Qurbaniya bir dernek mi?", a: "Hayır, bir Fransız şirketidir. Bir hizmet satın alırsınız ve ödemeniz vergi indirimi sağlamaz." },
+      ],
+      related: ["sacrifice-aid-etranger", "sacrifice-aid-en-ligne-comment-ca-marche", "prix-mouton-aid", "sacrifice-aid-defunt"],
       publishedIso: DATE,
       updatedIso: DATE,
     },

@@ -212,6 +212,13 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
     tr: "bayram-namazi",
     es: "oracion-eid-al-adha",
   },
+  "don-association-sacrifice-aid": {
+    fr: "don-association-sacrifice-aid",
+    en: "qurbani-donation-or-sacrifice",
+    ar: "tabarru-am-udhiyah",
+    tr: "kurban-bagisi-mi-vekalet-mi",
+    es: "donativo-o-sacrificio-eid",
+  },
   "sacrifice-aid-etranger": {
     fr: "sacrifice-aid-etranger",
     en: "qurbani-abroad",

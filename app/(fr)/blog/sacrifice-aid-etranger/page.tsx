@@ -63,6 +63,7 @@ export default function SacrificeEtrangerPage() {
         { href: "/blog/sacrifice-aid-en-ligne-comment-ca-marche", label: "Sacrifice en ligne : comment ça marche ?" },
         { href: "/blog/un-mouton-par-famille", label: "Un mouton suffit-il pour toute la famille ?" },
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR}` },
+        { href: "/blog/don-association-sacrifice-aid", label: "Don à une association ou sacrifice délégué ?" },
         { href: "/impact", label: "Où va la viande de votre sacrifice" },
       ]}
     >

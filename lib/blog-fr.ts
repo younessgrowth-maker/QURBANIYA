@@ -94,6 +94,15 @@ export const FR_ARTICLES = [
     category: "Guide pratique",
   },
   {
+    slug: "don-association-sacrifice-aid",
+    title: "Aïd : don à une association ou sacrifice délégué ?",
+    excerpt:
+      "Ce qui distingue un don d'un sacrifice, quand un reçu fiscal est possible et les questions à poser avant de payer.",
+    updatedIso: "2027-01-01",
+    readTime: "3 min",
+    category: "Guide pratique",
+  },
+  {
     slug: "sacrifice-aid-etranger",
     title: "Faire son sacrifice de l'Aïd à l'étranger : est-ce permis ?",
     excerpt:

@@ -13,6 +13,15 @@ export const FIQH_SOURCES = {
     label: "Dar al-Ifta d'Égypte, fatwa 958",
     url: "https://dar-alifta.org/fr/fatwa/details/958/sacrifier-et-distribuer-la-viande",
   },
+  donHanafite: {
+    label: "Mathabah, réponse 177898, en anglais",
+    url: "https://islamqa.org/hanafi/mathabah/177898/donating-money-instead-of-%ca%bfeid-al-a%e1%b8%8d%e1%b8%a5a-ritual-sacrifice/",
+  },
+  /** Fiche fiscale (taux et plafonds relus le 1er janvier 2027). */
+  donImpot: {
+    label: "Service-Public.fr, fiche F426",
+    url: "https://www.service-public.gouv.fr/particuliers/vosdroits/F426",
+  },
   toutDonner: {
     label: "Dar al-Ifta d'Égypte, fatwa 761",
     url: "https://dar-alifta.org/fr/fatwa/details/761/faire-aumone-de-la-totalite-de-loffrande-sacrificielle",

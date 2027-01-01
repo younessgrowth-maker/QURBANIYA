@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, FAMILIES_PER_SHEEP } from "@/lib/constants";
+import { og } from "@/lib/og";
 import { getBookingPhase, waitlistYearLabel } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 
+const TITLE = "Sacrifice de l'Aïd à Madagascar : photos et vidéos";
+const DESCRIPTION =
+  "En images : la viande des sacrifices de l'Aïd al-Adha 2025 et 2026 remise à des familles dans le besoin, dans des villages reculés de Madagascar.";
+
 export const metadata: Metadata = {
-  title: "Nos actions — L'impact de vos sacrifices",
-  description:
-    "En images : la viande des sacrifices de l'Aïd al-Adha 2025 et 2026 remise à des familles dans le besoin, dans des villages reculés de Madagascar.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: og({ title: TITLE, description: DESCRIPTION, url: "https://qurbaniya.fr/impact" }),
   alternates: { canonical: "https://qurbaniya.fr/impact" },
 };
 
@@ -16,6 +22,33 @@ const STORAGE =
   "https://smhpeolksotaabdnfcxf.supabase.co/storage/v1/object/public/impact";
 const BASE = `${STORAGE}/2026`;
 const BASE_2025 = `${STORAGE}/2025`;
+
+/** Seulement ce que le site affirme déjà ailleurs (FAQ, guides) ou que les images montrent. */
+const FACTS: { q: string; a: ReactNode }[] = [
+  {
+    q: "Qui reçoit la viande\u00a0?",
+    a: `Des familles de villages reculés de Madagascar : environ ${FAMILIES_PER_SHEEP} familles par mouton. Toute la viande est donnée sur place, vous n'en recevez pas.`,
+  },
+  {
+    q: "Quand a lieu le sacrifice\u00a0?",
+    a: "Après la prière de l'Aïd à Madagascar, et au plus tard dans les trois jours qui suivent. De fin mars à fin octobre, il est une heure de plus là-bas qu'en France.",
+  },
+  {
+    q: "Pourquoi le mouton a-t-il le poil court\u00a0?",
+    a: "Le mouton local est une race tropicale, sans épaisse toison de laine. C'est bien un mouton : sa queue pend et il n'a pas de barbiche.",
+  },
+  {
+    q: "Peut-on sacrifier dans un autre pays\u00a0?",
+    a: (
+      <>
+        Les savants ne sont pas tous du même avis.{" "}
+        <Link href="/blog/sacrifice-aid-etranger" className="text-gold underline underline-offset-2">
+          Lire ce que disent les quatre écoles
+        </Link>
+      </>
+    ),
+  },
+];
 
 const PHOTOS = [
   { src: `${BASE}/distribution-1.jpg`, alt: "Des centaines de familles rassemblées pour la distribution de la viande à Madagascar" },
@@ -133,6 +166,23 @@ export default async function ImpactPage() {
         </div>
       </section>
 
+      {/* Questions fréquentes sur le sacrifice à Madagascar */}
+      <section className="pb-16">
+        <div className="max-w-5xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-black uppercase text-text-primary text-center mb-8">
+            Le sacrifice à Madagascar, en clair
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {FACTS.map(({ q, a }) => (
+              <div key={q} className="bg-white rounded-card p-6 shadow-soft border border-gray-100/80">
+                <h3 className="font-bold text-text-primary mb-2">{q}</h3>
+                <p className="text-text-muted leading-relaxed">{a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Aïd 2025 — première édition, track record */}
       <section className="pb-16">
         <div className="max-w-5xl mx-auto px-4">
@@ -179,7 +229,7 @@ export default async function ImpactPage() {
           >
             {phase === "open"
               ? `Réserver pour l'Aïd ${CURRENT_YEAR}`
-              : `S'inscrire pour l'Aïd ${waitlistYearLabel(phase)}`}
+              : `Être prévenu pour l'Aïd ${waitlistYearLabel(phase)}`}
           </Link>
         </div>
       </section>

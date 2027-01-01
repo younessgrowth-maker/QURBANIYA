@@ -437,7 +437,7 @@ export function guides(): Guide[] {
         { q: "Do I have to eat some of my sacrifice?", a: "It is not obligatory according to most scholars. Others hold that you must eat some of it." },
         { q: "May I miss the sacrifice itself?", a: "Yes. Being present is recommended, not obligatory." },
       ],
-      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "date-aid-al-adha"],
+      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "don-association-sacrifice-aid"],
       publishedIso: DATE,
       updatedIso: DATE,
     },
@@ -765,6 +765,93 @@ export function guides(): Guide[] {
         { q: "What if the animal is too young?", a: "The sacrifice is not valid. Scholars agree that there is a minimum age, but not on the exact age of the sheep." },
       ],
       related: ["prix-mouton-aid", "sacrifice-aid-en-ligne-comment-ca-marche", "sacrifice-aid-etranger", "jours-sacrifice-aid"],
+      publishedIso: DATE,
+      updatedIso: DATE,
+    },
+    {
+      slug: "don-association-sacrifice-aid",
+      title: "Eid: charity donation or qurbani done for you?",
+      description: "Charity or company, donation or order, tax relief, video: what changes for your Eid sacrifice, and the questions to ask before you pay.",
+      breadcrumb: "Donation or qurbani",
+      category: "Practical guide",
+      h1: ["For Eid, give to charity", "or have your qurbani done for you?"],
+      brief: [
+        "**Giving money and offering a sacrifice are two different acts.** One does not replace the other.",
+        "**A charity or a company can sacrifice on your behalf.** What matters is what it commits to do.",
+        "**Tax relief depends on your country.** In France, a donation to an eligible organisation can reduce your tax. An order placed with a company does not.",
+      ],
+      sections: [
+        {
+          id: "difference",
+          h2: "Donation or sacrifice: what is the difference?",
+          blocks: [
+            "With a **donation**, you support a cause. The organisation decides how the money is used, in line with what it announced.",
+            `With a **delegated sacrifice**, you ask someone to sacrifice an animal for you during the days of Eid. Egypt's Dar al-Ifta confirms that an organisation can be appointed to do this ([Dar al-Ifta, in French](${S.mandatOrganisme.url})).`,
+          ],
+        },
+        {
+          id: "money",
+          h2: "Can you give the money instead of sacrificing?",
+          blocks: [
+            `According to Ibn Uthaymin, sacrificing is better than giving the price of the animal in charity, because that is what the Prophet ﷺ did (${fatwa(36645)}).`,
+            `According to a Hanafi answer, giving money does not replace the sacrifice. If you have missed the days of Eid, it allows you to give the amount to the poor ([Mathabah](${S.donHanafite.url})).`,
+            "Nothing stops you from doing both. If money is tight, ask your imam.",
+          ],
+        },
+        {
+          id: "tax",
+          h2: "Can you get tax relief?",
+          blocks: [
+            `It depends on your country. **In France**, a donation can reduce your tax if it goes to an eligible organisation: non-profit, run without private interest and not limited to a small circle. You must not receive anything in return, apart from items of small value ([Service-Public.fr, in French](${S.donImpot.url})).`,
+            {
+              ul: [
+                "**66%** of the donation, up to 20% of taxable income, in general.",
+                "**75%** on up to €2,000 of donations to organisations helping people in hardship, then 66% above that.",
+              ],
+            },
+            "Not every charity qualifies. Ask yours whether it issues a tax receipt for this particular operation. An invoice or a proof of payment is not a tax receipt.",
+          ],
+        },
+        {
+          id: "questions",
+          h2: "What should you ask before paying?",
+          blocks: [
+            "Ask a charity and a company the same questions:",
+            {
+              table: {
+                head: ["Topic", "Question to ask"],
+                rows: [
+                  ["Mandate", "Is the sacrifice done in my name? If funds are pooled, how can I be sure?"],
+                  ["Animal", "Which species, and how old? A whole animal or a share?"],
+                  ["Dates", "Is it done during the days of Eid, and in which country?"],
+                  ["Meat", "Who receives it?"],
+                  ["Proof", "Will I get a video or a photo, and with my name?"],
+                  ["Price", "What is included? Are there extra fees?"],
+                  ["Cancellation", "Can I get a refund, and until when?"],
+                ],
+              },
+            },
+            "Ask for a written answer on the points that matter to you.",
+          ],
+        },
+        "booking",
+        {
+          id: "qurbaniya",
+          h2: "What about Qurbaniya?",
+          blocks: [
+            `Qurbaniya is a **company**, not a charity. You pay for a service: a sheep is sacrificed in your name in Madagascar, all the meat is given to families there, and you receive the video with your name by email. The price is €${PRICE_AMOUNT} per sheep, all included.`,
+            "**Your payment is not a donation, so it does not give you a tax receipt.** If tax relief matters to you, ask a charity whether it issues a tax receipt for this donation.",
+            `See [what the schools say about sacrificing abroad](${to("sacrifice-aid-etranger")}).`,
+          ],
+        },
+      ],
+      faq: [
+        { q: "Is the Eid sacrifice tax deductible?", a: "Not the sacrifice itself. In France, a donation to an eligible organisation can reduce your tax, provided you receive nothing in return except items of small value. Elsewhere, the rules differ. Ask the charity whether it issues a tax receipt." },
+        { q: "Can a charity sacrifice in my name?", a: "Yes, if it offers this. If funds are pooled, ask how it links a sacrifice to your name." },
+        { q: "What is the difference between a proof of payment and a tax receipt?", a: "A proof of payment shows that you paid. A tax receipt is issued by an eligible organisation and supports a claim for tax relief." },
+        { q: "Is Qurbaniya a charity?", a: "No, it is a French company. You buy a service, and your payment does not give you a tax receipt." },
+      ],
+      related: ["sacrifice-aid-etranger", "sacrifice-aid-en-ligne-comment-ca-marche", "prix-mouton-aid", "sacrifice-aid-defunt"],
       publishedIso: DATE,
       updatedIso: DATE,
     },
