@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { whatsappUrl } from "@/lib/constants";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 import { makeTranslate, type Messages, type Translate } from "@/lib/translate";
 import { UI, type UiStrings } from "@/lib/ui-strings";
 import { getUrgencyMessage, type UrgencyMessage } from "@/lib/urgency";
@@ -46,7 +46,7 @@ export function useT(): Translate {
 /** Adresse d'une page du parcours dans la langue affichée : `/commander` → `/en/order`. */
 export function usePath(): (path: string) => string {
   const locale = useLocale();
-  return (path) => localePath(path, locale);
+  return (path) => localeHref(path, locale);
 }
 
 /** Message qui suit la vraie date de l'Aïd (cf. lib/urgency). */

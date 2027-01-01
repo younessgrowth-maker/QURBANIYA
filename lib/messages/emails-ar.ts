@@ -6,7 +6,7 @@ export const EMAILS_AR: Record<EmailKey, string> = {
   // ─── Gabarit ─────────────────────────────────────────────────────────
   "Sacrifice de l'Aïd al-Adha": "أضحية عيد الأضحى",
   "Votre sacrifice conforme à la Sunnah": "أضحيتك وفق السنة",
-  "Vous recevez cet email suite à votre commande sur qurbaniya.fr": "وصلتك هذه الرسالة لأنك حجزت على qurbaniya.fr",
+  "Vous recevez cet email suite à votre commande sur qurbaniya.fr": "وصلتك هذه الرسالة لأنك حجزت على Qurbaniya",
   "Se désinscrire des emails promotionnels": "إلغاء الاشتراك في الرسائل الترويجية",
   "L'équipe Qurbaniya": "فريق Qurbaniya",
   "L'équipe Qurbaniya.": "فريق Qurbaniya.",
@@ -83,7 +83,7 @@ export const EMAILS_AR: Record<EmailKey, string> = {
   "Ce lien reste valable 90 jours : pensez à télécharger la vidéo pour la conserver.":
     "يعمل هذا الرابط لمدة 90 يومًا: نزّل الفيديو للاحتفاظ به.",
   "Vous recevez cet email car {name} vous a offert un sacrifice sur qurbaniya.fr":
-    "وصلتك هذه الرسالة لأن أضحية أُهديت إليك من {name} على qurbaniya.fr",
+    "وصلتك هذه الرسالة لأن أضحية أُهديت إليك من {name} على Qurbaniya",
   "📹 Les vidéos des sacrifices offerts par {name} sont prêtes": "📹 فيديو الأضاحي المهداة من {name} جاهز",
   "📹 La vidéo du sacrifice offert par {name} est prête": "📹 فيديو الأضحية المهداة من {name} جاهز",
 
@@ -221,8 +221,8 @@ export const EMAILS_AR: Record<EmailKey, string> = {
   "Les réservations se terminent {cutoff}, dans la limite des moutons disponibles. Ceci est notre dernier rappel pour cette édition.":
     "آخر موعد للحجز هو {cutoff}، ما دامت الخراف متوفرة. هذا آخر تذكير منا لهذه السنة.",
   "Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr":
-    "وصلتك هذه الرسالة لأنك سجّلت في قائمة انتظار qurbaniya.fr",
-  "Vous recevez cet email car vous avez commandé sur qurbaniya.fr": "وصلتك هذه الرسالة لأنك حجزت على qurbaniya.fr",
+    "وصلتك هذه الرسالة لأنك سجّلت في قائمة انتظار Qurbaniya",
+  "Vous recevez cet email car vous avez commandé sur qurbaniya.fr": "وصلتك هذه الرسالة لأنك حجزت على Qurbaniya",
   "Date prévue, à confirmer": "الموعد المتوقع، غير مؤكد بعد",
   "Date du sacrifice": "موعد الذبح",
   "Prix par mouton": "سعر الخروف",
@@ -247,5 +247,5 @@ export const EMAILS_AR: Record<EmailKey, string> = {
   "Vous n'êtes pas à l'origine de cette inscription ? Utilisez le lien de désinscription ci-dessous, nous ne vous écrirons plus.":
     "لم تسجّل بنفسك؟ استعمل رابط إلغاء الاشتراك أدناه ولن نراسلك بعد ذلك.",
   "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr":
-    "وصلتك هذه الرسالة لأن هذا العنوان سُجّل في قائمة انتظار qurbaniya.fr",
+    "وصلتك هذه الرسالة لأن هذا العنوان سُجّل في قائمة انتظار Qurbaniya",
 };

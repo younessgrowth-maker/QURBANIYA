@@ -4,7 +4,7 @@ import OrderFaq from "@/components/sections/OrderFaq";
 import OrderPage from "@/components/sections/OrderPage";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { FAQS_AR } from "@/lib/faq-ar";
-import { blogArticlePath, journeyAlternates } from "@/lib/i18n";
+import { blogArticlePath, journeyAlternates, localeUrl } from "@/lib/i18n";
 import { aidLabel } from "@/lib/locale-dates";
 
 export const revalidate = 30;
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: journeyAlternates("/commander", "ar"),
-  openGraph: { title, description, url: "https://qurbaniya.fr/ar/order", locale: "ar" },
+  openGraph: { title, description, url: localeUrl("/commander", "ar"), locale: "ar" },
 };
 
 // Questions utiles au moment de commander, reprises de la FAQ complète.

@@ -1,9 +1,21 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 import { CITY_SLUGS } from "@/lib/cities";
-import { BLOG_ARTICLES_I18N, BLOG_PUBLISHED, hasFullJourney, LOCALES, LOCALE_CONFIG, localePath } from "@/lib/i18n";
+import { BLOG_ARTICLES_I18N, BLOG_PUBLISHED, hasFullJourney, LOCALES, LOCALE_CONFIG, localeUrl } from "@/lib/i18n";
+import { HAS_INTL_SITE, isIntlHost, SITE_FR, siteUrl } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://qurbaniya.fr";
+// Un plan par domaine : le .fr annonce le français, le domaine international le
+// reste. Tant qu'il n'y a qu'un domaine, le plan contient toutes les langues.
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const all = entries();
+  if (!HAS_INTL_SITE) return all;
+  const french = (url: string) => url === SITE_FR || url.startsWith(`${SITE_FR}/`);
+  const intl = isIntlHost((await headers()).get("host"));
+  return all.filter(({ url }) => french(url) !== intl);
+}
+
+function entries(): MetadataRoute.Sitemap {
+  const baseUrl = SITE_FR;
 
   // ─── Articles blog FR (slugs canoniques) ───────────────────────────────
   const blogFrEntries = [...BLOG_PUBLISHED.fr].map((slug) => ({
@@ -19,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     Object.entries(BLOG_ARTICLES_I18N)
       .filter(([canonicalSlug]) => BLOG_PUBLISHED[locale].has(canonicalSlug))
       .map(([, slugs]) => ({
-        url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}/blog/${slugs[locale]}`,
+        url: `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}/blog/${slugs[locale]}`,
         changeFrequency: "monthly" as const,
         priority: 0.75,
       }))
@@ -27,21 +39,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // ─── Index blog par langue ─────────────────────────────────────────────
   const blogIndexEntries = LOCALES.map((locale) => ({
-    url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}/blog`,
+    url: `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}/blog`,
     changeFrequency: "weekly" as const,
     priority: 0.8,
   }));
 
   // ─── Homepages par langue ──────────────────────────────────────────────
   const localeHomeEntries = translatedLocales.map((locale) => ({
-    url: `${baseUrl}${LOCALE_CONFIG[locale].baseUrl}`,
+    url: `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}`,
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
 
   // ─── Pages de commande traduites ───────────────────────────────────────
   const localeOrderEntries = translatedLocales.filter(hasFullJourney).map((locale) => ({
-    url: `${baseUrl}${localePath("/commander", locale)}`,
+    url: localeUrl("/commander", locale),
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));

@@ -4,6 +4,7 @@ import { orderSchema } from "@/lib/validations";
 import { ZodError } from "zod";
 import { alertAdmins } from "@/lib/alerts";
 import { getStripe, PRICE_MOUTON } from "@/lib/stripe";
+import { HAS_INTL_SITE, SITE_INTL } from "@/lib/site";
 import { getBaseUrl } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
@@ -237,6 +238,9 @@ export async function POST(req: NextRequest) {
       Math.min(nowSec + 23 * 60 * 60, cutoffSec)
     );
 
+    // Retour sur le domaine où la commande a été passée.
+    const returnBase = HAS_INTL_SITE && locale !== "fr" && hasFullJourney(locale) ? SITE_INTL : getBaseUrl();
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       expires_at: sessionExpiresAt,
@@ -272,8 +276,8 @@ export async function POST(req: NextRequest) {
       ],
       mode: "payment",
       ...(locale === "en" ? { locale: "en" as const } : {}),
-      success_url: `${getBaseUrl()}${localePath("/confirmation", locale)}?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
-      cancel_url: `${getBaseUrl()}${localePath("/commander", locale)}?paiement=annule`,
+      success_url: `${returnBase}${localePath("/confirmation", locale)}?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
+      cancel_url: `${returnBase}${localePath("/commander", locale)}?paiement=annule`,
       customer_email: data.email,
       metadata: {
         order_id: orderId,

@@ -167,7 +167,7 @@ export default function Header() {
 
             {/* Espace client : icône seule, libellé sur très grand écran (le menu est déjà dense) */}
             <Link
-              href={ui.accountHref}
+              href={path(ui.accountHref)}
               aria-label={ui.account}
               title={ui.account}
               className="hidden sm:flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors"
@@ -247,7 +247,7 @@ export default function Header() {
                 transition={{ delay: ui.nav.length * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Link
-                  href={ui.accountHref}
+                  href={path(ui.accountHref)}
                   onClick={() => setOpen(false)}
                   className="text-2xl font-bold text-text-primary hover:text-gold transition-colors"
                 >

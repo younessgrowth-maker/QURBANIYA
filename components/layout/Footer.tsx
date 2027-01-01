@@ -36,14 +36,14 @@ export default function Footer() {
   const homeHref = LOCALE_CONFIG[locale].baseUrl || "/";
   const links = [
     { label: ui.footer.order, href: path("/commander") },
-    { label: ui.account, href: ui.accountHref },
+    { label: ui.account, href: path(ui.accountHref) },
     ...(locale === "fr" ? [{ label: "Qui sommes-nous", href: "/qui-sommes-nous" }] : []),
     { label: locale === "ar" ? ui.guide.faq : "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
     { label: ui.footer.blog, href: locale === "fr" ? "/blog" : `${homeHref}/blog` },
     { label: ui.footer.contact, href: "mailto:support@qurbaniya.fr" },
-    { label: ui.footer.legal, href: "/mentions-legales" },
-    { label: ui.footer.terms, href: "/cgv" },
-    { label: ui.footer.privacy, href: "/confidentialite" },
+    { label: ui.footer.legal, href: path("/mentions-legales") },
+    { label: ui.footer.terms, href: path("/cgv") },
+    { label: ui.footer.privacy, href: path("/confidentialite") },
   ];
   return (
     <footer className="bg-primary-dark border-t border-white/10">

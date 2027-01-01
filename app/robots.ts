@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
+import { isIntlHost, SITE_FR, SITE_INTL } from "@/lib/site";
 
-export default function robots(): MetadataRoute.Robots {
+// Lit le domaine demandé : chaque site annonce son propre plan.
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = isIntlHost((await headers()).get("host")) ? SITE_INTL : SITE_FR;
   return {
     rules: [
       {
@@ -12,6 +16,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/login", "/mes-commandes", "/admin", "/confirmation", "/en/confirmation", "/ar/confirmation", "/auth/"],
       },
     ],
-    sitemap: "https://qurbaniya.fr/sitemap.xml",
+    sitemap: `${site}/sitemap.xml`,
   };
 }

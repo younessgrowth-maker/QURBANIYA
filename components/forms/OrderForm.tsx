@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { orderSchema, type OrderFormValues } from "@/lib/validations";
 import { User, Users, Heart, CreditCard, Check, X, Loader2, Gift } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLocale, useT } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
 import Button from "@/components/ui/Button";
 import { ordinal } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
@@ -133,6 +133,7 @@ export default function OrderForm({
 }) {
   const t = useT();
   const locale = useLocale();
+  const path = usePath();
   const euros = (price: number) => t("{price}€", { price });
   const [submitSuccess, setSubmitSuccess] = useState(false);
   // Erreur retournée par /api/orders (inventaire plein, aid_closed, validation
@@ -930,11 +931,11 @@ export default function OrderForm({
         </p>
         <p className="text-text-muted-light text-xs mt-2 text-center leading-relaxed">
           {t("En validant votre commande, vous acceptez nos")}{" "}
-          <Link href="/cgv" target="_blank" className="underline hover:text-text-primary">
+          <Link href={path("/cgv")} target="_blank" className="underline hover:text-text-primary">
             {t("conditions générales de vente")}
           </Link>{" "}
           {t("et notre")}{" "}
-          <Link href="/confidentialite" target="_blank" className="underline hover:text-text-primary">
+          <Link href={path("/confidentialite")} target="_blank" className="underline hover:text-text-primary">
             {t("politique de confidentialité")}
           </Link>
           .

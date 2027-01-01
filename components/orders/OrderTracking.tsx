@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { localePath, ordinal, type Locale } from "@/lib/i18n";
+import { localeHref, ordinal, type Locale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { whatsappUrl, AID_YEAR } from "@/lib/constants";
@@ -36,7 +36,7 @@ export default async function OrderTracking({
   locale?: Locale;
 }) {
   const t = getT(locale);
-  const href = (path: string) => localePath(path, locale);
+  const href = (path: string) => localeHref(path, locale);
   // Validation simple du format UUID — évite un appel Supabase si l'URL
   // est manifestement cassée (typo, tracker email malformé).
   const UUID_RE =

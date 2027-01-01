@@ -1,3 +1,5 @@
+import { hreflang, LOCALE_CONFIG, LOCALES } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar, Clock } from "lucide-react";
@@ -12,14 +14,7 @@ export const metadata: Metadata = {
     "Guides complets sur le sacrifice de l'Aïd al-Adha : dates, prix, règles islamiques, conseils pratiques. Tout savoir avant de commander.",
   alternates: {
     canonical: "https://qurbaniya.fr/blog",
-    languages: {
-      "fr-FR": "https://qurbaniya.fr/blog",
-      en: "https://qurbaniya.fr/en/blog",
-      ar: "https://qurbaniya.fr/ar/blog",
-      tr: "https://qurbaniya.fr/tr/blog",
-      es: "https://qurbaniya.fr/es/blog",
-      "x-default": "https://qurbaniya.fr/blog",
-    },
+    languages: hreflang(LOCALES, (l) => `${siteUrl(l)}${LOCALE_CONFIG[l].baseUrl}/blog`),
   },
   openGraph: {
     title: "Blog Qurbaniya — Guides sur le sacrifice de l'Aïd",

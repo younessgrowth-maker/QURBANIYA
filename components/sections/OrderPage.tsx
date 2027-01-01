@@ -15,7 +15,7 @@ import {
   PRICE_AMOUNT,
 } from "@/lib/constants";
 import { getBookingPhase } from "@/lib/booking";
-import { LOCALE_CONFIG, localePath, type Locale } from "@/lib/i18n";
+import { LOCALE_CONFIG, localeHref, localeUrl, type Locale } from "@/lib/i18n";
 import { aidLabel, bookingStartLabel } from "@/lib/locale-dates";
 import { getT } from "@/lib/messages";
 import { getInventory } from "@/lib/supabase/queries";
@@ -30,7 +30,7 @@ export default async function OrderPage({
   children: ReactNode;
 }) {
   const t = getT(locale);
-  const href = (path: string) => localePath(path, locale);
+  const href = (path: string) => localeHref(path, locale);
   const gold = { b: (c: string) => <span className="text-gold">{c}</span> };
   const bold = { b: (c: string) => <strong className="text-text-primary">{c}</strong> };
   // Inventory lecture côté serveur — détermine si on bascule en mode
@@ -46,8 +46,8 @@ export default async function OrderPage({
     <>
       <ProductJsonLd locale={locale} />
       <BreadcrumbJsonLd items={[
-        { name: UI[locale].home, url: `https://qurbaniya.fr${href("/").replace(/\/$/, "")}` },
-        { name: t("Commander"), url: `https://qurbaniya.fr${href("/commander")}` },
+        { name: UI[locale].home, url: localeUrl("/", locale) },
+        { name: t("Commander"), url: localeUrl("/commander", locale) },
       ]} />
       <Header />
       <main className="min-h-screen bg-bg-primary pt-24 pb-16 px-4">

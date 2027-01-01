@@ -18,8 +18,10 @@ import {
   LOCALES,
   LOCALE_CONFIG,
   blogArticlePath,
+  hreflang,
   type Locale,
 } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import { isoLabel } from "@/lib/locale-dates";
 import { UI } from "@/lib/ui-strings";
 import * as ar from "./ar";
@@ -140,13 +142,10 @@ function GuideArticle({ guide, locale }: { guide: Guide; locale: TranslatedLocal
 
 // ─── Index du blog et accueil d'une langue ───────────────────────────────
 function alternates(path: string, locale: TranslatedLocale): Metadata["alternates"] {
-  const url = (l: Locale) => `https://qurbaniya.fr${LOCALE_CONFIG[l].baseUrl}${path}`;
+  const url = (l: Locale) => `${siteUrl(l)}${LOCALE_CONFIG[l].baseUrl}${path}`;
   return {
     canonical: url(locale),
-    languages: {
-      ...Object.fromEntries(LOCALES.map((l) => [l === "fr" ? "fr-FR" : l, url(l)])),
-      "x-default": url("fr"),
-    },
+    languages: hreflang(LOCALES, url),
   };
 }
 
@@ -159,7 +158,7 @@ export function blogIndexMetadata(locale: TranslatedLocale): Metadata {
 export function BlogIndex({ locale }: { locale: TranslatedLocale }) {
   const { landing, guides } = CONTENT[locale];
   const ui = UI[locale];
-  const base = `https://qurbaniya.fr${LOCALE_CONFIG[locale].baseUrl}`;
+  const base = `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}`;
   return (
     <div className="max-w-4xl mx-auto px-4">
       <BreadcrumbJsonLd items={[{ name: ui.home, url: base }, { name: ui.footer.blog, url: `${base}/blog` }]} />

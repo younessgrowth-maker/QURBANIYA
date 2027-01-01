@@ -1,4 +1,4 @@
-import LegalPage from "@/components/layout/LegalPage";
+import LegalPage, { SiteName } from "@/components/layout/LegalPage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
@@ -16,7 +16,7 @@ export default function CGVPage() {
       <p>
         Les présentes Conditions Générales de Vente (ci-après « CGV »)
         s&apos;appliquent à toute commande passée sur le site{" "}
-        <strong>qurbaniya.fr</strong>, exploité par la société{" "}
+        <SiteName />, exploité par la société{" "}
         <strong>{LEGAL.raisonSociale}</strong>, {LEGAL.formeJuridique} au
         capital de {LEGAL.capitalSocial}, dont le siège est situé{" "}
         {LEGAL.siegeSocial.complet}, immatriculée au RCS de {LEGAL.rcs}{" "}

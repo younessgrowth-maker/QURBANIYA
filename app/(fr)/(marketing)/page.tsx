@@ -1,3 +1,5 @@
+import { hreflang, LOCALE_CONFIG, LOCALES } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 import HomeSections from "@/components/sections/HomeSections";
 
@@ -8,14 +10,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   alternates: {
     canonical: "https://qurbaniya.fr",
-    languages: {
-      "fr-FR": "https://qurbaniya.fr",
-      en: "https://qurbaniya.fr/en",
-      ar: "https://qurbaniya.fr/ar",
-      tr: "https://qurbaniya.fr/tr",
-      es: "https://qurbaniya.fr/es",
-      "x-default": "https://qurbaniya.fr",
-    },
+    languages: hreflang(LOCALES, (l) => `${siteUrl(l)}${LOCALE_CONFIG[l].baseUrl}`),
   },
 };
 
