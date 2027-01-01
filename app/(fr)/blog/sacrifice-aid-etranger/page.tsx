@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import MeatChoice from "@/components/blog/MeatChoice";
 import GuidePage, {
   GuideTable,
   SourceLink,
@@ -63,6 +64,7 @@ export default function SacrificeEtrangerPage() {
         { href: "/blog/sacrifice-aid-en-ligne-comment-ca-marche", label: "Sacrifice en ligne : comment ça marche ?" },
         { href: "/blog/un-mouton-par-famille", label: "Un mouton suffit-il pour toute la famille ?" },
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR}` },
+        { href: "/blog/don-association-sacrifice-aid", label: "Don à une association ou sacrifice délégué ?" },
         { href: "/impact", label: "Où va la viande de votre sacrifice" },
       ]}
     >
@@ -129,6 +131,8 @@ export default function SacrificeEtrangerPage() {
           Oui, selon la majorité des savants. Manger de son sacrifice n&apos;est pas obligatoire : on peut tout donner en aumône (<SourceLink href={S.toutDonner.url}>{S.toutDonner.label}</SourceLink>). D&apos;autres savants estiment qu&apos;il faut en manger une part (<SourceLink href={S.contreEtranger.url}>{S.contreEtranger.label}</SourceLink>).
         </p>
       </section>
+
+      <MeatChoice source="etranger" />
 
       <section>
         <h2 id="questions" className={guideH2}>Les questions à poser avant de déléguer</h2>

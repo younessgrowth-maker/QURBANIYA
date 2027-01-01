@@ -50,12 +50,12 @@ export default function BookingCta({ source }: { source: string }) {
 }
 
 /** Bouton de haut de page : commande, ou descente vers l'encart ci-dessus. */
-export function BookingLink({ className }: { className?: string }) {
+export function BookingLink({ className, onClick }: { className?: string; onClick?: () => void }) {
   const { isWaitlist, waitlistYear } = useInventory();
   const { cta, footer } = useUi();
   const path = usePath();
   return (
-    <a href={isWaitlist ? `#${BOOKING_CTA_ID}` : path("/commander")} className={className}>
+    <a href={isWaitlist ? `#${BOOKING_CTA_ID}` : path("/commander")} onClick={onClick} className={className}>
       {isWaitlist ? cta.notify(waitlistYear) : footer.order}{" "}
       <ArrowRight size={14} className="rtl:rotate-180" />
     </a>

@@ -1,4 +1,4 @@
-import { AID_YEAR } from "@/lib/constants";
+import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { eidDates, EID_SUNRISES, fatwa as fatwaIn, RAMADAN_SUNSETS, ramadanDates, SRC } from "../shared";
 import { FIQH_SOURCES } from "@/lib/fiqh-sources";
 import type { Guide } from "../types";
@@ -340,6 +340,93 @@ export function guides(): Guide[] {
         { q: "Peut-on sacrifier avant la prière ?", a: "Non. Le sacrifice se fait après la prière." },
       ],
       related: ["date-aid-al-adha", "jours-sacrifice-aid", "jour-arafat", "premiers-jours-dhoul-hijja"],
+      publishedIso: DATE,
+      updatedIso: DATE,
+    },
+    {
+      slug: "don-association-sacrifice-aid",
+      title: "Aïd : don à une association ou sacrifice délégué ?",
+      description: "Association ou entreprise, don ou commande, reçu fiscal, vidéo : ce qui change pour le sacrifice de l'Aïd et les questions à poser avant de payer.",
+      breadcrumb: "Don ou sacrifice délégué",
+      category: "Guide pratique",
+      h1: ["Pour l'Aïd, faire un don", "ou déléguer son sacrifice ?"],
+      brief: [
+        "**Donner de l'argent et faire un sacrifice sont deux actes différents.** L'un ne remplace pas l'autre.",
+        "**Une association ou une entreprise peut sacrifier en votre nom.** Ce qui compte, c'est ce que l'organisme s'engage à faire.",
+        "**En France, un don à un organisme éligible peut réduire votre impôt.** Commander à une entreprise n'y donne pas droit.",
+      ],
+      sections: [
+        {
+          id: "difference",
+          h2: "Don ou sacrifice : quelle différence ?",
+          blocks: [
+            "Avec un **don**, vous aidez une cause. L'organisme décide de l'usage de l'argent, selon ce qu'il a annoncé.",
+            `Avec un **sacrifice délégué**, vous chargez quelqu'un de sacrifier un animal pour vous, pendant les jours de l'Aïd. Dar al-Ifta d'Égypte confirme qu'un organisme peut recevoir ce mandat ([Dar al-Ifta, fatwa 958](${FIQH_SOURCES.mandatOrganisme.url})).`,
+          ],
+        },
+        {
+          id: "argent",
+          h2: "Peut-on donner l'argent au lieu de sacrifier ?",
+          blocks: [
+            `Selon Ibn Outhaymine, sacrifier vaut mieux que donner le prix de l'animal en aumône, car c'est ce que faisait le Prophète ﷺ (${fatwa(36645)}).`,
+            `Selon une réponse hanafite, donner de l'argent ne remplace pas le sacrifice. Si vous avez laissé passer les jours de l'Aïd, elle permet de donner le montant aux pauvres ([Mathabah, en anglais](${FIQH_SOURCES.donHanafite.url})).`,
+            "Rien n'empêche de faire les deux. Si votre budget est serré, demandez conseil à votre imam.",
+          ],
+        },
+        {
+          id: "impots",
+          h2: "Peut-on avoir un reçu fiscal ?",
+          blocks: [
+            `En France, un don peut réduire l'impôt s'il va à un organisme éligible : sans but lucratif, géré de façon désintéressée et non réservé à un cercle restreint. Vous ne devez pas recevoir de contrepartie, sauf de faible valeur ([Service-Public.fr](${FIQH_SOURCES.donImpot.url})).`,
+            {
+              ul: [
+                "**66 %** du don, dans la limite de 20 % du revenu imposable, dans le cas général.",
+                "**75 %** jusqu'à 2 000 € de dons à des organismes d'aide aux personnes en difficulté, puis 66 % au-delà.",
+              ],
+            },
+            "Toutes les associations n'y donnent pas droit. Demandez à la vôtre si elle délivre un reçu fiscal pour cette opération précise. Une facture ou un reçu de paiement n'est pas un reçu fiscal.",
+          ],
+        },
+        {
+          id: "questions",
+          h2: "Que demander avant de payer ?",
+          blocks: [
+            "Posez les mêmes questions à une association et à une entreprise :",
+            {
+              table: {
+                head: ["Sujet", "Question à poser"],
+                rows: [
+                  ["Mandat", "Le sacrifice est-il fait à mon nom ? Si l'argent est mis en commun, comment m'en assurer ?"],
+                  ["Animal", "Quelle espèce, quel âge ? Un animal entier ou une part ?"],
+                  ["Dates", "Le sacrifice a-t-il lieu pendant les jours de l'Aïd, et dans quel pays ?"],
+                  ["Viande", "Qui la reçoit ?"],
+                  ["Preuve", "Vais-je recevoir une vidéo ou une photo, et à mon nom ?"],
+                  ["Prix", "Qu'est-ce qui est compris ? Y a-t-il des frais en plus ?"],
+                  ["Annulation", "Puis-je être remboursé, et jusqu'à quand ?"],
+                ],
+              },
+            },
+            "Demandez une réponse écrite sur les points qui comptent pour vous.",
+          ],
+        },
+        "booking",
+        {
+          id: "qurbaniya",
+          h2: "Et Qurbaniya ?",
+          blocks: [
+            `Qurbaniya est une **entreprise**, pas une association. Vous achetez un service : un mouton sacrifié en votre nom à Madagascar, la viande donnée à des familles sur place, et la vidéo à votre nom par email. Le prix est de ${PRICE_AMOUNT} € tout compris.`,
+            "**Votre paiement n'est pas un don : il ne donne pas droit à un reçu fiscal.** Si la réduction d'impôt compte pour vous, demandez à une association si elle délivre un reçu fiscal pour ce don.",
+            "Voir [qui nous sommes](/qui-sommes-nous) et [ce que disent les écoles du sacrifice à l'étranger](/blog/sacrifice-aid-etranger).",
+          ],
+        },
+      ],
+      faq: [
+        { q: "Le sacrifice de l'Aïd est-il déductible des impôts ?", a: "Pas le sacrifice lui-même. En France, un don à un organisme éligible peut ouvrir droit à une réduction d'impôt, si vous ne recevez rien en échange, sauf de faible valeur. Demandez à l'association si elle délivre un reçu fiscal." },
+        { q: "Une association peut-elle sacrifier à mon nom ?", a: "Oui, si elle le propose. Si l'argent est mis en commun, demandez comment elle relie un sacrifice à votre nom." },
+        { q: "Quelle différence entre un reçu de paiement et un reçu fiscal ?", a: "Le reçu de paiement prouve que vous avez payé. Le reçu fiscal est délivré par un organisme éligible et sert à justifier une réduction d'impôt." },
+        { q: "Qurbaniya est-elle une association ?", a: "Non, c'est une entreprise française. Vous achetez une prestation, et votre paiement ne donne pas droit à un reçu fiscal." },
+      ],
+      related: ["sacrifice-aid-etranger", "sacrifice-aid-en-ligne-comment-ca-marche", "prix-mouton-aid", "sacrifice-aid-defunt"],
       publishedIso: DATE,
       updatedIso: DATE,
     },

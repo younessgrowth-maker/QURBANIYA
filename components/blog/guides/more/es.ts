@@ -437,7 +437,7 @@ export function guides(): Guide[] {
         { q: "¿Hay que comer una parte del sacrificio?", a: "No es obligatorio según la mayoría de los sabios. Otros consideran que hay que comer una parte." },
         { q: "¿Puedo no asistir al sacrificio?", a: "Sí. Estar presente es recomendable, no obligatorio." },
       ],
-      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "date-aid-al-adha"],
+      related: ["sacrifice-aid-en-ligne-comment-ca-marche", "jours-sacrifice-aid", "un-mouton-par-famille", "don-association-sacrifice-aid"],
       publishedIso: DATE,
       updatedIso: DATE,
     },
@@ -765,6 +765,93 @@ export function guides(): Guide[] {
         { q: "¿Qué pasa si el animal es demasiado joven?", a: "El sacrificio no es válido. Los sabios coinciden en que hay una edad mínima, pero no en la edad exacta del cordero." },
       ],
       related: ["prix-mouton-aid", "sacrifice-aid-en-ligne-comment-ca-marche", "sacrifice-aid-etranger", "jours-sacrifice-aid"],
+      publishedIso: DATE,
+      updatedIso: DATE,
+    },
+    {
+      slug: "don-association-sacrifice-aid",
+      title: "Eid: ¿donar a una ONG o encargar el sacrificio?",
+      description: "Asociación o empresa, donativo o encargo, desgravación, vídeo: qué cambia en el sacrificio del Eid y qué preguntar antes de pagar.",
+      breadcrumb: "Donativo o sacrificio",
+      category: "Guía práctica",
+      h1: ["Para el Eid, ¿hacer un donativo", "o encargar el sacrificio?"],
+      brief: [
+        "**Dar dinero y hacer un sacrificio son dos actos distintos.** Uno no sustituye al otro.",
+        "**Una asociación o una empresa puede sacrificar en su nombre.** Lo importante es a qué se compromete.",
+        "**La desgravación depende de su país.** En Francia, un donativo a una entidad que cumple los requisitos puede reducir sus impuestos. Un encargo a una empresa, no.",
+      ],
+      sections: [
+        {
+          id: "diferencia",
+          h2: "Donativo o sacrificio: ¿cuál es la diferencia?",
+          blocks: [
+            "Con un **donativo**, usted apoya una causa. La entidad decide cómo usa el dinero, según lo que haya anunciado.",
+            `Con un **sacrificio delegado**, usted encarga a alguien que sacrifique un animal en su lugar durante los días del Eid. Dar al-Ifta de Egipto confirma que una entidad puede recibir este encargo ([Dar al-Ifta, en francés](${S.mandatOrganisme.url})).`,
+          ],
+        },
+        {
+          id: "dinero",
+          h2: "¿Se puede dar el dinero en lugar de sacrificar?",
+          blocks: [
+            `Según Ibn Uthaymin, sacrificar es mejor que dar en caridad el precio del animal, porque es lo que hacía el Profeta ﷺ (${fatwa(36645)}).`,
+            `Según una respuesta hanafí, dar dinero no sustituye al sacrificio. Si se le han pasado los días del Eid, permite dar el importe a los pobres ([Mathabah, en inglés](${S.donHanafite.url})).`,
+            "Nada impide hacer las dos cosas. Si su presupuesto es ajustado, consulte a su imán.",
+          ],
+        },
+        {
+          id: "impuestos",
+          h2: "¿Se puede desgravar?",
+          blocks: [
+            `Depende de su país. **En Francia**, un donativo puede reducir los impuestos si va a una entidad que cumple los requisitos: sin ánimo de lucro, gestionada de forma desinteresada y no reservada a un círculo reducido. Usted no debe recibir nada a cambio, salvo algo de poco valor ([Service-Public.fr, en francés](${S.donImpot.url})).`,
+            {
+              ul: [
+                "**El 66 %** del donativo, con un límite del 20 % de la renta imponible, en el caso general.",
+                "**El 75 %** hasta 2000 € de donativos a entidades que ayudan a personas en dificultad, y el 66 % a partir de ahí.",
+              ],
+            },
+            "No todas las asociaciones dan este derecho. Pregunte a la suya si emite un certificado fiscal para esta operación concreta. Una factura o un recibo de pago no es un certificado fiscal.",
+          ],
+        },
+        {
+          id: "preguntas",
+          h2: "¿Qué preguntar antes de pagar?",
+          blocks: [
+            "Haga las mismas preguntas a una asociación y a una empresa:",
+            {
+              table: {
+                head: ["Tema", "Pregunta"],
+                rows: [
+                  ["Encargo", "¿El sacrificio se hace a mi nombre? Si el dinero se junta, ¿cómo puedo asegurarme?"],
+                  ["Animal", "¿Qué especie y qué edad? ¿Un animal entero o una parte?"],
+                  ["Fechas", "¿Se hace durante los días del Eid y en qué país?"],
+                  ["Carne", "¿Quién la recibe?"],
+                  ["Prueba", "¿Recibiré un vídeo o una foto, y con mi nombre?"],
+                  ["Precio", "¿Qué incluye? ¿Hay gastos adicionales?"],
+                  ["Cancelación", "¿Me pueden devolver el dinero, y hasta cuándo?"],
+                ],
+              },
+            },
+            "Pida una respuesta por escrito sobre lo que le importa.",
+          ],
+        },
+        "booking",
+        {
+          id: "qurbaniya",
+          h2: "¿Y Qurbaniya?",
+          blocks: [
+            `Qurbaniya es una **empresa**, no una asociación. Usted compra un servicio: un cordero sacrificado en su nombre en Madagascar, la carne entregada a familias de allí y el vídeo con su nombre por correo electrónico. El precio es de ${PRICE_AMOUNT} €, todo incluido.`,
+            "**Su pago no es un donativo y no da derecho a un certificado fiscal.** Si la desgravación es importante para usted, pregunte a una asociación si emite un certificado fiscal por este donativo.",
+            `Vea [qué dicen las escuelas sobre el sacrificio en otro país](${to("sacrifice-aid-etranger")}).`,
+          ],
+        },
+      ],
+      faq: [
+        { q: "¿El sacrificio del Eid desgrava?", a: "El sacrificio en sí, no. En Francia, un donativo a una entidad que cumple los requisitos puede reducir los impuestos, si no recibe nada a cambio salvo algo de poco valor. En otros países las normas son distintas. Pregunte a la asociación si emite un certificado fiscal." },
+        { q: "¿Una asociación puede sacrificar a mi nombre?", a: "Sí, si lo ofrece. Si el dinero se junta, pregunte cómo relaciona un sacrificio con su nombre." },
+        { q: "¿Qué diferencia hay entre un recibo de pago y un certificado fiscal?", a: "El recibo demuestra que usted ha pagado. El certificado fiscal lo emite una entidad que cumple los requisitos y sirve para justificar una desgravación." },
+        { q: "¿Qurbaniya es una asociación?", a: "No, es una empresa francesa. Usted compra un servicio y su pago no da derecho a un certificado fiscal." },
+      ],
+      related: ["sacrifice-aid-etranger", "sacrifice-aid-en-ligne-comment-ca-marche", "prix-mouton-aid", "sacrifice-aid-defunt"],
       publishedIso: DATE,
       updatedIso: DATE,
     },

@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CURRENT_YEAR } from "@/lib/constants";
+import { CURRENT_YEAR, FAMILIES_PER_SHEEP } from "@/lib/constants";
+import { og } from "@/lib/og";
 import { getBookingPhase, waitlistYearLabel } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 
+const TITLE = "Sacrifice de l'Aïd à Madagascar : photos et vidéos";
+const DESCRIPTION =
+  "En images : la viande des sacrifices de l'Aïd al-Adha 2025 et 2026 remise à des familles dans le besoin, dans des villages reculés de Madagascar.";
+
 export const metadata: Metadata = {
-  title: "Nos actions — L'impact de vos sacrifices",
-  description:
-    "En images : la viande des sacrifices de l'Aïd al-Adha 2025 et 2026 remise à des familles dans le besoin, dans des villages reculés de Madagascar.",
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: og({ title: TITLE, description: DESCRIPTION, url: "https://qurbaniya.fr/impact" }),
   alternates: { canonical: "https://qurbaniya.fr/impact" },
 };
 
@@ -16,6 +21,14 @@ const STORAGE =
   "https://smhpeolksotaabdnfcxf.supabase.co/storage/v1/object/public/impact";
 const BASE = `${STORAGE}/2026`;
 const BASE_2025 = `${STORAGE}/2025`;
+
+/** Seulement ce que le site affirme déjà ailleurs (FAQ, guides). */
+const STEPS: [string, string][] = [
+  ["Vous donnez un nom", "Le vôtre ou celui d'un proche."],
+  ["Le mouton est sacrifié à Madagascar", "Après la prière de l'Aïd, par notre cheikh. Le nom est prononcé."],
+  ["La viande est donnée au village", `Environ ${FAMILIES_PER_SHEEP} familles par mouton. Vous n'en recevez pas.`],
+  ["Vous recevez la vidéo", "Par email, au nom choisi."],
+];
 
 const PHOTOS = [
   { src: `${BASE}/distribution-1.jpg`, alt: "Des centaines de familles rassemblées pour la distribution de la viande à Madagascar" },
@@ -133,6 +146,36 @@ export default async function ImpactPage() {
         </div>
       </section>
 
+      {/* Étapes, de la commande à la vidéo */}
+      <section className="pb-16">
+        <div className="max-w-xl mx-auto px-4">
+          <h2 className="text-2xl md:text-3xl font-black uppercase text-text-primary text-center mb-8">
+            De votre commande au village
+          </h2>
+          <ol>
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
+                {i < STEPS.length - 1 && (
+                  <span aria-hidden="true" className="absolute bottom-0 start-4 top-[34px] w-0.5 bg-gold/30" />
+                )}
+                <span aria-hidden="true" className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-primary font-bold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="!font-inter font-bold text-text-primary">{title}</h3>
+                  <p className="mt-0.5 text-text-muted leading-relaxed">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 text-center text-text-muted">
+            <Link href="/blog/sacrifice-aid-etranger" className="text-gold underline underline-offset-2">
+              Sacrifier dans un autre pays&nbsp;: ce que disent les quatre écoles
+            </Link>
+          </p>
+        </div>
+      </section>
+
       {/* Aïd 2025 — première édition, track record */}
       <section className="pb-16">
         <div className="max-w-5xl mx-auto px-4">
@@ -179,7 +222,7 @@ export default async function ImpactPage() {
           >
             {phase === "open"
               ? `Réserver pour l'Aïd ${CURRENT_YEAR}`
-              : `S'inscrire pour l'Aïd ${waitlistYearLabel(phase)}`}
+              : `Être prévenu pour l'Aïd ${waitlistYearLabel(phase)}`}
           </Link>
         </div>
       </section>
