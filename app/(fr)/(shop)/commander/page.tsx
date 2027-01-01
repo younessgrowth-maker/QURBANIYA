@@ -10,6 +10,7 @@ import {
   ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
 } from "@/lib/constants";
+import { journeyAlternates } from "@/lib/i18n";
 
 // Revalidation courte pour que la bascule "complet" se propage rapidement
 // quand inventory.reserved_slots / is_open changent en base.
@@ -29,14 +30,7 @@ export const metadata: Metadata = {
     "qurbani france",
     `tabaski ${AID_YEAR} france`,
   ],
-  alternates: {
-    canonical: "https://qurbaniya.fr/commander",
-    languages: {
-      "fr-FR": "https://qurbaniya.fr/commander",
-      en: "https://qurbaniya.fr/en/order",
-      "x-default": "https://qurbaniya.fr/commander",
-    },
-  },
+  alternates: journeyAlternates("/commander", "fr"),
   openGraph: {
     title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — ${PRICE_AMOUNT}€ | Qurbaniya`,
     description:

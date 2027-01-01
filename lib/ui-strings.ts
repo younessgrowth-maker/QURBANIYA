@@ -293,14 +293,14 @@ export const UI: Record<Locale, UiStrings> = {
 
   ar: {
     nav: [
-      { label: "كيف تعمل الخدمة", href: blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "ar") },
+      { label: "كيف تعمل الخدمة", href: "#comment-ca-marche" },
+      { label: "التقييمات", href: "#avis-google" },
       { label: "موعد العيد", href: blogArticlePath("date-aid-al-adha", "ar") },
-      { label: "الأسعار", href: blogArticlePath("prix-mouton-aid", "ar") },
       { label: "المدونة", href: "/ar/blog" },
-      { label: "أسئلة شائعة", href: "/ar#faq" },
+      { label: "أسئلة شائعة", href: "#faq" },
     ],
-    account: "حسابي",
-    accountHref: "/mes-commandes",
+    account: "حجزي والفيديو",
+    accountHref: "/ar/my-video",
     mainNav: "القائمة الرئيسية",
     openMenu: "فتح القائمة",
     closeMenu: "إغلاق القائمة",
@@ -342,7 +342,7 @@ export const UI: Record<Locale, UiStrings> = {
       submit: "أعلموني",
       sending: "جارٍ التسجيل…",
       done: (y) => `تم التسجيل. سنراسلك عند فتح الحجز لعيد ${y}.`,
-      free: "مجاني ودون أي التزام. رسائلنا بالفرنسية.",
+      free: "مجاني ودون أي التزام.",
       data: "بياناتك",
       error: "تعذّر حفظ بياناتك. تحقّق منها ثم حاول مرة أخرى.",
     },

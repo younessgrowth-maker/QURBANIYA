@@ -83,7 +83,7 @@ export async function fetchAnalyticsSummary(): Promise<AnalyticsSummary> {
   for (const row of data) {
     const ts = new Date(row.created_at as string).getTime();
 
-    if (row.session_id && ["/commander", "/en/order"].includes(row.path?.split("?")[0] ?? "")) {
+    if (row.session_id && ["/commander", "/en/order", "/ar/order"].includes(row.path?.split("?")[0] ?? "")) {
       const index = FUNNEL_STEPS.findIndex((s) => s.event === row.event_name);
       if (index >= 0) funnelSessions[index].add(row.session_id);
     }

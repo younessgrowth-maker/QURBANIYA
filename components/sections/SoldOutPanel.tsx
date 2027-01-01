@@ -164,7 +164,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
               value={prenom}
               onChange={(e) => setPrenom(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
-              placeholder="Mohamed"
+              placeholder={t("Mohamed")}
               autoComplete="given-name"
               required
               disabled={submitting}
@@ -172,7 +172,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
           </div>
           <div>
             <label className="block text-sm font-semibold text-text-primary mb-1.5">
-              Email
+              {t("Email")}
             </label>
             <input
               type="email"

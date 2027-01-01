@@ -92,7 +92,7 @@ export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: 
                   label={t("{rating} sur 5 étoiles", { rating: r.rating })}
                 />
               </div>
-              <p lang={locale === "fr" ? undefined : "fr"} className="text-text-primary text-xs md:text-[13px] leading-relaxed italic flex-1">
+              <p lang={locale === "fr" ? undefined : "fr"} dir="ltr" className="text-text-primary text-xs md:text-[13px] leading-relaxed italic flex-1">
                 &ldquo;{truncate(r.text, TEXT_MAX_CHARS)}&rdquo;
               </p>
               <div className="border-t border-gray-100 mt-3 pt-2 text-xs">

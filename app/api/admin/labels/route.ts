@@ -6,11 +6,12 @@ import { isAdminEmail } from "@/lib/admin";
 import { CURRENT_YEAR, AID_HIJRI_YEAR } from "@/lib/constants";
 import { getBaseUrl } from "@/lib/utils";
 import LabelsPdf from "@/lib/labels/LabelsPdf";
+import { hasArabic, openLabelFont, type LabelFont } from "@/lib/labels/arabic-text";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import type { Order } from "@/types";
 
 // PDF generation peut prendre plusieurs secondes pour 171+ commandes,
-// surtout avec Font.register qui charge la police arabe via HTTPS.
+// plus le chargement de la police arabe si un nom en contient.
 export const maxDuration = 60;
 
 // Année hijri correspondant à l'Aïd al-Adha de l'année grégorienne courante.
@@ -90,8 +91,21 @@ export async function GET() {
     console.warn("[labels] logo prefetch failed, falling back to URL:", logoErr);
   }
 
-  // Police arabe désactivée — voir commentaire dans LabelsPdf.tsx.
-  // Workaround : translittérer les niyyahs arabes en base avant impression.
+  // Sans la police, un nom arabe sortirait illisible : mieux vaut une erreur.
+  let arabicFont: LabelFont | null = null;
+  if (labelItems.some((item) => hasArabic(`${item.niyyah} ${item.fullName}`))) {
+    try {
+      const res = await fetch(`${getBaseUrl()}/fonts/NotoNaskhArabic.ttf`, { cache: "force-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      arabicFont = openLabelFont(Buffer.from(await res.arrayBuffer()));
+    } catch (fontErr) {
+      console.error("[labels] arabic font failed:", fontErr);
+      return NextResponse.json(
+        { error: "Police arabe indisponible : réessayez dans quelques instants." },
+        { status: 500 }
+      );
+    }
+  }
 
   // renderToBuffer (vs renderToStream) attend que tout le PDF soit généré
   // avant de retourner — permet un try/catch propre. Avec renderToStream,
@@ -105,6 +119,7 @@ export async function GET() {
         logoUrl: logoSrc,
         year: CURRENT_YEAR,
         hijriYear,
+        arabicFont,
       }) as React.ReactElement<DocumentProps>
     );
   } catch (e) {

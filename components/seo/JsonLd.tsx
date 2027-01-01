@@ -8,6 +8,7 @@ import {
 } from "@/lib/constants";
 import { FAQS, type Faq } from "@/lib/faq";
 import { localePath, type Locale } from "@/lib/i18n";
+import { getT } from "@/lib/messages";
 import { LEGAL } from "@/lib/legal";
 
 export function OrganizationJsonLd() {
@@ -82,6 +83,7 @@ async function fetchAggregateRating(): Promise<{
 }
 
 export async function ProductJsonLd({ locale = "fr" }: { locale?: Locale }) {
+  const t = getT(locale);
   // Avis VÉRIFIÉS uniquement (table reviews, status='approved'). Les 3 avis
   // Google sont copiés dans cette table avec attribution dans le UI. Conforme
   // à L.121-4 du Code de la consommation : les avis affichés doivent être
@@ -92,13 +94,12 @@ export async function ProductJsonLd({ locale = "fr" }: { locale?: Locale }) {
     "@context": "https://schema.org",
     "@type": "Product",
     name:
-      locale === "en"
-        ? `Eid al-Adha ${AID_YEAR} qurbani: sheep with a video in your name`
-        : `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton avec vidéo nominative`,
+      t("Sacrifice Aïd al-Adha {year} — Mouton avec vidéo nominative", { year: AID_YEAR }),
     description:
-      locale === "en"
-        ? `A sheep sacrificed in your name for Eid al-Adha ${AID_YEAR}, in line with the Sunnah. Video with your name sent by email. Meat given to families in need.`
-        : `Mouton sacrifié en votre nom lors de l'Aïd al-Adha ${AID_YEAR}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.`,
+      t(
+        "Mouton sacrifié en votre nom lors de l'Aïd al-Adha {year}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.",
+        { year: AID_YEAR }
+      ),
     image: "https://qurbaniya.fr/opengraph-image",
     brand: {
       "@type": "Brand",
@@ -158,13 +159,12 @@ export function FAQPageJsonLd({ faqs = FAQS }: { faqs?: Faq[] }) {
 }
 
 export function EventJsonLd({ locale = "fr" }: { locale?: Locale }) {
+  const t = getT(locale);
   const schema = {
     "@context": "https://schema.org",
     "@type": "Event",
     name:
-      locale === "en"
-        ? `Eid al-Adha ${AID_YEAR}: online qurbani with Qurbaniya`
-        : `Aïd al-Adha ${AID_YEAR} — Sacrifice en ligne avec Qurbaniya`,
+      t("Aïd al-Adha {year} — Sacrifice en ligne avec Qurbaniya", { year: AID_YEAR }),
     startDate: AID_DATE_ISO,
     endDate: TASHRIQ_END_ISO,
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
@@ -173,9 +173,10 @@ export function EventJsonLd({ locale = "fr" }: { locale?: Locale }) {
       url: locale === "fr" ? "https://qurbaniya.fr" : `https://qurbaniya.fr${localePath("/", locale)}`,
     },
     description:
-      locale === "en"
-        ? `Order your Eid al-Adha ${AID_YEAR} qurbani online. A sheep sacrificed in your name, with a video.`
-        : `Réservez votre sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.`,
+      t(
+        "Réservez votre sacrifice de l'Aïd al-Adha {year} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.",
+        { year: AID_YEAR }
+      ),
     organizer: {
       "@type": "Organization",
       name: "Qurbaniya",

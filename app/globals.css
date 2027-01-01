@@ -210,6 +210,26 @@
   }
 }
 
+/* ── Arabe ──
+   Espacer les lettres casse les liaisons et l'italique n'existe pas dans cette
+   écriture. Hors @layer : doit l'emporter sur les classes Tailwind. */
+[dir="rtl"],
+[dir="rtl"] *:not([dir="ltr"], [dir="ltr"] *) {
+  letter-spacing: 0 !important;
+  font-style: normal !important;
+}
+
+/* Les hamzas et les points débordent d'un interligne serré. */
+[dir="rtl"] :is(h1, h2, h3) {
+  line-height: 1.35 !important;
+}
+
+/* Une adresse et un numéro se lisent toujours de gauche à droite. */
+[dir="rtl"] input:is([type="email"], [type="tel"]) {
+  direction: ltr;
+  text-align: right;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;

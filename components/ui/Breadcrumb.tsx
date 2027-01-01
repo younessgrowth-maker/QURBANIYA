@@ -26,7 +26,7 @@ export default function Breadcrumb({
       </Link>
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-1.5">
-          <ChevronRight size={12} className="text-text-muted-light/50" />
+          <ChevronRight size={12} className="text-text-muted-light/50 rtl:rotate-180" />
           {item.href ? (
             <Link href={item.href} className="hover:text-gold transition-colors">
               {item.label}

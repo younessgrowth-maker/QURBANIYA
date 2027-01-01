@@ -59,7 +59,7 @@ export default function SectionTitle({
     <div
       ref={ref}
       className={cn(
-        align === "center" ? "text-center" : "text-left",
+        align === "center" ? "text-center" : "text-start",
         "mb-14",
         className
       )}

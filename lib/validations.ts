@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { latinDigits } from "@/lib/utils";
 import { SERVICE_SINCE_YEAR } from "@/lib/constants";
 
 export const orderSchema = z
@@ -12,6 +13,7 @@ export const orderSchema = z
     telephone: z
       .string()
       .trim()
+      .overwrite(latinDigits)
       .min(1, "Téléphone requis, pour vous joindre si besoin")
       .regex(/^[+\d\s().-]+$/, "Format invalide (chiffres, +, espaces, tirets uniquement)")
       .refine((val) => (val.match(/\d/g) ?? []).length >= 9, {

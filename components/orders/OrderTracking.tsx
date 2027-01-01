@@ -112,7 +112,7 @@ export default async function OrderTracking({
                 <div key={s.sacrificeIndex} className="col-span-2 grid grid-cols-2 gap-4">
                   <div>
                     <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">
-                      {isMulti ? t("{nth} sacrifice", { nth: ordinal(i + 1, locale) }) : "Niyyah"}
+                      {isMulti ? t("{nth} sacrifice", { nth: ordinal(i + 1, locale) }) : t("Niyyah")}
                     </p>
                     <p className="font-bold text-gold font-inter">{s.niyyah}</p>
                   </div>

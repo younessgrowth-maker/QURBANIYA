@@ -41,7 +41,7 @@ export default function Offer() {
           className="relative max-w-[560px] mx-auto"
         >
           {/* Limited places sticker */}
-          <div className="absolute -top-3 -right-3 z-20">
+          <div className="absolute -top-3 -end-3 z-20">
             <div className="bg-urgency text-white text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full rotate-[8deg] shadow-lg">
               {t("Places limitées")}
             </div>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import OrderFaq from "@/components/sections/OrderFaq";
 import OrderPage from "@/components/sections/OrderPage";
-import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { FAQS_EN } from "@/lib/faq-en";
-import { blogArticlePath } from "@/lib/i18n";
+import { blogArticlePath, journeyAlternates } from "@/lib/i18n";
 import { aidLabel } from "@/lib/locale-dates";
 
 export const revalidate = 30;
@@ -15,14 +15,7 @@ const description = `Order your qurbani for Eid al-Adha ${AID_YEAR} (${aidLabel(
 export const metadata: Metadata = {
   title,
   description,
-  alternates: {
-    canonical: "https://qurbaniya.fr/en/order",
-    languages: {
-      "fr-FR": "https://qurbaniya.fr/commander",
-      en: "https://qurbaniya.fr/en/order",
-      "x-default": "https://qurbaniya.fr/commander",
-    },
-  },
+  alternates: journeyAlternates("/commander", "en"),
   openGraph: { title, description, url: "https://qurbaniya.fr/en/order", locale: "en" },
 };
 
@@ -37,37 +30,18 @@ const ORDER_QUESTIONS = [
 ];
 const faqs = FAQS_EN.filter(({ q }) => ORDER_QUESTIONS.includes(q));
 
+const link = "text-gold hover:underline font-semibold";
+
 export default function EnglishOrderPage() {
   return (
     <OrderPage locale="en">
-      <FAQPageJsonLd faqs={faqs} />
-      <section className="mt-16 max-w-3xl mx-auto" aria-labelledby="order-faq">
-        <h2 id="order-faq" className="text-2xl md:text-3xl font-black mb-6 text-center">
-          Frequently asked <span className="text-gold">questions</span>
-        </h2>
-        <div className="space-y-5">
-          {faqs.map(({ q, a }) => (
-            <details key={q} className="group bg-white border border-gray-100/80 rounded-card p-5 shadow-soft">
-              <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between">
-                {q}
-                <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
-              </summary>
-              <p className="mt-3 text-text-muted leading-relaxed text-sm">{a}</p>
-            </details>
-          ))}
-        </div>
-        <div className="mt-10 text-center text-text-muted text-sm">
-          More questions? See our{" "}
-          <Link href="/en#faq" className="text-gold hover:underline font-semibold">full FAQ</Link> or our{" "}
-          <Link
-            href={blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "en")}
-            className="text-gold hover:underline font-semibold"
-          >
-            guide to ordering online
-          </Link>
-          .
-        </div>
-      </section>
+      <OrderFaq title={<>Frequently asked <span className="text-gold">questions</span></>} faqs={faqs}>
+        More questions? See our <Link href="/en#faq" className={link}>full FAQ</Link> or our{" "}
+        <Link href={blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "en")} className={link}>
+          guide to ordering online
+        </Link>
+        .
+      </OrderFaq>
     </OrderPage>
   );
 }

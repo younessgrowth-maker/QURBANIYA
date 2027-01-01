@@ -34,18 +34,18 @@ export const LOCALE_CONFIG: Record<Locale, LocaleConfig> = {
 // ─── Parcours client traduit ───────────────────────────────────────────────
 // Langues où l'accueil, la commande, le suivi et les emails existent en entier
 // (textes : lib/messages). Les autres langues mènent aux pages françaises.
-export const FULL_LOCALES: readonly Locale[] = ["fr", "en"];
+export const FULL_LOCALES: readonly Locale[] = ["fr", "en", "ar"];
 
 export function hasFullJourney(locale: Locale): boolean {
   return FULL_LOCALES.includes(locale);
 }
 
 const JOURNEY_PATHS: Record<string, Partial<Record<Locale, string>>> = {
-  "/commander": { en: "/en/order" },
-  "/confirmation": { en: "/en/confirmation" },
-  "/ma-commande": { en: "/en/my-order" },
-  "/ma-video": { en: "/en/my-video" },
-  "/faq": { en: "/en#faq" },
+  "/commander": { en: "/en/order", ar: "/ar/order" },
+  "/confirmation": { en: "/en/confirmation", ar: "/ar/confirmation" },
+  "/ma-commande": { en: "/en/my-order", ar: "/ar/my-order" },
+  "/ma-video": { en: "/en/my-video", ar: "/ar/my-video" },
+  "/faq": { en: "/en#faq", ar: "/ar#faq" },
 };
 
 /** Langue d'une commande ou d'une requête : inconnue ou absente → français. */
@@ -75,9 +75,25 @@ export function localePath(path: string, locale: Locale): string {
   return target ? `${target}${tail}` : path;
 }
 
+/** Adresse d'une page du parcours dans chaque langue où elle existe (sitemap, hreflang). */
+export function journeyAlternates(path: string, locale: Locale) {
+  const url = (l: Locale) => `https://qurbaniya.fr${localePath(path, l)}`;
+  return {
+    canonical: url(locale),
+    languages: {
+      ...Object.fromEntries(FULL_LOCALES.map((l) => [l === "fr" ? "fr-FR" : l, url(l)])),
+      "x-default": url("fr"),
+    },
+  };
+}
+
+// Accordés à « الأضحية » (féminin), seul nom numéroté du parcours.
+const ORDINALS_AR = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة"];
+
 /** « 1er », « 2e »… ; « 1st », « 2nd »… */
 export function ordinal(n: number, locale: Locale): string {
   if (locale === "en") return `${n}${["th", "st", "nd", "rd"][n] ?? "th"}`;
+  if (locale === "ar") return ORDINALS_AR[n - 1] ?? String(n);
   return n === 1 ? "1er" : `${n}e`;
 }
 
@@ -218,7 +234,7 @@ for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
 //   translatePath("/blog/jour-arafat", "en") → "/en/blog/day-of-arafah"
 //   translatePath("/en/blog/day-of-arafah", "fr") → "/blog/jour-arafat"
 //   translatePath("/blog", "tr") → "/tr/blog"
-//   translatePath("/commander", "en") → "/en/order" ; en "ar" → "/ar" (page non traduite)
+//   translatePath("/commander", "en") → "/en/order" ; en "es" → "/es" (page non traduite)
 //   translatePath("/", "ar") → "/ar"
 //
 // Logique :

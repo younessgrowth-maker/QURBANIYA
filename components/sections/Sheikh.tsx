@@ -93,8 +93,8 @@ export default function Sheikh() {
             </div>
 
             {/* Quote */}
-            <div className="relative bg-bg-tertiary border-l-4 border-gold rounded-r-lg p-5 md:p-6">
-              <Quote size={20} className="text-gold/30 absolute top-4 right-4" />
+            <div className="relative bg-bg-tertiary border-s-4 border-gold rounded-e-lg p-5 md:p-6">
+              <Quote size={20} className="text-gold/30 absolute top-4 end-4" />
               <p className="text-text-primary italic leading-relaxed">
                 &ldquo;
                 {t(

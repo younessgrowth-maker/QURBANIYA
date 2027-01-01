@@ -16,6 +16,7 @@ import { whatsappUrl } from "@/lib/constants";
 const PAGES_WITH_OWN_BUTTON = [
   "/",
   "/en",
+  "/ar",
   "/impact",
   "/qui-sommes-nous",
   "/cgv",
@@ -33,6 +34,7 @@ export default function WhatsAppFloat() {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/confirmation") ||
     pathname.startsWith("/en/confirmation") ||
+    pathname.startsWith("/ar/confirmation") ||
     pathname.startsWith("/auth")
   ) {
     return null;

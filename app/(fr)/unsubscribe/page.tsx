@@ -1,10 +1,60 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
+import { LOCALE_CONFIG, localePath, parseLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Désinscription email — Qurbaniya",
   robots: { index: false, follow: false },
+};
+
+const SUPPORT = (
+  <a href="mailto:support@qurbaniya.fr" className="text-gold hover:underline font-semibold">
+    support@qurbaniya.fr
+  </a>
+);
+
+// Une seule page pour toutes les langues : elle n'est atteinte que depuis un email.
+const TEXTS = {
+  fr: {
+    done: <>Désinscription <span className="text-gold">confirmée</span></>,
+    noMore: (email?: string) =>
+      email
+        ? `L'adresse ${email} ne recevra plus d'emails promotionnels de notre part.`
+        : "Vous ne recevrez plus d'emails promotionnels de notre part.",
+    orders:
+      "Vous continuerez à recevoir les emails liés à vos commandes en cours (confirmation, vidéo du sacrifice, suivi) — exception légale pour les communications liées à l'exécution d'une commande.",
+    invalid: "Lien invalide",
+    invalidText: "Ce lien de désinscription n'est plus valide ou a été modifié.",
+    write: <>Pour vous désinscrire, écrivez-nous à {SUPPORT} et nous nous en chargerons sous 48h.</>,
+    title: "Désinscription",
+    help: "Pour vous désinscrire de nos emails, utilisez le lien fourni en bas de l'email que vous avez reçu.",
+    back: "← Retour à l'accueil",
+  },
+  en: {
+    done: <>You are <span className="text-gold">unsubscribed</span></>,
+    noMore: (email?: string) => `We will not send any more promotional emails${email ? ` to ${email}` : ""}.`,
+    orders:
+      "You will still receive emails about your current orders (confirmation, video of the sacrifice, tracking), which we need to send to carry out your order.",
+    invalid: "Invalid link",
+    invalidText: "This unsubscribe link is no longer valid or has been changed.",
+    write: <>To unsubscribe, write to us at {SUPPORT} and we will do it within 48 hours.</>,
+    title: "Unsubscribe",
+    help: "To unsubscribe from our emails, use the link at the bottom of the email you received.",
+    back: "← Back to home",
+  },
+  ar: {
+    done: <>تم إلغاء <span className="text-gold">اشتراكك</span></>,
+    noMore: (email?: string) => `لن نرسل أي رسائل ترويجية أخرى${email ? ` إلى ${email}` : ""}.`,
+    orders:
+      "ستستمر في تلقي الرسائل الخاصة بحجوزاتك الحالية (التأكيد وفيديو الأضحية والمتابعة)، فهي ضرورية لتنفيذ الحجز.",
+    invalid: "رابط غير صالح",
+    invalidText: "رابط إلغاء الاشتراك لم يعد صالحًا أو تم تغييره.",
+    write: <>لإلغاء الاشتراك، راسلنا على {SUPPORT} وسنقوم بذلك خلال 48 ساعة.</>,
+    title: "إلغاء الاشتراك",
+    help: "لإلغاء الاشتراك في رسائلنا، استعمل الرابط الموجود أسفل الرسالة التي وصلتك.",
+    back: "→ العودة إلى الرئيسية",
+  },
 };
 
 export default async function UnsubscribePage(props: {
@@ -13,11 +63,12 @@ export default async function UnsubscribePage(props: {
   const searchParams = await props.searchParams;
   const status = searchParams.status;
   const email = searchParams.email;
-  // Une seule page pour toutes les langues : elle n'est atteinte que depuis un email.
-  const en = searchParams.l === "en";
+  const requested = parseLocale(searchParams.l);
+  const locale = requested === "en" || requested === "ar" ? requested : "fr";
+  const text = TEXTS[locale];
 
   return (
-    <main lang={en ? "en" : undefined} className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-16">
+    <main lang={locale} dir={LOCALE_CONFIG[locale].dir} className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full bg-white border border-gray-100 rounded-2xl p-8 md:p-10 shadow-soft text-center">
         {status === "ok" ? (
           <>
@@ -25,20 +76,13 @@ export default async function UnsubscribePage(props: {
               <Check size={32} className="text-emerald" strokeWidth={3} />
             </div>
             <h1 className="text-2xl font-black uppercase text-text-primary mb-3">
-              {en ? "You are" : "Désinscription"}{" "}
-              <span className="text-gold">{en ? "unsubscribed" : "confirmée"}</span>
+              {text.done}
             </h1>
             <p className="text-text-muted leading-relaxed mb-2">
-              {en
-                ? `We will not send any more promotional emails${email ? ` to ${email}` : ""}.`
-                : email
-                  ? `L'adresse ${email} ne recevra plus d'emails promotionnels de notre part.`
-                  : "Vous ne recevrez plus d'emails promotionnels de notre part."}
+              {text.noMore(email)}
             </p>
             <p className="text-text-muted-light text-sm leading-relaxed">
-              {en
-                ? "You will still receive emails about your current orders (confirmation, video of the sacrifice, tracking), which we need to send to carry out your order."
-                : "Vous continuerez à recevoir les emails liés à vos commandes en cours (confirmation, vidéo du sacrifice, suivi) — exception légale pour les communications liées à l'exécution d'une commande."}
+              {text.orders}
             </p>
           </>
         ) : status === "invalid" ? (
@@ -47,38 +91,32 @@ export default async function UnsubscribePage(props: {
               <AlertTriangle size={32} className="text-urgency" />
             </div>
             <h1 className="text-2xl font-black uppercase text-text-primary mb-3">
-              {en ? "Invalid link" : "Lien invalide"}
+              {text.invalid}
             </h1>
             <p className="text-text-muted leading-relaxed mb-3">
-              {en
-                ? "This unsubscribe link is no longer valid or has been changed."
-                : "Ce lien de désinscription n'est plus valide ou a été modifié."}
+              {text.invalidText}
             </p>
             <p className="text-text-muted-light text-sm leading-relaxed">
-              {en ? "To unsubscribe, write to us at" : "Pour vous désinscrire, écrivez-nous à"}{" "}
-              <a href="mailto:support@qurbaniya.fr" className="text-gold hover:underline font-semibold">
-                support@qurbaniya.fr
-              </a>{" "}
-              {en ? "and we will do it within 48 hours." : "et nous nous en chargerons sous 48h."}
+              {text.write}
             </p>
           </>
         ) : (
           <>
             <h1 className="text-2xl font-black uppercase text-text-primary mb-3">
-              Désinscription
+              {text.title}
             </h1>
             <p className="text-text-muted leading-relaxed">
-              Pour vous désinscrire de nos emails, utilisez le lien fourni en bas de l&apos;email que vous avez reçu.
+              {text.help}
             </p>
           </>
         )}
 
         <div className="mt-8 pt-6 border-t border-gray-100">
           <Link
-            href={en ? "/en" : "/"}
+            href={localePath("/", locale)}
             className="text-sm text-text-muted-light hover:text-gold transition-colors"
           >
-            {en ? "← Back to home" : "← Retour à l'accueil"}
+            {text.back}
           </Link>
         </div>
       </div>

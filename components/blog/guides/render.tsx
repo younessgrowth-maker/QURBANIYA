@@ -36,9 +36,8 @@ const CONTENT: Record<TranslatedLocale, { guides: () => Guide[]; landing: () => 
   ar,
   tr,
 };
-const LANDINGS: Record<Exclude<TranslatedLocale, "en">, () => Landing> = {
+const LANDINGS: Record<Exclude<TranslatedLocale, "en" | "ar">, () => Landing> = {
   es: es.landing,
-  ar: ar.landing,
   tr: tr.landing,
 };
 

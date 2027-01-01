@@ -20,6 +20,16 @@ export const EN = {
   "Ambassadeur Qurbaniya": "Qurbaniya ambassador",
   "{rating} sur 5 étoiles": "{rating} out of 5 stars",
 
+  // ─── Données structurées (Google) ────────────────────────────────────
+  "Sacrifice Aïd {year}": "Eid {year} qurbani",
+  "Sacrifice Aïd al-Adha {year} — Mouton avec vidéo nominative":
+    "Eid al-Adha {year} qurbani: sheep with a video in your name",
+  "Mouton sacrifié en votre nom lors de l'Aïd al-Adha {year}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.":
+    "A sheep sacrificed in your name for Eid al-Adha {year}, in line with the Sunnah. Video with your name sent by email. Meat given to families in need.",
+  "Aïd al-Adha {year} — Sacrifice en ligne avec Qurbaniya": "Eid al-Adha {year}: online qurbani with Qurbaniya",
+  "Réservez votre sacrifice de l'Aïd al-Adha {year} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.":
+    "Order your Eid al-Adha {year} qurbani online. A sheep sacrificed in your name, with a video.",
+
   // ─── Date de l'Aïd, ouverture, stock ─────────────────────────────────
   "Ouverture le {date}": "Opens on {date}",
   "Ouverture prochaine": "Opening soon",
@@ -62,6 +72,8 @@ export const EN = {
   "avant l'Aïd": "until Eid",
   "jours": "days",
   "heures": "hours",
+  "min": "min",
+  "sec": "sec",
   "Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd":
     "Limited number of sheep · orders open until Eid day",
   "Temps restant avant l'Aïd al-Adha": "Time left until Eid al-Adha",
@@ -202,6 +214,8 @@ export const EN = {
   "M'inscrire →": "Join →",
   "Réserver →": "Order →",
   "Une question ?": "Any questions?",
+  "blog": "blog",
+  "FAQ": "FAQ",
   "Une question ? Écrivez-nous sur WhatsApp": "Any questions? Message us on WhatsApp",
   "Contacter sur WhatsApp": "Contact us on WhatsApp",
   "Ne partez pas sans votre sacrifice": "Don't leave without your qurbani",
@@ -291,6 +305,8 @@ export const EN = {
     "You have not been charged. Check your details below and try again whenever you like. If your card was declined, check its limit with your bank or try another card.",
   "Vos informations": "Your details",
   "Nom": "Last name",
+  "Mohamed": "Mohamed",
+  "Ben Ali": "Ben Ali",
   "Votre vidéo sera envoyée à cette adresse": "We will send your video to this address",
   "votre@email.com": "you@email.com",
   "De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible":
@@ -523,6 +539,8 @@ export const EN = {
     "No order matches this email and order number. Check what you typed or message us on WhatsApp.",
   "Erreur technique. Réessayez plus tard.": "Something went wrong on our side. Please try again later.",
   "Erreur lors de la préparation de la vidéo.": "We could not prepare your video. Please try again later.",
+  "As-salâmu ʿalaykum {name},": "As-salâmu ʿalaykum {name},",
+  "Niyyah": "Niyyah",
   "Référence {ref}": "Order {ref}",
   "Bonjour": "Hello",
   "Voici l'avancement de votre sacrifice pour l'Aïd al-Adha {year}.":

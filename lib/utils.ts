@@ -47,6 +47,11 @@ export function orderRef(orderId: string, season?: number | null): string {
   return `QRB-${season ?? CURRENT_YEAR}-${orderId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 }
 
+/** Chiffres d'un clavier arabe ou persan (٠-٩, ۰-۹) → 0-9. */
+export function latinDigits(text: string): string {
+  return text.replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) & 0xf));
+}
+
 /**
  * Normalise une référence saisie librement par un client en préfixe hex du
  * uuid de commande. Tolère « QRB-2026-ABCD1234 », « qrb2026abcd1234 »,
@@ -56,7 +61,7 @@ export function orderRef(orderId: string, season?: number | null): string {
  */
 export function parseOrderReference(input: string | null | undefined): string | null {
   if (!input) return null;
-  const cleaned = input.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const cleaned = latinDigits(input).trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   const code = cleaned.replace(/^QRB\d{0,4}/, "");
   if (/^[0-9A-F]{8}/.test(code)) return code.slice(0, 8).toLowerCase();
   if (/^[0-9A-F]{4}$/.test(code)) return code.toLowerCase();

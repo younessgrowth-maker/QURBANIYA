@@ -1,8 +1,9 @@
 "use client";
 
 import { Check, CreditCard, Shield } from "lucide-react";
-import { useT } from "@/components/providers/LocaleProvider";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { minusSign } from "@/lib/money";
 
 const inclusions = [
   "Une vidéo par sacrifice",
@@ -12,6 +13,7 @@ const inclusions = [
 
 export default function OrderSummary({ quantity, discount }: { quantity: number; discount: number }) {
   const t = useT();
+  const locale = useLocale();
   const euros = (price: number) => t("{price}€", { price });
   return (
     <div className="bg-white border border-gray-100/80 rounded-card p-6 md:p-8 shadow-soft sticky top-[88px]">
@@ -36,7 +38,7 @@ export default function OrderSummary({ quantity, discount }: { quantity: number;
           <>
             <div className="flex items-center justify-between mt-3 text-sm text-emerald">
               <span>{t("Avoir")}</span>
-              <span>−{euros(discount)}</span>
+              <span>{minusSign(locale)}{euros(discount)}</span>
             </div>
             <div className="flex items-center justify-between mt-3 font-bold text-text-primary">
               <span>{t("Total")}</span>

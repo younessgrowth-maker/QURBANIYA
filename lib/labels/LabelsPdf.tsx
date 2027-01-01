@@ -1,13 +1,5 @@
 import { Document, Page, Text, View, StyleSheet, Image as PdfImage } from "@react-pdf/renderer";
-
-// Police arabe DÉFINITIVEMENT désactivée : @react-pdf 4.5.1 crashe avec
-// "Cannot read properties of undefined (reading 'id')" peu importe le
-// format du src (URL HTTPS, Buffer, data URL base64). Bug profond de la
-// lib avec n'importe quelle police custom.
-//
-// Workaround retenu : les niyyahs en arabe sont translittérées en latin
-// directement en base (UPDATE orders SET niyyah = ...) AVANT impression.
-// La translit est lue par le cheikh, qui prononce de toute façon en arabe.
+import { ArabicText, hasArabic, type LabelFont } from "./arabic-text";
 
 // Une étiquette pleine page A4 (210×297mm) par commande.
 // Avant : 2 étiquettes / A4 en A5 chacune (à couper). On passe à 1 / page
@@ -113,10 +105,12 @@ interface LabelsPdfProps {
   logoUrl: string;
   year: number;
   hijriYear: number;
+  /** Requise dès qu'un nom contient de l'arabe. */
+  arabicFont: LabelFont | null;
 }
 
-// no-op — voir commentaire sur la police arabe en haut du fichier.
-function ensureArabicFont() {}
+// A4 paysage (842pt) moins les marges de la page.
+const MAX_TEXT_WIDTH = 780;
 
 function Label({
   combinedLabel,
@@ -127,7 +121,8 @@ function Label({
   positionInOrder,
   logoUrl,
   hijriYear,
-}: LabelItem & { logoUrl: string; hijriYear: number }) {
+  arabicFont,
+}: LabelItem & Pick<LabelsPdfProps, "logoUrl" | "hijriYear" | "arabicFont">) {
   const badge = intentionBadgeLabel(intention);
   return (
     <View style={styles.label}>
@@ -136,10 +131,23 @@ function Label({
       <Text style={styles.subtitle}>Aïd al-Adha {hijriYear}</Text>
       {badge && <Text style={styles.intentionBadge}>{badge}</Text>}
       <Text style={styles.niyyahLabel}>Niyyah</Text>
-      <Text style={styles.niyyah}>
-        {niyyah}
-      </Text>
-      <Text style={styles.name}>Commande : {fullName}</Text>
+      {arabicFont && hasArabic(niyyah) ? (
+        <View style={{ marginBottom: 22 }}>
+          <ArabicText text={niyyah} font={arabicFont} size={38} color="#2D6A4F" maxWidth={MAX_TEXT_WIDTH} />
+        </View>
+      ) : (
+        <Text style={styles.niyyah}>
+          {niyyah}
+        </Text>
+      )}
+      {arabicFont && hasArabic(fullName) ? (
+        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 22 }}>
+          <Text style={[styles.name, { marginBottom: 0 }]}>Commande : </Text>
+          <ArabicText text={fullName} font={arabicFont} size={16} color="#555555" maxWidth={MAX_TEXT_WIDTH - 100} />
+        </View>
+      ) : (
+        <Text style={styles.name}>Commande : {fullName}</Text>
+      )}
       {totalForOrder > 1 && (
         <Text style={[styles.name, { color: "#B8860B", fontWeight: "bold" }]}>
           Sacrifice {positionInOrder} / {totalForOrder}
@@ -154,9 +162,8 @@ export default function LabelsPdf({
   items,
   logoUrl,
   hijriYear,
+  arabicFont,
 }: LabelsPdfProps) {
-  ensureArabicFont();
-
   return (
     <Document>
       {items.map((item) => (
@@ -175,6 +182,7 @@ export default function LabelsPdf({
             positionInOrder={item.positionInOrder}
             logoUrl={logoUrl}
             hijriYear={hijriYear}
+            arabicFont={arabicFont}
           />
         </Page>
       ))}

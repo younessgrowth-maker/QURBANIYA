@@ -75,6 +75,20 @@ export function abandonedCartMessage(
   resumeUrl: string,
   locale?: string,
 ): string {
+  if (locale === "ar") {
+    return `السلام عليكم ${prenom} 🌙
+
+بدأت حجز أضحية عيد الأضحى على Qurbaniya، لكن الدفع لم يكتمل.
+
+العيد يوم ${aidLabel("ar", "long")} إن شاء الله. ما زالت هناك خراف متوفرة، لكن عددها محدود.
+
+👉 أكمل الدفع من هنا:
+${resumeUrl}
+
+لأي سؤال، أجب عن هذه الرسالة.
+
+— فريق Qurbaniya`;
+  }
   if (locale === "en") {
     return `Assalamu alaikum ${prenom} 🌙
 
@@ -110,6 +124,18 @@ export function videoDeliveryMessage(
   videoUrl: string,
   locale?: string,
 ): string {
+  if (locale === "ar") {
+    return `السلام عليكم ${prenom} 🌙
+
+عيد مبارك! فيديو أضحيتك باسم *${niyyah}* جاهز.
+
+👉 شاهده أو نزّله من هنا (الرابط صالح لمدة 90 يومًا):
+${videoUrl}
+
+تقبّل الله منك ومن عائلتك.
+
+— فريق Qurbaniya`;
+  }
   if (locale === "en") {
     return `Assalamu alaikum ${prenom} 🌙
 
@@ -143,6 +169,22 @@ export function videoDeliveryMessageMulti(
   videos: Array<{ niyyah: string; url: string }>,
   locale?: string,
 ): string {
+  if (locale === "ar") {
+    const list = videos
+      .map((v, i) => `🐑 الأضحية ${i + 1} — باسم *${v.niyyah}*\n👉 ${v.url}`)
+      .join("\n\n");
+    return `السلام عليكم ${prenom} 🌙
+
+عيد مبارك! فيديو أضاحيك جاهز (العدد: ${videos.length}).
+
+${list}
+
+الروابط صالحة لمدة 90 يومًا. نزّل مقاطع الفيديو للاحتفاظ بها.
+
+تقبّل الله منك ومن عائلتك.
+
+— فريق Qurbaniya`;
+  }
   if (locale === "en") {
     const list = videos
       .map((v, i) => `🐑 Sacrifice ${i + 1} — in the name of *${v.niyyah}*\n👉 ${v.url}`)

@@ -77,7 +77,7 @@ export default async function InventoryStatus({
             href={localePath("/commander", locale)}
             className="inline-flex items-center gap-1.5 text-white font-bold uppercase text-xs md:text-sm px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex-shrink-0 bg-urgency"
           >
-            {t("Liste d'attente")} <ArrowRight size={14} />
+            {t("Liste d'attente")} <ArrowRight size={14} className="rtl:rotate-180" />
           </Link>
         )}
       </div>
@@ -142,7 +142,7 @@ export default async function InventoryStatus({
             ctaBg
           )}
         >
-          {t("Réserver")} <ArrowRight size={14} />
+          {t("Réserver")} <ArrowRight size={14} className="rtl:rotate-180" />
         </Link>
       )}
     </div>

@@ -46,7 +46,7 @@ export default function Hero() {
           sizes="100vw"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/80 via-black/55 to-black/35 md:from-black/90 md:via-black/50 md:to-transparent"
+          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r rtl:md:bg-gradient-to-l from-black/80 via-black/55 to-black/35 md:from-black/90 md:via-black/50 md:to-transparent"
           aria-hidden="true"
         />
 
@@ -159,7 +159,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        <p className="absolute bottom-3 right-4 z-10 text-white/75 text-[11px]">
+        <p className="absolute bottom-3 end-4 z-10 text-white/75 text-[11px]">
           {t("Distribution de l'Aïd 2026, Madagascar")}
         </p>
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.5, repeat: Infinity }} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30">
