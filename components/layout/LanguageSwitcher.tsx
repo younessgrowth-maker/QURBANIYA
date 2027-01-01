@@ -40,7 +40,7 @@ export default function LanguageSwitcher() {
         aria-label={chooseLanguage}
         aria-expanded={open}
       >
-        <span className="text-xl leading-none" aria-hidden="true">
+        <span className="whitespace-nowrap text-xl leading-none" aria-hidden="true">
           {current.flag}
         </span>
         <span className="sr-only">{current.label}</span>
@@ -61,7 +61,7 @@ export default function LanguageSwitcher() {
                 className="flex items-center justify-between px-4 py-2 text-sm text-text-primary hover:bg-gold/5 hover:text-gold transition-colors"
               >
                 <span className="flex items-center gap-2.5">
-                  <span className="text-base leading-none" aria-hidden="true">
+                  <span className="whitespace-nowrap text-base leading-none" aria-hidden="true">
                     {cfg.flag}
                   </span>
                   <span dir={cfg.dir}>{cfg.label}</span>
