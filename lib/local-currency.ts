@@ -1,3 +1,4 @@
+import { PRICE_AMOUNT } from "@/lib/constants";
 import type { Locale } from "@/lib/i18n";
 
 // Équivalent indicatif du prix dans la monnaie du visiteur. Le prix de référence
@@ -81,4 +82,10 @@ export function localAmountLabel(euros: number, { currency, rate }: LocalRate, l
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(Math.round(amount / step) * step);
+}
+
+/** Prix d'un mouton dans une monnaie (pages pays en français), ou null sans taux du jour. */
+export async function priceInCurrency(currency: string): Promise<string | null> {
+  const rate = await getLocalRate(currency);
+  return rate && localAmountLabel(PRICE_AMOUNT, rate, "fr");
 }

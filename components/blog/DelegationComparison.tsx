@@ -1,11 +1,11 @@
 import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
 import { PRICE_AMOUNT } from "@/lib/constants";
 
-const rows = (localPrice: string): { label: string; local: string; delegated: string }[] => [
+const rows = (localPrice: string, equivalent?: string | null): { label: string; local: string; delegated: string }[] => [
   {
     label: "Prix",
     local: localPrice,
-    delegated: `${PRICE_AMOUNT} € tout compris`,
+    delegated: `${PRICE_AMOUNT} € tout compris${equivalent ? ` (environ ${equivalent})` : ""}`,
   },
   {
     label: "Viande",
@@ -30,9 +30,12 @@ const FRENCH_PRICE = `${MARKET_PRICE_RANGE} l'animal entier, relevés pour l'Aï
 export default function DelegationComparison({
   country = "en France",
   localPrice = FRENCH_PRICE,
+  equivalent,
 }: {
   country?: string;
   localPrice?: string;
+  /** Notre prix dans la monnaie du pays, hors zone euro. */
+  equivalent?: string | null;
 }) {
   const cell = "py-3 px-2 sm:px-3 align-top";
   return (
@@ -45,7 +48,7 @@ export default function DelegationComparison({
         </tr>
       </thead>
       <tbody className="text-text-muted">
-        {rows(localPrice).map((row) => (
+        {rows(localPrice, equivalent).map((row) => (
           <tr key={row.label} className="border-b border-gray-100 last:border-0">
             <th scope="row" className={`${cell} text-left font-bold text-text-primary`}>{row.label}</th>
             <td className={cell}>{row.local}</td>
