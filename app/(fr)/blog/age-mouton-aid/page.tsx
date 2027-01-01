@@ -12,8 +12,8 @@ import GuidePage, {
 import { AID_YEAR } from "@/lib/constants";
 import { FIQH_SOURCES as S } from "@/lib/fiqh-sources";
 
-// Page permanente, en français seulement. Contenu religieux : toute modification
-// de fond est à faire relire avant publication.
+// Page permanente. Contenu religieux : vérifier chaque affirmation dans la
+// source citée avant publication.
 const guide: GuideMeta = {
   slug: "age-mouton-aid",
   title: "Âge du mouton de l'Aïd : 6 mois ou 1 an ?",

@@ -12,8 +12,8 @@ import GuidePage, {
 import { AID_YEAR, aidDateFr } from "@/lib/constants";
 import { FIQH_SOURCES as S } from "@/lib/fiqh-sources";
 
-// Page permanente, en français seulement. Contenu religieux : toute modification
-// de fond est à faire relire avant publication.
+// Page permanente. Contenu religieux : vérifier chaque affirmation dans la
+// source citée avant publication.
 const guide: GuideMeta = {
   slug: "cheveux-ongles-aid",
   title: `Cheveux et ongles avant l'Aïd ${AID_YEAR} : que faire ?`,

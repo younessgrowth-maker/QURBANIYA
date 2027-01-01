@@ -12,8 +12,8 @@ import GuidePage, {
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { FIQH_SOURCES as S } from "@/lib/fiqh-sources";
 
-// Page permanente, en français seulement. Contenu religieux : toute modification
-// de fond est à faire relire avant publication.
+// Page permanente. Contenu religieux : vérifier chaque affirmation dans la
+// source citée avant publication.
 const guide: GuideMeta = {
   slug: "sacrifice-aid-etranger",
   title: "Sacrifice de l'Aïd à l'étranger : est-ce permis ?",
