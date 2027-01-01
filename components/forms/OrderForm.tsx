@@ -174,6 +174,7 @@ export default function OrderForm({
       sacrifices: [{ niyyah: "", intention: "pour_moi" }],
       is_gift: false,
       notify_recipient: false,
+      whatsapp_consent: false,
       referred_by_code: "",
     },
     mode: "onSubmit",
@@ -480,7 +481,7 @@ export default function OrderForm({
               placeholder={t("votre@email.com")}
             />
           </Field>
-          <Field label={t("Téléphone")} error={errors.telephone?.message} hint={t("De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible")} htmlFor="form-telephone">
+          <Field label={t("Téléphone")} error={errors.telephone?.message} hint={t("Pour vous joindre si besoin au sujet de votre commande")} htmlFor="form-telephone">
             <input
               {...register("telephone")}
               id="form-telephone"
@@ -491,6 +492,19 @@ export default function OrderForm({
               placeholder={t("+33 6 12 34 56 78")}
             />
           </Field>
+          <label className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-3.5 cursor-pointer">
+            <input
+              type="checkbox"
+              {...register("whatsapp_consent")}
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
+            />
+            <span className="text-sm text-text-primary leading-relaxed">
+              {t("Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible")}
+              <span className="block text-text-muted-light text-xs mt-0.5">
+                {t("Facultatif. Uniquement pour cette commande, jamais de publicité.")}
+              </span>
+            </span>
+          </label>
         </div>
       </div>
 

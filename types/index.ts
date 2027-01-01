@@ -50,6 +50,8 @@ export interface Order {
   whatsapp_broadcast_sent_at: string | null;
   /** Langue de la commande (migration 0034), donc de ses emails. */
   locale?: string;
+  /** Accord du client pour recevoir aussi ses vidéos sur WhatsApp (migration 0035). */
+  whatsapp_consent?: boolean;
   // Provenance de la commande (migration 0032)
   traffic_source: string | null;
   traffic_campaign: string | null;

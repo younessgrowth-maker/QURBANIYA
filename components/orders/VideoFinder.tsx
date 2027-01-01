@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, Video, Download, AlertCircle, MessageCircle } from "lucide-react";
 import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
@@ -23,16 +23,14 @@ export default function VideoFinder() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<LookupResult | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (loading) return;
+  const search = useCallback(async (query: { code: string } | { email: string; reference: string }) => {
     setLoading(true);
     setResult(null);
     try {
       const res = await fetch("/api/orders/video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, reference, locale }),
+        body: JSON.stringify({ ...query, locale }),
       });
       const data = (await res.json()) as LookupResult;
       setResult(data);
@@ -44,6 +42,25 @@ export default function VideoFinder() {
     } finally {
       setLoading(false);
     }
+  }, [locale, t]);
+
+  // Lien personnel reçu sur WhatsApp (lib/video-link.ts). Le code est retiré de
+  // l'adresse : il ne doit pas rester dans l'historique ni dans les statistiques.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get("v");
+    if (!code) return;
+    const timer = setTimeout(() => {
+      url.searchParams.delete("v");
+      window.history.replaceState(window.history.state, "", url);
+      void search({ code });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!loading) void search({ email, reference });
   }
 
   return (

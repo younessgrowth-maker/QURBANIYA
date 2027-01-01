@@ -342,14 +342,18 @@ export async function POST(req: NextRequest) {
       traffic_source: cleanSourceValue(body?.traffic?.source),
       traffic_campaign: cleanSourceValue(body?.traffic?.campaign),
     };
-    // La langue n'est écrite que si elle n'est pas celle par défaut. Colonne
-    // absente (migration 0034 pas encore appliquée, PGRST204) : la commande
-    // passe quand même, ses emails partiront en français.
+    // Langue et accord WhatsApp ne sont écrits que s'ils diffèrent de la valeur
+    // par défaut. Colonne absente (migration 0034 ou 0035 pas encore appliquée,
+    // PGRST204) : la commande passe quand même, sans eux.
+    const extras = {
+      ...(locale === "fr" ? {} : { locale }),
+      ...(data.whatsapp_consent ? { whatsapp_consent: true } : {}),
+    };
     let { error: insertError } = await supabase
       .from("orders")
-      .insert(locale === "fr" ? row : { ...row, locale });
-    if (insertError?.code === "PGRST204" && locale !== "fr") {
-      console.error("orders.locale missing, order saved without it:", insertError.message);
+      .insert({ ...row, ...extras });
+    if (insertError?.code === "PGRST204" && Object.keys(extras).length > 0) {
+      console.error("orders column missing, order saved without it:", insertError.message);
       ({ error: insertError } = await supabase.from("orders").insert(row));
     }
 

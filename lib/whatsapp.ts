@@ -14,11 +14,11 @@ const WHAPI_BASE = "https://gate.whapi.cloud";
 /**
  * Normalise un numéro de téléphone au format international sans préfixe.
  * Exemples :
- *  - "+33614168415"     → "33614168415"
- *  - "0699635266"       → "33699635266"  (assume FR si 10 chiffres avec 0)
- *  - "0033627933085"    → "33627933085"
+ *  - "+33612345678"     → "33612345678"
+ *  - "0612345678"       → "33612345678"  (assume FR si 10 chiffres avec 0)
+ *  - "0033612345678"    → "33612345678"
  *  - "+32484825861"     → "32484825861"  (Belgique)
- *  - "33784102379"      → "33784102379"  (déjà bon)
+ *  - "33612345678"      → "33612345678"  (déjà au bon format)
  * Retourne null si invalide.
  */
 export function normalizePhone(raw: string | null | undefined): string | null {

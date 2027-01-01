@@ -300,8 +300,12 @@ export const EN = {
   "Ben Ali": "Ben Ali",
   "Votre vidéo sera envoyée à cette adresse": "We will send your video to this address",
   "votre@email.com": "you@email.com",
-  "De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible":
-    "With country code, ideally a WhatsApp number: we also send the video there when possible",
+  "Pour vous joindre si besoin au sujet de votre commande":
+    "In case we need to reach you about your order",
+  "Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible":
+    "Also send me my video on WhatsApp, to this number, if possible",
+  "Facultatif. Uniquement pour cette commande, jamais de publicité.":
+    "Optional. For this order only, never for advertising.",
   "+33 6 12 34 56 78": "+44 7700 900123",
   "Nombre de sacrifices": "Number of sacrifices",
   "Chaque sacrifice a sa propre intention, son nom et sa vidéo.":

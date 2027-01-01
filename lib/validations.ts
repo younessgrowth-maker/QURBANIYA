@@ -64,6 +64,8 @@ export const orderSchema = z
       .optional()
       .or(z.literal("")),
     notify_recipient: z.boolean().optional(),
+    // Accord pour recevoir aussi les vidéos sur WhatsApp : jamais coché d'avance.
+    whatsapp_consent: z.boolean().optional(),
     recipient_email: z
       .string()
       .trim()

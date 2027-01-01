@@ -5,6 +5,7 @@ import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import { buildOrderSteps } from "@/lib/order-status";
 import { parseLocale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
+import { readVideoCode } from "@/lib/video-link";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
 import type { Translate } from "@/lib/translate";
 import type { Order } from "@/types";
@@ -70,17 +71,20 @@ export async function POST(req: NextRequest) {
       return RATE_LIMITED(t);
     }
 
+    // Lien personnel du message WhatsApp : code signé, sans saisie.
+    const codeOrderId = typeof body?.code === "string" ? readVideoCode(body.code) : null;
+
     const email = typeof body?.email === "string" ? body.email.trim() : "";
     const refHex = parseOrderReference(
       typeof body?.reference === "string" ? body.reference : ""
     );
 
     // Email plausible + référence exploitable. Sinon réponse générique.
-    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !refHex) {
+    if (!codeOrderId && (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !refHex)) {
       return NOT_FOUND(t);
     }
 
-    if (await isRateLimited(`video:email:${email}`, MAX_PER_EMAIL, WINDOW_EMAIL_MS)) {
+    if (!codeOrderId && (await isRateLimited(`video:email:${email}`, MAX_PER_EMAIL, WINDOW_EMAIL_MS))) {
       return RATE_LIMITED(t);
     }
 
@@ -89,10 +93,10 @@ export async function POST(req: NextRequest) {
     // Toutes les commandes de cet email (en pratique 1-3). On matche le préfixe
     // uuid en JS plutôt qu'en SQL (PostgREST ne filtre pas un préfixe de uuid
     // proprement) — le volume par email est négligeable.
-    const { data: rows, error } = await supabase
-      .from("orders")
-      .select("*")
-      .ilike("email", escapeLike(email));
+    const query = supabase.from("orders").select("*");
+    const { data: rows, error } = await (codeOrderId
+      ? query.eq("id", codeOrderId)
+      : query.ilike("email", escapeLike(email)));
 
     if (error) {
       console.error("Video lookup query failed:", error.code, error.message);
@@ -103,6 +107,8 @@ export async function POST(req: NextRequest) {
     }
 
     const order = (rows as Order[] | null)?.find((o) => {
+      if (codeOrderId) return true;
+      if (!refHex) return false;
       if (refHex.length < 8 && (o.season ?? 2026) > LEGACY_SHORT_REF_LAST_SEASON) {
         return false;
       }

@@ -106,7 +106,7 @@ export default function ReferralLookup() {
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Ex : warda, lindabouz@hotmail.fr, 0784102379"
+            placeholder="Ex : fatima, prenom@exemple.fr, 0612345678"
             className="w-full h-9 pl-8 pr-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-gold"
           />
         </div>
