@@ -113,6 +113,10 @@ export default function ReserverMoutonAidPage() {
           ))}
           .
         </p>
+        <p className={guideP}>
+          Vous vivez en Belgique ? Les règles y changent selon la région :{" "}
+          <Link href="/mouton-aid-belgique" className="text-gold underline underline-offset-2">voir Bruxelles, la Wallonie et la Flandre</Link>.
+        </p>
       </section>
 
       <section>

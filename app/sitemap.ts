@@ -62,8 +62,8 @@ function entries(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  // ─── Landing pages villes ──────────────────────────────────────────────
-  const cityEntries = CITY_SLUGS.map((slug) => ({
+  // ─── Landing pages villes et pays ──────────────────────────────────────────────
+  const cityEntries = [...CITY_SLUGS, "belgique"].map((slug) => ({
     url: `${baseUrl}/mouton-aid-${slug}`,
     changeFrequency: "weekly" as const,
     priority: 0.85,

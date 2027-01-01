@@ -41,10 +41,10 @@ export function cityMetadata(city: City): Metadata {
   };
 }
 
-type CityFaq = { q: string; a: string; link?: { label: string; href: string } };
+export type LandingFaq = { q: string; a: string; link?: { label: string; href: string } };
 
 // Source unique : la FAQ affichée et les données structurées sont identiques.
-function cityFaqs(city: City): CityFaq[] {
+function cityFaqs(city: City): LandingFaq[] {
   return [
     {
       q: `Vais-je recevoir la viande ${city.at} ?`,
@@ -115,11 +115,51 @@ const h2 = "text-2xl font-bold text-text-primary mb-4";
 const p = "text-text-muted leading-relaxed";
 const link = "text-gold hover:underline";
 
+/** Étapes de commande (pages villes et pays). */
+export function OrderSteps() {
+  return (
+    <ol className="space-y-4 font-inter">
+      {STEPS.map(({ title, text }, i) => (
+        <li key={title} className="flex gap-4">
+          <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gold/15 text-gold text-sm font-bold flex items-center justify-center">
+            {i + 1}
+          </span>
+          <div>
+            <p className="font-bold text-text-primary text-sm mb-1">{title}</p>
+            <p className="text-text-muted text-sm leading-relaxed">{text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function FaqList({ faqs }: { faqs: LandingFaq[] }) {
+  return (
+    <div className="space-y-4">
+      {faqs.map((faq) => (
+        <details key={faq.q} className="group bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+          <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
+            {faq.q}
+            <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p className="mt-3 text-text-muted leading-relaxed text-sm">{faq.a}</p>
+          {faq.link && (
+            <Link href={faq.link.href} className={`${link} mt-2 inline-block text-sm`}>
+              {faq.link.label}
+            </Link>
+          )}
+        </details>
+      ))}
+    </div>
+  );
+}
+
 export default function CityLanding({ city }: { city: City }) {
   const faqs = cityFaqs(city);
   return (
     <>
-      <CityFaqJsonLd faqs={faqs} />
+      <LandingFaqJsonLd faqs={faqs} />
       <CityServiceJsonLd city={city} />
       <BreadcrumbJsonLd
         items={[
@@ -221,19 +261,7 @@ export default function CityLanding({ city }: { city: City }) {
 
           <section className="mb-12 max-w-3xl mx-auto">
             <h2 className="text-2xl font-bold text-text-primary mb-6">Comment se passe la commande ?</h2>
-            <ol className="space-y-4 font-inter">
-              {STEPS.map(({ title, text }, i) => (
-                <li key={title} className="flex gap-4">
-                  <span className="flex-shrink-0 w-8 h-8 rounded-full bg-gold/15 text-gold text-sm font-bold flex items-center justify-center">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="font-bold text-text-primary text-sm mb-1">{title}</p>
-                    <p className="text-text-muted text-sm leading-relaxed">{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <OrderSteps />
           </section>
 
           <div className="mb-12 max-w-3xl mx-auto">
@@ -242,22 +270,7 @@ export default function CityLanding({ city }: { city: City }) {
 
           <section className="mb-12 max-w-3xl mx-auto">
             <h2 className="text-2xl font-bold text-text-primary mb-6 text-center">Questions fréquentes</h2>
-            <div className="space-y-4">
-              {faqs.map((faq) => (
-                <details key={faq.q} className="group bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
-                  <summary className="font-bold text-text-primary cursor-pointer list-none flex items-center justify-between gap-3 text-sm">
-                    {faq.q}
-                    <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
-                  </summary>
-                  <p className="mt-3 text-text-muted leading-relaxed text-sm">{faq.a}</p>
-                  {faq.link && (
-                    <Link href={faq.link.href} className={`${link} mt-2 inline-block text-sm`}>
-                      {faq.link.label}
-                    </Link>
-                  )}
-                </details>
-              ))}
-            </div>
+            <FaqList faqs={faqs} />
           </section>
 
           <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10 max-w-3xl mx-auto">
@@ -278,11 +291,11 @@ export default function CityLanding({ city }: { city: City }) {
   );
 }
 
-function JsonLd({ schema }: { schema: object }) {
+export function JsonLd({ schema }: { schema: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
 }
 
-function CityFaqJsonLd({ faqs }: { faqs: CityFaq[] }) {
+export function LandingFaqJsonLd({ faqs }: { faqs: LandingFaq[] }) {
   return (
     <JsonLd
       schema={{
