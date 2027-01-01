@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useUi } from "@/components/providers/LocaleProvider";
 import { useInventory } from "@/components/providers/InventoryProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { hasFullJourney } from "@/lib/i18n";
 
 export default function BlogStickyCta() {
   const { isWaitlist, waitlistYear } = useInventory();
   const { sticky } = useUi();
   const locale = useLocale();
+  const path = usePath();
   return (
     <div
       className="fixed left-0 right-0 z-40 md:hidden"
@@ -18,7 +20,7 @@ export default function BlogStickyCta() {
       aria-label={`${sticky.eid} ${isWaitlist ? waitlistYear : AID_YEAR}`}
     >
       <Link
-        href={isWaitlist && locale !== "fr" ? `/${locale}#reserver` : "/commander"}
+        href={isWaitlist && !hasFullJourney(locale) ? `/${locale}#reserver` : path("/commander")}
         className="flex items-center justify-between gap-2 px-4 py-2.5 bg-primary text-white shadow-md active:bg-primary-dark transition-colors"
       >
         <span className="flex items-center gap-2 text-sm font-medium">

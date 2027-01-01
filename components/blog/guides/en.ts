@@ -1,30 +1,15 @@
 import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { eidDates, SRC, SUNSETS, UPDATED } from "./shared";
-import type { Guide, Landing } from "./types";
+import type { Guide, LandingMeta } from "./types";
 
 const ABROAD =
   "Scholars differ on having the sacrifice done in another country: some accept it, especially where the need is greater, others advise sacrificing where you live. If in doubt, ask your imam.";
 
-export function landing(): Landing {
-  const d = eidDates("en-GB");
+/** L'accueil anglais est l'accueil complet (components/sections/HomeSections). */
+export function landing(): LandingMeta {
   return {
-    title: `Online Qurbani from France for Eid al-Adha ${AID_YEAR}`,
+    title: `Online Qurbani for Eid al-Adha ${AID_YEAR}, with a Video in Your Name`,
     description: `Have your Eid al-Adha ${AID_YEAR} sacrifice done in your name in Madagascar: €${PRICE_AMOUNT} all included, a video with your name, meat given to families in need.`,
-    h1: [`Eid al-Adha ${AID_YEAR}:`, "your qurbani, done in your name"],
-    intro: `You live in France and cannot do the sacrifice yourself? We have it done for you in Madagascar. You receive a video with your name, and the meat goes to families in need. Eid is expected on **${d.eidLong}**, date to be confirmed.`,
-    points: [
-      { title: "A sacrifice in your name", text: "A qualified sheikh performs it according to the Sunnah, and says the name you gave us." },
-      { title: "A video as proof", text: "We film each sacrifice separately and send you the video by email. We aim for Eid day, and at the latest within the three days that follow." },
-      { title: "Meat for families in need", text: "All the meat is distributed in Madagascar. You do not receive any yourself." },
-      { title: `One price: €${PRICE_AMOUNT}`, text: "It covers the sheep, the sacrifice, the video and the distribution. You pay by card through Stripe." },
-    ],
-    faqTitle: "Frequently asked questions",
-    faq: [
-      { q: `When is Eid al-Adha ${AID_YEAR}?`, a: `It is expected on ${d.eidLong} (10 Dhul Hijjah ${AID_HIJRI_YEAR}). The date will be confirmed about ten days before, and may move by one day.` },
-      { q: "Can I have someone else do my sacrifice?", a: `Yes, the four Sunni schools allow you to delegate it. ${ABROAD}` },
-      { q: "Can I cancel?", a: "Yes. You get a full refund as long as the sacrifice has not been done." },
-      { q: "Is the order page in English?", a: "Not yet. The order page and our emails are in French." },
-    ],
     blogTitle: "Eid al-Adha guides",
     blogDescription: "Dates, prices in France, the day of Arafah and how to delegate your sacrifice. Short pages, with sources.",
   };

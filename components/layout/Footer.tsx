@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ChevronDown, Mail, CreditCard, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useUi } from "@/components/providers/LocaleProvider";
 import { LOCALE_CONFIG } from "@/lib/i18n";
 
 function FooterAccordion({ title, children }: { title: string; children: React.ReactNode }) {
@@ -32,10 +32,11 @@ function FooterAccordion({ title, children }: { title: string; children: React.R
 export default function Footer() {
   const locale = useLocale();
   const ui = useUi();
+  const path = usePath();
   const homeHref = LOCALE_CONFIG[locale].baseUrl || "/";
   const links = [
-    { label: ui.footer.order, href: "/commander" },
-    { label: ui.account, href: "/mes-commandes" },
+    { label: ui.footer.order, href: path("/commander") },
+    { label: ui.account, href: ui.accountHref },
     ...(locale === "fr" ? [{ label: "Qui sommes-nous", href: "/qui-sommes-nous" }] : []),
     { label: "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
     { label: ui.footer.blog, href: locale === "fr" ? "/blog" : `${homeHref}/blog` },

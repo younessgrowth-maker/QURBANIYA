@@ -94,7 +94,7 @@ async function relanceOne(
   const phone = normalizePhone(order.telephone);
   if (phone) {
     try {
-      const body = abandonedCartMessage(order.prenom, resumeUrl);
+      const body = abandonedCartMessage(order.prenom, resumeUrl, order.locale);
       await sendWhatsAppText({ to: phone, body });
       result.wa_sent = true;
     } catch (e) {

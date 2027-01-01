@@ -4,8 +4,9 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, AlertTriangle } from "lucide-react";
-import { AID_DATE, getUrgencyMessage } from "@/lib/constants";
+import { AID_DATE } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 import { getStockStatus } from "@/lib/stock";
 
 // Bannière d'urgence haute conversion. Combine 3 leviers réels :
@@ -37,6 +38,9 @@ function computeTimeLeft(target: Date): {
 
 export default function StickyTopBar() {
   const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
+  const t = useT();
+  const path = usePath();
+  const upcomingMessage = useUrgency(true).short;
   const [visible, setVisible] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(AID_DATE));
@@ -88,9 +92,9 @@ export default function StickyTopBar() {
   const countdownDisplay =
     timeLeft.totalHours < 24
       ? `${timeLeft.totalHours}h${String(timeLeft.minutes).padStart(2, "0")}`
-      : `${timeLeft.days}j ${timeLeft.hours}h`;
+      : t("{days}j {hours}h", { days: timeLeft.days, hours: timeLeft.hours });
 
-  const countdownLabel = timeLeft.days === 0 ? "AUJOURD'HUI" : "Avant l'Aïd";
+  const countdownLabel = timeLeft.days === 0 ? t("AUJOURD'HUI") : t("Avant l'Aïd");
 
   return (
     <AnimatePresence>
@@ -151,17 +155,17 @@ export default function StickyTopBar() {
                   )}
                   <span className="text-xs md:text-sm font-bold leading-tight truncate">
                     {isUpcoming ? (
-                      <>{getUrgencyMessage(undefined, true).short}</>
+                      <>{upcomingMessage}</>
                     ) : isWaitlist ? (
                       <>
-                        Stock épuisé
+                        {t("Stock épuisé")}
                         <span className="opacity-80 font-normal hidden md:inline">
                           {" "}
-                          · Liste d&apos;attente {waitlistYear}
+                          · {t("Liste d'attente {year}", { year: waitlistYear })}
                         </span>
                       </>
                     ) : (
-                      <>{stock.label ?? "Réservations ouvertes"}</>
+                      <>{t(stock.label ?? "Réservations ouvertes")}</>
                     )}
                   </span>
                 </div>
@@ -190,10 +194,10 @@ export default function StickyTopBar() {
             {/* Quand sold-out, le CTA bascule vers la liste d'attente
                 pour rester cohérent avec le Hero et le SoldOutPanel. */}
             <Link
-              href="/commander"
+              href={path("/commander")}
               className={`flex-shrink-0 bg-white ${isUpcoming ? "text-primary" : "text-urgency"} font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap`}
             >
-              {isWaitlist ? "Liste d'attente" : "Réserver"}
+              {isWaitlist ? t("Liste d'attente") : t("Réserver")}
               <span className="ml-1" aria-hidden>
                 →
               </span>
@@ -202,7 +206,7 @@ export default function StickyTopBar() {
             <button
               onClick={() => setDismissed(true)}
               className="flex-shrink-0 p-1 -m-1 text-white/60 hover:text-white transition-colors"
-              aria-label="Fermer"
+              aria-label={t("Fermer")}
             >
               <X size={14} />
             </button>

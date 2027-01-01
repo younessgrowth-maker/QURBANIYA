@@ -1,4 +1,5 @@
 import { AID_DATE_LONG } from "@/lib/constants";
+import { aidLabel } from "@/lib/locale-dates";
 // ─── Helpers WhatsApp via Whapi.cloud ────────────────────────────────
 // Whapi expose une API REST simple : POST /messages/text avec un token
 // Bearer. Le compte WhatsApp utilisé est celui connecté côté Whapi via
@@ -69,7 +70,25 @@ export async function sendWhatsAppText({ to, body }: SendOptions): Promise<{ id:
 }
 
 /** Template du message de relance panier abandonné (WhatsApp court). */
-export function abandonedCartMessage(prenom: string, resumeUrl: string): string {
+export function abandonedCartMessage(
+  prenom: string,
+  resumeUrl: string,
+  locale?: string,
+): string {
+  if (locale === "en") {
+    return `Assalamu alaikum ${prenom} 🌙
+
+You started an order for an Eid al-Adha qurbani on Qurbaniya, but the payment was not completed.
+
+Eid is on ${aidLabel("en", "long")}, in sha Allah. There are still sheep available, but their number is limited.
+
+👉 Go back to your payment:
+${resumeUrl}
+
+If you have any questions, reply to this message.
+
+— The Qurbaniya team`;
+  }
   return `Salam ${prenom} 🌙
 
 Vous avez commencé une commande pour le sacrifice de l'Aïd al-Adha sur Qurbaniya mais le paiement n'a pas été finalisé.
@@ -89,7 +108,21 @@ export function videoDeliveryMessage(
   prenom: string,
   niyyah: string,
   videoUrl: string,
+  locale?: string,
 ): string {
+  if (locale === "en") {
+    return `Assalamu alaikum ${prenom} 🌙
+
+Eid Mubarak! The video of your sacrifice in the name of *${niyyah}* is ready.
+
+👉 Watch or download it here (link valid for 90 days):
+${videoUrl}
+
+May Allah accept from you and your family.
+Taqabbal Allahu minna wa minkum.
+
+— The Qurbaniya team`;
+  }
   return `Salam ${prenom} 🌙
 
 Aïd Moubarak ! La vidéo nominative de votre sacrifice au nom de *${niyyah}* est prête.
@@ -108,7 +141,25 @@ Taqabbal Allahou minna wa minkoum.
 export function videoDeliveryMessageMulti(
   prenom: string,
   videos: Array<{ niyyah: string; url: string }>,
+  locale?: string,
 ): string {
+  if (locale === "en") {
+    const list = videos
+      .map((v, i) => `🐑 Sacrifice ${i + 1} — in the name of *${v.niyyah}*\n👉 ${v.url}`)
+      .join("\n\n");
+    return `Assalamu alaikum ${prenom} 🌙
+
+Eid Mubarak! The ${videos.length} videos of your sacrifices are ready.
+
+${list}
+
+These links are valid for 90 days. Download the videos to keep them.
+
+May Allah accept from you and your family.
+Taqabbal Allahu minna wa minkum.
+
+— The Qurbaniya team`;
+  }
   const lines = videos
     .map(
       (v, i) =>

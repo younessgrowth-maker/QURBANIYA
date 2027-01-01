@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CITY_SLUGS } from "@/lib/cities";
-import { BLOG_ARTICLES_I18N, BLOG_PUBLISHED, LOCALES, LOCALE_CONFIG } from "@/lib/i18n";
+import { BLOG_ARTICLES_I18N, BLOG_PUBLISHED, hasFullJourney, LOCALES, LOCALE_CONFIG, localePath } from "@/lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://qurbaniya.fr";
@@ -39,6 +39,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
+  // ─── Pages de commande traduites ───────────────────────────────────────
+  const localeOrderEntries = translatedLocales.filter(hasFullJourney).map((locale) => ({
+    url: `${baseUrl}${localePath("/commander", locale)}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
   // ─── Landing pages villes ──────────────────────────────────────────────
   const cityEntries = CITY_SLUGS.map((slug) => ({
     url: `${baseUrl}/mouton-aid-${slug}`,
@@ -61,6 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...blogFrEntries,
     ...blogTranslatedEntries,
     ...localeHomeEntries,
+    ...localeOrderEntries,
     ...cityEntries,
     {
       url: `${baseUrl}/faq`,

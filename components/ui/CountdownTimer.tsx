@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { AID_DATE } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { useT } from "@/components/providers/LocaleProvider";
 import { useIsClient } from "@/lib/use-is-client";
 
 // AID_DATE est désormais importée depuis lib/constants pour rester en sync
@@ -71,6 +72,7 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(getTimeLeft);
   const mounted = useIsClient();
   const { phase } = useInventory();
+  const t = useT();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -87,10 +89,11 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
     return (
       <div className={`flex items-center gap-2 text-sm font-inter ${className}`}>
         <span className="font-bold tabular-nums">
-          {timeLeft.days}j {String(timeLeft.hours).padStart(2, "0")}h{" "}
+          {timeLeft.days}
+          {t("j")} {String(timeLeft.hours).padStart(2, "0")}h{" "}
           {String(timeLeft.minutes).padStart(2, "0")}m
         </span>
-        <span className="opacity-70">avant l&apos;Aïd</span>
+        <span className="opacity-70">{t("avant l'Aïd")}</span>
       </div>
     );
   }
@@ -101,9 +104,9 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
   return (
     <div className={`${className}`}>
       <div className="flex items-center gap-2 md:gap-3 justify-center md:justify-start">
-        <FlipDigit value={timeLeft.days} label="jours" />
+        <FlipDigit value={timeLeft.days} label={t("jours")} />
         <Separator />
-        <FlipDigit value={timeLeft.hours} label="heures" />
+        <FlipDigit value={timeLeft.hours} label={t("heures")} />
         <Separator />
         <FlipDigit value={timeLeft.minutes} label="min" />
         <Separator />
@@ -111,8 +114,8 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
       </div>
       <p className="text-white/40 text-xs md:text-sm font-inter mt-3 text-center md:text-left">
         {phase === "open"
-          ? "Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd"
-          : "Temps restant avant l'Aïd al-Adha"}
+          ? t("Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd")
+          : t("Temps restant avant l'Aïd al-Adha")}
       </p>
     </div>
   );

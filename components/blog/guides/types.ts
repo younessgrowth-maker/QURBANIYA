@@ -27,14 +27,19 @@ export interface Guide {
 }
 
 /** Accueil traduit d'une langue. */
-export interface Landing {
+/** Ce que toute langue fournit : métadonnées de l'accueil et index du blog. */
+export interface LandingMeta {
   title: string;
   description: string;
+  blogTitle: string;
+  blogDescription: string;
+}
+
+/** Accueil court, pour les langues dont le parcours n'est pas traduit en entier. */
+export interface Landing extends LandingMeta {
   h1: [string, string];
   intro: Inline;
   points: { title: string; text: Inline }[];
   faqTitle: string;
   faq: { q: string; a: string }[];
-  blogTitle: string;
-  blogDescription: string;
 }

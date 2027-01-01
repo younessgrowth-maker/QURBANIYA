@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import VideoFinder from "./VideoFinder";
+import VideoFinder from "@/components/orders/VideoFinder";
 import { AID_YEAR } from "@/lib/constants";
 
 export const metadata: Metadata = {

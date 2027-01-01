@@ -1,6 +1,7 @@
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getBookingPhase } from "@/lib/booking";
 import { CURRENT_YEAR, daysUntilAidParis } from "@/lib/constants";
+import { hasFullJourney, parseLocale, sourceLocale, type Locale } from "@/lib/i18n";
 import { getInventory } from "@/lib/supabase/queries";
 
 // Annonces de l'édition en cours, envoyées à la main depuis /admin/waitlist :
@@ -15,7 +16,7 @@ export type Audience = "waitlist" | "clients";
 export const ANNOUNCEMENT_KINDS = ["ouverture", "rappel-j30", "rappel-j10", "rappel-j3"] as const;
 export type AnnouncementKind = (typeof ANNOUNCEMENT_KINDS)[number];
 
-export type Recipient = { email: string; prenom: string };
+export type Recipient = { email: string; prenom: string; locale: Locale };
 
 /** Clé d'anti-doublon, reprise comme utm_campaign dans les liens de l'email. */
 export const campaignKey = (kind: AnnouncementKind) => `${kind}-${CURRENT_YEAR}`;
@@ -60,16 +61,16 @@ async function fetchAll<T>(
 const key = (email: string) => email.trim().toLowerCase();
 
 type AudienceData = {
-  waitlist: { email: string; prenom: string | null }[];
+  waitlist: { email: string; prenom: string | null; source: string | null }[];
   sends: { campaign: string; email: string }[];
   unsubscribed: Set<string>;
-  orders: { email: string; prenom: string; season: number; payment_status: string }[];
+  orders: { email: string; prenom: string; season: number; payment_status: string; locale: string }[];
 };
 
 async function loadAudienceData(supabase: Db): Promise<AudienceData> {
   const [waitlist, sends, unsubs, orders] = await Promise.all([
     fetchAll<AudienceData["waitlist"][number]>((from, to) =>
-      supabase.from("waitlist").select("email, prenom").order("created_at").order("id").range(from, to)
+      supabase.from("waitlist").select("email, prenom, source").order("created_at").order("id").range(from, to)
     ),
     fetchAll<AudienceData["sends"][number]>((from, to) =>
       supabase
@@ -86,7 +87,7 @@ async function loadAudienceData(supabase: Db): Promise<AudienceData> {
     fetchAll<AudienceData["orders"][number]>((from, to) =>
       supabase
         .from("orders")
-        .select("email, prenom, season, payment_status")
+        .select("email, prenom, season, payment_status, locale")
         .in("payment_status", ["paid", "refunded"])
         .order("created_at")
         .order("id")
@@ -118,7 +119,7 @@ function computeAudience(data: AudienceData, kind: AnnouncementKind, audience: A
     for (const w of data.waitlist) {
       const k = key(w.email);
       if (currentClients.has(k) || candidates.has(k)) continue;
-      candidates.set(k, { email: k, prenom: w.prenom ?? "" });
+      candidates.set(k, { email: k, prenom: w.prenom ?? "", locale: sourceLocale(w.source) });
     }
   } else {
     for (const o of data.orders) {
@@ -126,7 +127,8 @@ function computeAudience(data: AudienceData, kind: AnnouncementKind, audience: A
       const k = key(o.email);
       // Les inscrits de la liste d'attente sont servis par l'autre public.
       if (currentClients.has(k) || waitlistEmails.has(k)) continue;
-      candidates.set(k, { email: k, prenom: o.prenom });
+      const locale = parseLocale(o.locale);
+      candidates.set(k, { email: k, prenom: o.prenom, locale: hasFullJourney(locale) ? locale : "fr" });
     }
   }
 

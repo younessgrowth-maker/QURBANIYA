@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import WaitlistForm from "@/components/forms/WaitlistForm";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useUi } from "@/components/providers/LocaleProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { bookingStartLabel } from "@/lib/locale-dates";
 
@@ -19,6 +19,7 @@ export default function BookingCta({ source }: { source: string }) {
   const { isWaitlist, waitlistYear, phase } = useInventory();
   const locale = useLocale();
   const { cta } = useUi();
+  const path = usePath();
   return (
     <section
       id={BOOKING_CTA_ID}
@@ -34,7 +35,7 @@ export default function BookingCta({ source }: { source: string }) {
         <WaitlistForm source={source} year={waitlistYear} />
       ) : (
         <Link
-          href="/commander"
+          href={path("/commander")}
           className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
         >
           {cta.order} <ArrowRight size={14} className="rtl:rotate-180" />
@@ -48,8 +49,9 @@ export default function BookingCta({ source }: { source: string }) {
 export function BookingLink({ className }: { className?: string }) {
   const { isWaitlist, waitlistYear } = useInventory();
   const { cta, footer } = useUi();
+  const path = usePath();
   return (
-    <a href={isWaitlist ? `#${BOOKING_CTA_ID}` : "/commander"} className={className}>
+    <a href={isWaitlist ? `#${BOOKING_CTA_ID}` : path("/commander")} className={className}>
       {isWaitlist ? cta.notify(waitlistYear) : footer.order}{" "}
       <ArrowRight size={14} className="rtl:rotate-180" />
     </a>

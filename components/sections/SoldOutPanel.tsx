@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Package, CalendarClock, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 import ShareWithFriend from "@/components/ui/ShareWithFriend";
 import { whatsappUrl, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
@@ -29,6 +30,10 @@ interface Props {
 }
 
 export default function SoldOutPanel({ variant = "soldout" }: Props) {
+  const t = useT();
+  const locale = useLocale();
+  // « en_… » : la langue de l'inscrit se déduit de la source (lib/i18n, sourceLocale).
+  const source = locale === "fr" ? `commander_${variant}` : `${locale}_commander_${variant}`;
   const isSoldout = variant === "soldout";
   const isUpcoming = variant === "upcoming";
   const targetYear = isUpcoming ? AID_YEAR : NEXT_AID_YEAR;
@@ -49,13 +54,13 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
       prenom,
       email,
       telephone,
-      source: `commander_${variant}`,
+      source,
     });
     setSubmitting(false);
-    setError(message);
+    setError(t.loose(message ?? undefined) ?? null);
     if (!message) {
       setSubmitted(true);
-      track("lead_captured", { source: `commander_${variant}` });
+      track("lead_captured", { source });
     }
   }
 
@@ -65,34 +70,41 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         <CheckCircle2 className="text-emerald mx-auto mb-5" size={48} />
         <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-4">
           {!isSoldout
-            ? `Vous êtes inscrit(e) pour l’Aïd ${targetYear}`
-            : "Vous êtes sur la liste d’attente"}
+            ? t("Vous êtes inscrit(e) pour l’Aïd {year}", { year: targetYear })
+            : t("Vous êtes sur la liste d’attente")}
         </h2>
         {!isSoldout ? (
           <>
             <p className="text-text-muted leading-relaxed mb-2">
-              Nous vous écrivons <strong className="text-text-primary">dès que les réservations Aïd {targetYear} ouvriront</strong>, en priorité aux personnes inscrites.
+              {t.rich(
+                "Nous vous écrivons <b>dès que les réservations Aïd {year} ouvriront</b>, en priorité aux personnes inscrites.",
+                { b: (c) => <strong className="text-text-primary">{c}</strong> },
+                { year: targetYear }
+              )}
             </p>
             <p className="text-text-muted leading-relaxed mb-6">
-              D&apos;ici là, gardez un œil sur votre boîte mail. Aucune relance entre temps.
+              {t("D'ici là, gardez un œil sur votre boîte mail. Aucune relance entre temps.")}
             </p>
             <ShareWithFriend year={String(targetYear)} />
           </>
         ) : (
           <>
             <p className="text-text-muted leading-relaxed mb-2">
-              Nous vous écrivons par email <strong className="text-text-primary">dès qu&apos;une place se libère</strong>. Notre fournisseur peut débloquer du stock supplémentaire jusqu&apos;à la veille de l&apos;Aïd.
+              {t.rich(
+                "Nous vous écrivons par email <b>dès qu'une place se libère</b>. Notre fournisseur peut débloquer du stock supplémentaire jusqu'à la veille de l'Aïd.",
+                { b: (c) => <strong className="text-text-primary">{c}</strong> }
+              )}
             </p>
             <p className="text-text-muted leading-relaxed mb-6">
-              Pour augmenter vos chances, contactez-nous aussi sur WhatsApp — la priorité va aux personnes que nous avons en direct.
+              {t("Pour augmenter vos chances, contactez-nous aussi sur WhatsApp — la priorité va aux personnes que nous avons en direct.")}
             </p>
             <a
-              href={whatsappUrl(`Salam, je suis sur la liste d'attente Aïd ${AID_YEAR}, prévenez-moi en priorité si une place se libère 🙏`)}
+              href={whatsappUrl(t("Salam, je suis sur la liste d'attente Aïd {year}, prévenez-moi en priorité si une place se libère 🙏", { year: AID_YEAR }))}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-emerald hover:bg-emerald/90 text-white font-bold uppercase text-sm px-5 py-3 rounded-xl transition-colors font-inter"
             >
-              <MessageCircle size={16} /> Me prévenir sur WhatsApp
+              <MessageCircle size={16} /> {t("Me prévenir sur WhatsApp")}
             </a>
           </>
         )}
@@ -101,6 +113,9 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
   }
 
   const isClosed = variant === "closed";
+  const bold = {
+    b: (c: string) => <strong className="text-text-primary">{c}</strong>,
+  };
 
   return (
     <div className="max-w-2xl mx-auto bg-white border border-gray-100/80 rounded-card p-8 md:p-10 shadow-soft">
@@ -114,38 +129,27 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         )}
         <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2">
           {isUpcoming
-            ? `Soyez prévenu(e) de l’ouverture Aïd ${AID_YEAR}`
+            ? t("Soyez prévenu(e) de l’ouverture Aïd {year}", { year: AID_YEAR })
             : isClosed
-            ? `Les réservations Aïd ${AID_YEAR} sont closes`
-            : `Réservations complètes pour l’Aïd ${AID_YEAR}`}
+            ? t("Les réservations Aïd {year} sont closes", { year: AID_YEAR })
+            : t("Réservations complètes pour l’Aïd {year}", { year: AID_YEAR })}
         </h2>
         <p className="text-text-muted leading-relaxed">
-          {isUpcoming ? (
-            <>
-              Laissez-nous votre email : nous vous écrivons{" "}
-              <strong className="text-text-primary">dès l&apos;ouverture</strong>, avant
-              l&apos;annonce aux clients des éditions précédentes. L&apos;inscription est
-              gratuite et ne vous engage à rien.
-            </>
-          ) : isClosed ? (
-            <>
-              L&apos;Aïd al-Adha {AID_YEAR} est passé. Les commandes pour
-              l&apos;<strong className="text-text-primary">édition {NEXT_AID_YEAR}</strong>{" "}
-              ouvriront en début d&apos;année prochaine. Inscrivez-vous
-              ci-dessous pour être prévenu(e) en priorité dès l&apos;ouverture.
-            </>
-          ) : (
-            <>
-              Tous les moutons disponibles ont été réservés.{" "}
-              <strong className="text-text-primary">
-                Une place peut se libérer
-              </strong>{" "}
-              (annulation, stock supplémentaire débloqué par notre
-              fournisseur). Inscrivez-vous sur la liste d&apos;attente,
-              nous vous écrivons dès qu&apos;une réservation est de
-              nouveau possible.
-            </>
-          )}
+          {isUpcoming
+            ? t.rich(
+                "Laissez-nous votre email : nous vous écrivons <b>dès l'ouverture</b>, avant l'annonce aux clients des éditions précédentes. L'inscription est gratuite et ne vous engage à rien.",
+                bold
+              )
+            : isClosed
+            ? t.rich(
+                "L'Aïd al-Adha {year} est passé. Les commandes pour l'<b>édition {next}</b> ouvriront en début d'année prochaine. Inscrivez-vous ci-dessous pour être prévenu(e) en priorité dès l'ouverture.",
+                bold,
+                { year: AID_YEAR, next: NEXT_AID_YEAR }
+              )
+            : t.rich(
+                "Tous les moutons disponibles ont été réservés. <b>Une place peut se libérer</b> (annulation, stock supplémentaire débloqué par notre fournisseur). Inscrivez-vous sur la liste d'attente, nous vous écrivons dès qu'une réservation est de nouveau possible.",
+                bold
+              )}
         </p>
       </div>
 
@@ -153,7 +157,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-semibold text-text-primary mb-1.5">
-              Prénom
+              {t("Prénom")}
             </label>
             <input
               type="text"
@@ -175,7 +179,7 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
-              placeholder="vous@email.com"
+              placeholder={t("vous@email.com")}
               autoComplete="email"
               required
               disabled={submitting}
@@ -184,14 +188,14 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         </div>
         <div>
           <label className="block text-sm font-semibold text-text-primary mb-1.5">
-            Téléphone <span className="text-text-muted-light font-normal">{isSoldout ? "(optionnel — WhatsApp pour priorité)" : "(optionnel)"}</span>
+            {t("Téléphone")} <span className="text-text-muted-light font-normal">{isSoldout ? t("(optionnel — WhatsApp pour priorité)") : t("(optionnel)")}</span>
           </label>
           <input
             type="tel"
             value={telephone}
             onChange={(e) => setTelephone(e.target.value)}
             className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
-            placeholder="06 12 34 56 78"
+            placeholder={t("06 12 34 56 78")}
             autoComplete="tel"
             disabled={submitting}
           />
@@ -209,17 +213,17 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
           className="w-full bg-gold hover:bg-gold-light disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold uppercase text-sm py-3 rounded-xl transition-colors font-inter inline-flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 size={16} className="animate-spin" />}
-          {submitting ? "Inscription…" : "M'inscrire sur la liste d'attente"}
+          {submitting ? t("Inscription…") : t("M'inscrire sur la liste d'attente")}
         </button>
       </form>
 
       <div className="mt-6 pt-6 border-t border-gray-100 text-center">
         <p className="text-sm text-text-muted-light mb-3">
-          Une question ? Contactez-nous directement :
+          {t("Une question ? Contactez-nous directement :")}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            href={whatsappUrl(`Salam, je voudrais des nouvelles concernant la liste d'attente Aïd ${AID_YEAR}`)}
+            href={whatsappUrl(t("Salam, je voudrais des nouvelles concernant la liste d'attente Aïd {year}", { year: AID_YEAR }))}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 border-2 border-emerald text-emerald hover:bg-emerald/5 font-bold uppercase text-xs px-4 py-2 rounded-xl transition-colors font-inter"

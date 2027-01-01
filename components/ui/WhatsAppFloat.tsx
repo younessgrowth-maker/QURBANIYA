@@ -15,6 +15,7 @@ import { whatsappUrl } from "@/lib/constants";
 // (WhatsAppButton), placé au-dessus de la barre « Réserver » sur mobile.
 const PAGES_WITH_OWN_BUTTON = [
   "/",
+  "/en",
   "/impact",
   "/qui-sommes-nous",
   "/cgv",
@@ -31,6 +32,7 @@ export default function WhatsAppFloat() {
     PAGES_WITH_OWN_BUTTON.includes(pathname) ||
     pathname.startsWith("/admin") ||
     pathname.startsWith("/confirmation") ||
+    pathname.startsWith("/en/confirmation") ||
     pathname.startsWith("/auth")
   ) {
     return null;

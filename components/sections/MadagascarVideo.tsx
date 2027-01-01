@@ -4,9 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Play, MapPin } from "lucide-react";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 
 export default function MadagascarVideo() {
   const [playing, setPlaying] = useState(false);
+  const t = useT();
+  const locale = useLocale();
 
   return (
     <section className="bg-bg-secondary section-padding" id="madagascar">
@@ -19,18 +22,19 @@ export default function MadagascarVideo() {
           className="text-center mb-8 md:mb-10"
         >
           <span className="text-gold text-xs font-bold uppercase tracking-[0.2em] mb-3 block">
-            Preuve terrain
+            {t("Preuve terrain")}
           </span>
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-black uppercase text-text-primary leading-tight mb-4">
-            🐑 Nos moutons, <span className="text-gold">à Madagascar</span>
+            🐑 {t("Nos moutons,")} <span className="text-gold">{t("à Madagascar")}</span>
           </h2>
           <p className="text-text-muted leading-relaxed max-w-2xl mx-auto text-base md:text-lg">
-            Notre collaborateur sur place, au milieu du troupeau préparé pour l&apos;Aïd 2026. Chaque
-            animal est nominatif — votre commande = votre mouton.
+            {t(
+              "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque animal est nominatif — votre commande = votre mouton."
+            )}
           </p>
           <p className="text-text-muted-light text-sm mt-3 flex items-center justify-center gap-1.5">
             <MapPin size={14} className="text-gold" />
-            Tananarive, Madagascar
+            {t("Tananarive, Madagascar")}
           </p>
         </motion.header>
 
@@ -46,12 +50,12 @@ export default function MadagascarVideo() {
               type="button"
               onClick={() => setPlaying(true)}
               className="absolute inset-0 group cursor-pointer"
-              aria-label="Lancer la vidéo : nos moutons à Madagascar"
+              aria-label={t("Lancer la vidéo : nos moutons à Madagascar")}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/videos/madagascar-poster.jpg"
-                alt="Notre collaborateur au milieu du troupeau de moutons à Madagascar"
+                alt={t("Notre collaborateur au milieu du troupeau de moutons à Madagascar")}
                 className="absolute inset-0 w-full h-full object-cover"
                 loading="lazy"
               />
@@ -66,7 +70,7 @@ export default function MadagascarVideo() {
                 </div>
               </div>
               <div className="absolute bottom-4 left-4 right-4 text-white text-sm md:text-base font-medium drop-shadow-lg pointer-events-none">
-                🎥 Vidéo prise sur place — durée 55 secondes
+                🎥 {t("Vidéo prise sur place — durée 55 secondes")}
               </div>
             </button>
           ) : (
@@ -80,11 +84,14 @@ export default function MadagascarVideo() {
             />
           )}
         </motion.div>
-        <p className="text-center mt-5">
-          <Link href="/impact" className="text-gold-dark font-semibold hover:underline">
-            Voir la distribution de la viande aux familles
-          </Link>
-        </p>
+        {/* /impact n'existe qu'en français. */}
+        {locale === "fr" && (
+          <p className="text-center mt-5">
+            <Link href="/impact" className="text-gold-dark font-semibold hover:underline">
+              Voir la distribution de la viande aux familles
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   );

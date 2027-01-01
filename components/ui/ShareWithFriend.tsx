@@ -2,6 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { hasFullJourney, localePath } from "@/lib/i18n";
 import { track } from "@/lib/track";
 
 /**
@@ -12,7 +13,7 @@ import { track } from "@/lib/track";
 export default function ShareWithFriend({ year, onDark = false }: { year: string; onDark?: boolean }) {
   const locale = useLocale();
   const { share } = useUi();
-  const path = locale === "fr" ? "/commander" : `/${locale}`;
+  const path = hasFullJourney(locale) ? localePath("/commander", locale) : `/${locale}`;
   const url = `${window.location.origin}${path}?utm_source=whatsapp&utm_campaign=proche`;
   return (
     <a

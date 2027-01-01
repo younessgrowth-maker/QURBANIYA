@@ -1,4 +1,7 @@
-import { AID_DATE, AID_DATE_LONG, CURRENT_YEAR } from "@/lib/constants";
+import { AID_DATE, CURRENT_YEAR } from "@/lib/constants";
+import type { Locale } from "@/lib/i18n";
+import { aidLabel } from "@/lib/locale-dates";
+import { getT } from "@/lib/messages";
 import type { Order } from "@/types";
 
 // ─── Étapes de suivi d'une commande (partagé) ──────────────────────────────
@@ -20,7 +23,8 @@ export interface OrderStep {
   doneAt?: string | null;
 }
 
-export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
+export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"): OrderStep[] {
+  const t = getT(locale);
   // AID_DATE est la date de l'édition EN COURS. Une commande d'une édition
   // précédente a forcément déjà eu son sacrifice : sans ce test, après le
   // passage des constantes à l'année suivante, son suivi serait revenu à
@@ -37,8 +41,8 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
 
   const received: OrderStep = {
     id: "received",
-    label: "Commande reçue",
-    description: "Votre commande a bien été enregistrée.",
+    label: t("Commande reçue"),
+    description: t("Votre commande a bien été enregistrée."),
     status: "done",
     doneAt: order.created_at,
   };
@@ -49,9 +53,9 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
       received,
       {
         id: "refunded",
-        label: "Commande remboursée",
+        label: t("Commande remboursée"),
         description:
-          "Votre commande a été annulée et intégralement remboursée sur votre moyen de paiement.",
+          t("Votre commande a été annulée et intégralement remboursée sur votre moyen de paiement."),
         status: "done",
         doneAt: order.refunded_at,
       },
@@ -62,10 +66,10 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
     received,
     {
       id: "paid",
-      label: "Paiement confirmé",
+      label: t("Paiement confirmé"),
       description: isPaid
-        ? "Votre paiement a été validé par notre prestataire bancaire."
-        : "En attente de la confirmation de votre paiement.",
+        ? t("Votre paiement a été validé par notre prestataire bancaire.")
+        : t("En attente de la confirmation de votre paiement."),
       status: isPaid ? "done" : "current",
       // Envoyée juste après le paiement. `updated_at` changerait à chaque
       // modification ultérieure de la commande (vidéo, téléphone…).
@@ -73,21 +77,21 @@ export function buildOrderSteps(order: Order, now: Date): OrderStep[] {
     },
     {
       id: "sacrifice",
-      label: "Sacrifice effectué",
+      label: t("Sacrifice effectué"),
       description: aidPassed
-        ? "Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah."
-        : `Sacrifice prévu le ${AID_DATE_LONG}, jour de l'Aïd al-Adha.`,
+        ? t("Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah.")
+        : t("Sacrifice prévu le {date}, jour de l'Aïd al-Adha.", { date: aidLabel(locale, "long") }),
       status: aidPassed ? "done" : "pending",
       doneAt: aidPassed && !isPastSeason ? AID_DATE.toISOString() : null,
     },
     {
       id: "video",
-      label: "Vidéo nominative",
+      label: t("Vidéo nominative"),
       description: videoSent
-        ? "Votre vidéo vous a été envoyée par email. Vous pouvez aussi la retrouver sur la page « Ma vidéo », avec votre email et votre référence de commande."
+        ? t("Votre vidéo vous a été envoyée par email. Vous pouvez aussi la retrouver sur la page « Ma vidéo », avec votre email et votre référence de commande.")
         : videoReady
-          ? "La vidéo est prête, mise à disposition imminente."
-          : "Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place.",
+          ? t("La vidéo est prête, mise à disposition imminente.")
+          : t("Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place."),
       status: videoSent ? "done" : videoReady ? "current" : "pending",
       doneAt: videoSent ? order.video_sent_at : null,
     },

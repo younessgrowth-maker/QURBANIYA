@@ -1,4 +1,5 @@
 import { Check, Clock, Package, ShoppingBag, Undo2, Video, Calendar } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { OrderStep, OrderStepId } from "@/lib/order-status";
 
@@ -13,9 +14,9 @@ const STEP_ICONS: Record<OrderStepId, typeof Check> = {
   refunded: Undo2,
 };
 
-function formatDateFr(iso: string | null | undefined): string | null {
+function formatDate(iso: string | null | undefined, locale: Locale): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleString("fr-FR", {
+  return new Date(iso).toLocaleString(locale === "en" ? "en-GB" : "fr-FR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -27,9 +28,11 @@ function formatDateFr(iso: string | null | undefined): string | null {
 export default function OrderTimeline({
   steps,
   title = "Suivi du sacrifice",
+  locale = "fr",
 }: {
   steps: OrderStep[];
   title?: string;
+  locale?: Locale;
 }) {
   return (
     <section className="bg-white border border-gray-100/80 rounded-card p-5 md:p-8 shadow-soft">
@@ -89,7 +92,7 @@ export default function OrderTimeline({
                 </p>
                 {step.doneAt && step.status === "done" && (
                   <p className="text-xs text-text-muted-light mt-1 font-inter">
-                    {formatDateFr(step.doneAt)}
+                    {formatDate(step.doneAt, locale)}
                   </p>
                 )}
               </div>

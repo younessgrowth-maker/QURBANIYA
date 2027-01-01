@@ -3,8 +3,10 @@
 import { motion } from "framer-motion";
 import { Shield, Video, GraduationCap, Star, Clock } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/components/providers/LocaleProvider";
 import { AID_DATE, STATS, SERVICE_SINCE_YEAR } from "@/lib/constants";
 import { getAverageRating, getTotalReviews } from "@/lib/google-reviews";
+import type { Translate } from "@/lib/translate";
 
 // Trust strip horizontal compact remplaçant l'ancienne carte 3-garanties
 // trop verticale et vide. Inspiré du pattern "trust bar" des leaders du
@@ -21,51 +23,58 @@ type Col = {
   accent?: "gold" | "emerald";
 };
 
-const COLS: Col[] = [
+const columns = (t: Translate): Col[] => [
   {
     icon: Shield,
-    title: "Paiement 100% sécurisé",
-    subtitle: "Stripe · Données protégées",
+    title: t("Paiement 100% sécurisé"),
+    subtitle: t("Stripe · Données protégées"),
     accent: "emerald",
   },
   {
     icon: Video,
-    title: "Vidéo nominative",
-    subtitle: "Reçue par email, à votre nom",
+    title: t("Vidéo nominative"),
+    subtitle: t("Reçue par email, à votre nom"),
     accent: "emerald",
   },
   {
     icon: GraduationCap,
-    title: "Cheikh diplômé",
-    subtitle: "Cheikh Chamsouddin · Sunnah",
+    title: t("Cheikh diplômé"),
+    subtitle: t("Cheikh Chamsouddin · Sunnah"),
     accent: "emerald",
   },
   {
     icon: Star,
-    title: `+${STATS.sacrificesCompleted} sacrifices · depuis ${SERVICE_SINCE_YEAR}`,
+    title: t("+{count} sacrifices · depuis {year}", {
+      count: STATS.sacrificesCompleted,
+      year: SERVICE_SINCE_YEAR,
+    }),
     // Dérivé de la vraie source (lib/google-reviews) pour ne jamais diverger.
-    subtitle: `${getAverageRating().toFixed(1)}/5 sur Google (${getTotalReviews()} avis)`,
+    subtitle: t("{rating}/5 sur Google ({count} avis)", {
+      rating: getAverageRating().toFixed(1),
+      count: getTotalReviews(),
+    }),
     accent: "gold",
   },
 ];
 
-function formatCountdown(target: Date): string {
+function formatCountdown(target: Date, t: Translate): string {
   const diff = target.getTime() - Date.now();
-  if (diff <= 0) return "Aïd aujourd'hui";
+  if (diff <= 0) return t("Aïd aujourd'hui");
   const totalHours = Math.floor(diff / 3_600_000);
-  if (totalHours < 24) return `Aïd dans ${totalHours}h`;
+  if (totalHours < 24) return t("Aïd dans {hours}h", { hours: totalHours });
   const days = Math.floor(totalHours / 24);
   const hours = totalHours % 24;
-  return `Aïd dans ${days}j ${hours}h`;
+  return t("Aïd dans {days}j {hours}h", { days, hours });
 }
 
 export default function HeroGuarantees() {
-  const [countdown, setCountdown] = useState(() => formatCountdown(AID_DATE));
+  const t = useT();
+  const [countdown, setCountdown] = useState(() => formatCountdown(AID_DATE, t));
 
   useEffect(() => {
-    const t = setInterval(() => setCountdown(formatCountdown(AID_DATE)), 60_000);
-    return () => clearInterval(t);
-  }, []);
+    const timer = setInterval(() => setCountdown(formatCountdown(AID_DATE, t)), 60_000);
+    return () => clearInterval(timer);
+  }, [t]);
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -82,7 +91,7 @@ export default function HeroGuarantees() {
           {countdown}
         </span>
         <span className="text-text-muted-light text-xs leading-none hidden sm:inline">
-          · Sécurisez votre sacrifice
+          · {t("Sécurisez votre sacrifice")}
         </span>
       </motion.div>
 
@@ -95,7 +104,7 @@ export default function HeroGuarantees() {
         className="rounded-2xl bg-gray-200 overflow-hidden shadow-soft"
       >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px">
-          {COLS.map((col) => {
+          {columns(t).map((col) => {
             const Icon = col.icon;
             const iconColor =
               col.accent === "gold" ? "text-gold" : "text-emerald";

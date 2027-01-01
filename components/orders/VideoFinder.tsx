@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Search, Video, Download, AlertCircle, MessageCircle } from "lucide-react";
+import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
 import { whatsappUrl, AID_YEAR } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import type { OrderStep } from "@/lib/order-status";
@@ -14,6 +15,9 @@ type LookupResult =
   | { status: "not_found" | "rate_limited" | "error"; message: string };
 
 export default function VideoFinder() {
+  const t = useT();
+  const path = usePath();
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [reference, setReference] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,14 +32,14 @@ export default function VideoFinder() {
       const res = await fetch("/api/orders/video", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, reference }),
+        body: JSON.stringify({ email, reference, locale }),
       });
       const data = (await res.json()) as LookupResult;
       setResult(data);
     } catch {
       setResult({
         status: "error",
-        message: "Connexion impossible. Vérifiez votre réseau et réessayez.",
+        message: t("Connexion impossible. Vérifiez votre réseau et réessayez."),
       });
     } finally {
       setLoading(false);
@@ -51,7 +55,7 @@ export default function VideoFinder() {
       >
         <div>
           <label htmlFor="vf-email" className="block text-sm font-semibold text-text-primary mb-1.5">
-            Email de la commande
+            {t("Email de la commande")}
           </label>
           <input
             id="vf-email"
@@ -60,13 +64,13 @@ export default function VideoFinder() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="vous@exemple.com"
+            placeholder={t("vous@exemple.com")}
             className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-text-primary focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-colors"
           />
         </div>
         <div>
           <label htmlFor="vf-ref" className="block text-sm font-semibold text-text-primary mb-1.5">
-            Numéro de commande
+            {t("Numéro de commande")}
           </label>
           <input
             id="vf-ref"
@@ -78,7 +82,7 @@ export default function VideoFinder() {
             className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 font-mono uppercase text-text-primary focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-colors placeholder:font-mono placeholder:normal-case"
           />
           <p className="text-xs text-text-muted-light mt-1.5">
-            Indiqué sur votre confirmation de commande et dans l&apos;email reçu après paiement.
+            {t("Indiqué sur votre confirmation de commande et dans l'email reçu après paiement.")}
           </p>
         </div>
         <button
@@ -90,7 +94,7 @@ export default function VideoFinder() {
           )}
         >
           <Search size={16} />
-          {loading ? "Recherche…" : "Voir ma vidéo"}
+          {loading ? t("Recherche…") : t("Voir ma vidéo")}
         </button>
       </form>
 
@@ -102,7 +106,7 @@ export default function VideoFinder() {
               As-salâmu ʿalaykum {result.prenom},
             </p>
             <p className="text-text-muted text-sm">
-              Voici votre vidéo nominative · {result.reference}
+              {t("Voici votre vidéo nominative")} · {result.reference}
             </p>
           </div>
           {result.videos.map((v, i) => (
@@ -113,7 +117,7 @@ export default function VideoFinder() {
               <div className="flex items-center gap-2 mb-3">
                 <Video size={16} className="text-gold" />
                 <p className="font-bold text-text-primary">
-                  Sacrifice au nom de <span className="text-gold">{v.niyyah}</span>
+                  {t("Sacrifice au nom de")} <span className="text-gold">{v.niyyah}</span>
                 </p>
               </div>
               <video
@@ -127,13 +131,12 @@ export default function VideoFinder() {
                 href={v.downloadUrl}
                 className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors mt-3 font-semibold"
               >
-                <Download size={14} /> Télécharger la vidéo
+                <Download size={14} /> {t("Télécharger la vidéo")}
               </a>
             </div>
           ))}
           <p className="text-xs text-text-muted-light text-center">
-            Les liens de visionnage sont temporaires (2 h). Rechargez la page pour
-            les régénérer si besoin.
+            {t("Les liens de visionnage sont temporaires (2 h). Rechargez la page pour les régénérer si besoin.")}
           </p>
         </div>
       )}
@@ -145,31 +148,30 @@ export default function VideoFinder() {
               As-salâmu ʿalaykum {result.prenom},
             </p>
             <p className="text-text-muted text-sm">
-              Votre vidéo n&apos;est pas encore disponible. Voici où en est votre
-              commande · {result.reference}
+              {t("Votre vidéo n'est pas encore disponible. Voici où en est votre commande")} · {result.reference}
             </p>
           </div>
-          <OrderTimeline steps={result.steps} />
+          <OrderTimeline steps={result.steps} title={t("Suivi du sacrifice")} locale={locale} />
           <div className="text-center bg-bg-secondary rounded-card p-4 border border-gray-100/80">
             <p className="text-sm text-text-muted mb-3">
-              Vous recevrez aussi votre vidéo par email dès qu&apos;elle sera prête.
+              {t("Vous recevrez aussi votre vidéo par email dès qu'elle sera prête.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center">
               <Link
-                href={`/ma-commande/${result.orderId}`}
+                href={path(`/ma-commande/${result.orderId}`)}
                 className="inline-flex items-center justify-center gap-2 border border-gold text-gold hover:bg-gold/5 font-bold uppercase text-xs px-4 py-2 rounded-lg transition-colors font-inter"
               >
-                Suivi détaillé
+                {t("Suivi détaillé")}
               </Link>
               <a
                 href={whatsappUrl(
-                  `Bonjour, une question sur ma commande ${result.reference}.`
+                  t("Bonjour, une question sur ma commande {ref}.", { ref: result.reference })
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebd5a] text-white font-bold uppercase text-xs px-4 py-2 rounded-lg transition-colors font-inter"
               >
-                <MessageCircle size={14} /> Nous écrire
+                <MessageCircle size={14} /> {t("Nous écrire")}
               </a>
             </div>
           </div>
@@ -177,16 +179,16 @@ export default function VideoFinder() {
       )}
 
       {result && (result.status === "not_found" || result.status === "rate_limited" || result.status === "error") && (
-        <InfoCard tone="muted" icon={AlertCircle} title="Vidéo introuvable">
+        <InfoCard tone="muted" icon={AlertCircle} title={t("Vidéo introuvable")}>
           {result.message}
           <div className="mt-3">
             <a
-              href={whatsappUrl("Bonjour, je n'arrive pas à retrouver ma vidéo de sacrifice.")}
+              href={whatsappUrl(t("Bonjour, je n'arrive pas à retrouver ma vidéo de sacrifice."))}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1ebd5a] text-white font-bold uppercase text-xs px-4 py-2 rounded-lg transition-colors font-inter"
             >
-              <MessageCircle size={14} /> Nous écrire sur WhatsApp
+              <MessageCircle size={14} /> {t("Nous écrire sur WhatsApp")}
             </a>
           </div>
         </InfoCard>

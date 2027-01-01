@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { usePath, useT } from "@/components/providers/LocaleProvider";
 import { PRICE_AMOUNT } from "@/lib/constants";
 
 interface InlineCTAProps {
@@ -13,12 +14,16 @@ interface InlineCTAProps {
 }
 
 export default function InlineCTA({
-  text = `Réserver mon sacrifice — ${PRICE_AMOUNT}€`,
+  text,
   subtitle,
   variant = "subtle",
 }: InlineCTAProps) {
   const { isWaitlist, waitlistYear } = useInventory();
-  const label = isWaitlist ? `Liste d'attente Aïd ${waitlistYear}` : text;
+  const t = useT();
+  const orderPath = usePath()("/commander");
+  const label = isWaitlist
+    ? t("Liste d'attente Aïd {year}", { year: waitlistYear })
+    : (text ?? t("Réserver mon sacrifice — {price}€", { price: PRICE_AMOUNT }));
   if (variant === "primary") {
     return (
       <motion.div
@@ -32,7 +37,7 @@ export default function InlineCTA({
           <p className="text-text-muted text-sm mb-3">{subtitle}</p>
         )}
         <Link
-          href="/commander"
+          href={orderPath}
           className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-bold uppercase text-sm px-8 py-4 rounded-xl transition-all duration-200 shadow-glow-primary hover:shadow-lg"
         >
           {label}
@@ -54,7 +59,7 @@ export default function InlineCTA({
         <p className="text-text-muted text-sm mb-3">{subtitle}</p>
       )}
       <Link
-        href="/commander"
+        href={orderPath}
         className="inline-flex items-center gap-2 text-primary font-bold text-sm hover:text-primary-dark transition-colors group"
       >
         {label}

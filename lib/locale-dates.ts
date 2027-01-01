@@ -1,4 +1,13 @@
-import { BOOKING_START_DATE, BOOKING_START_LABEL } from "@/lib/constants";
+import {
+  aidDateFr,
+  aidDay,
+  AID_MONTH_YEAR,
+  AID_YEAR,
+  BOOKING_START_DATE,
+  BOOKING_START_LABEL,
+  ORDER_CUTOFF_LABEL,
+  type AidDateStyle,
+} from "@/lib/constants";
 import type { Locale } from "@/lib/i18n";
 
 // Mois écrits à la main, comme dans lib/constants : un composant client doit
@@ -9,6 +18,42 @@ const MONTHS: Record<Exclude<Locale, "fr">, string[]> = {
   ar: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
   tr: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"],
 };
+
+const WEEKDAYS: Record<Exclude<Locale, "fr">, string[]> = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  ar: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+  tr: ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"],
+};
+
+/** `aidDateFr` dans la langue de la page : « Sunday 16 May 2027 » (long), « 16 May » (short)… */
+export function aidLabel(locale: Locale, style: AidDateStyle = "full", offsetDays = 0): string {
+  if (locale === "fr") return aidDateFr(offsetDays, style);
+  const d = aidDay(offsetDays);
+  const date = style === "long" || style === "full" ? dayLabel(locale, d) : dayLabel(locale, d, false);
+  return style === "long" || style === "weekday" ? `${WEEKDAYS[locale][d.getUTCDay()]} ${date}` : date;
+}
+
+/** « Mai 2027 », « May 2027 »… */
+export function aidMonthYear(locale: Locale): string {
+  return locale === "fr" ? AID_MONTH_YEAR : `${MONTHS[locale][aidDay().getUTCMonth()]} ${AID_YEAR}`;
+}
+
+const FR_MONTHS = [
+  "janvier", "février", "mars", "avril", "mai", "juin",
+  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+];
+
+/** « juin 2026 », « June 2026 »… */
+export function monthYearLabel(locale: Locale, d: Date): string {
+  const months = locale === "fr" ? FR_MONTHS : MONTHS[locale];
+  return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** Clôture des commandes. L'heure est un texte : voir ORDER_CUTOFF_HOUR_LABEL. */
+export function orderCutoffLabel(locale: Locale): string {
+  return locale === "fr" ? ORDER_CUTOFF_LABEL : `${aidLabel(locale)}, 3 am (Paris time)`;
+}
 
 /** Date d'ouverture des réservations : « 15 mars 2027 », « 15 de marzo de 2027 »… */
 export function bookingStartLabel(locale: Locale): string {
@@ -23,7 +68,8 @@ export function isoLabel(locale: Exclude<Locale, "fr">, iso: string): string {
   return dayLabel(locale, new Date(`${iso}T12:00:00Z`));
 }
 
-function dayLabel(locale: Exclude<Locale, "fr">, d: Date): string {
+function dayLabel(locale: Exclude<Locale, "fr">, d: Date, withYear = true): string {
   const [day, month, year] = [d.getUTCDate(), MONTHS[locale][d.getUTCMonth()], d.getUTCFullYear()];
+  if (!withYear) return locale === "es" ? `${day} de ${month}` : `${day} ${month}`;
   return locale === "es" ? `${day} de ${month} de ${year}` : `${day} ${month} ${year}`;
 }

@@ -11,6 +11,7 @@
 // échoue fermé (lève) plutôt que d'utiliser un secret connu de tous.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { Locale } from "@/lib/i18n";
 
 function getSecret(): string {
   const secret = process.env.UNSUBSCRIBE_SECRET ?? process.env.RESEND_API_KEY;
@@ -58,9 +59,10 @@ export function verifyEmailToken(email: string, token: string): boolean {
 }
 
 /** URL d'unsubscribe (one-click POST + visite navigateur). */
-export function unsubscribeUrl(email: string, base = "https://qurbaniya.fr"): string {
+export function unsubscribeUrl(email: string, locale: Locale = "fr"): string {
   const token = signEmail(email);
-  return `${base}/api/unsubscribe?email=${encodeURIComponent(email)}&t=${token}`;
+  const lang = locale === "fr" ? "" : `&l=${locale}`;
+  return `https://qurbaniya.fr/api/unsubscribe?email=${encodeURIComponent(email)}&t=${token}${lang}`;
 }
 
 /** Headers RFC 2369 + RFC 8058 (one-click). À mettre dans chaque email. */

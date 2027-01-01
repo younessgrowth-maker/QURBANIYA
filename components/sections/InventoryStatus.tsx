@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { getInventory } from "@/lib/supabase/queries";
-import { CURRENT_YEAR, AID_YEAR, ORDER_CUTOFF_LABEL } from "@/lib/constants";
+import { CURRENT_YEAR, AID_YEAR } from "@/lib/constants";
+import { localePath, type Locale } from "@/lib/i18n";
+import { orderCutoffLabel } from "@/lib/locale-dates";
+import { getT } from "@/lib/messages";
 import { getStockStatus } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +12,7 @@ interface InventoryStatusProps {
   variant?: "banner" | "compact";
   showCta?: boolean;
   className?: string;
+  locale?: Locale;
 }
 
 // Bandeau temps réel "X places restantes sur Y" basé sur la table inventory
@@ -25,7 +29,9 @@ export default async function InventoryStatus({
   variant = "banner",
   showCta = true,
   className,
+  locale = "fr",
 }: InventoryStatusProps) {
+  const t = getT(locale);
   const inv = await getInventory(CURRENT_YEAR);
   if (!inv || !inv.isOpen) return null;
 
@@ -43,7 +49,7 @@ export default async function InventoryStatus({
           aria-live="polite"
         >
           <Package size={12} />
-          Complet — liste d&apos;attente
+          {t("Complet — liste d'attente")}
         </div>
       );
     }
@@ -59,19 +65,19 @@ export default async function InventoryStatus({
           <Package size={20} className="flex-shrink-0" />
           <div>
             <p className="font-bold text-sm md:text-base">
-              Réservations complètes pour l&apos;Aïd al-Adha {AID_YEAR}
+              {t("Réservations complètes pour l'Aïd al-Adha {year}", { year: AID_YEAR })}
             </p>
             <p className="text-xs opacity-80 font-inter mt-0.5">
-              Inscrivez-vous sur la liste d&apos;attente — une place peut se libérer
+              {t("Inscrivez-vous sur la liste d'attente — une place peut se libérer")}
             </p>
           </div>
         </div>
         {showCta && (
           <Link
-            href="/commander"
+            href={localePath("/commander", locale)}
             className="inline-flex items-center gap-1.5 text-white font-bold uppercase text-xs md:text-sm px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex-shrink-0 bg-urgency"
           >
-            Liste d&apos;attente <ArrowRight size={14} />
+            {t("Liste d'attente")} <ArrowRight size={14} />
           </Link>
         )}
       </div>
@@ -100,7 +106,7 @@ export default async function InventoryStatus({
         aria-live="polite"
       >
         <Package size={12} />
-        {stock.label}
+        {t(stock.label)}
       </div>
     );
   }
@@ -121,22 +127,22 @@ export default async function InventoryStatus({
         />
         <div>
           <p className="font-bold text-sm md:text-base">
-            {stock.label}
+            {t(stock.label)}
           </p>
           <p className="text-xs opacity-80 font-inter mt-0.5">
-            Clôture des commandes : {ORDER_CUTOFF_LABEL}
+            {t("Clôture des commandes : {date}", { date: orderCutoffLabel(locale) })}
           </p>
         </div>
       </div>
       {showCta && (
         <Link
-          href="/commander"
+          href={localePath("/commander", locale)}
           className={cn(
             "inline-flex items-center gap-1.5 text-white font-bold uppercase text-xs md:text-sm px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex-shrink-0",
             ctaBg
           )}
         >
-          Réserver <ArrowRight size={14} />
+          {t("Réserver")} <ArrowRight size={14} />
         </Link>
       )}
     </div>

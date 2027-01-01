@@ -6,8 +6,9 @@ import StockGauge from "@/components/ui/StockGauge";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
-import { getUrgencyMessage, AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
+import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 
 const inclusions = [
   "Mouton sélectionné conforme aux critères islamiques",
@@ -15,18 +16,20 @@ const inclusions = [
   "Preuve vidéo nominative envoyée par email",
   "Distribution de la viande aux familles dans le besoin",
   "Reçu numérique de votre sacrifice",
-];
+] as const;
 
 export default function Offer() {
+  const t = useT();
+  const path = usePath();
   const { phase, isWaitlist, waitlistYear } = useInventory();
-  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
+  const urgency = useUrgency(phase === "upcoming");
   return (
     <section className="bg-bg-secondary section-padding" id="offre">
       <div className="max-w-5xl mx-auto">
         <SectionTitle
-          title="VOTRE SACRIFICE COMPLET"
-          accent="COMPLET"
-          subtitle="Tout est inclus. Aucune surprise."
+          title={t("VOTRE SACRIFICE COMPLET")}
+          accent={t("COMPLET")}
+          subtitle={t("Tout est inclus. Aucune surprise.")}
         />
 
         {/* Pricing card */}
@@ -40,7 +43,7 @@ export default function Offer() {
           {/* Limited places sticker */}
           <div className="absolute -top-3 -right-3 z-20">
             <div className="bg-urgency text-white text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full rotate-[8deg] shadow-lg">
-              Places limitées
+              {t("Places limitées")}
             </div>
           </div>
 
@@ -48,7 +51,7 @@ export default function Offer() {
             {/* Top label */}
             <div className="bg-gold/10 border-b border-gold/20 px-6 py-3 text-center">
               <span className="text-gold text-sm font-bold uppercase tracking-wider">
-                Offre Aïd el-Kébir {AID_YEAR}
+                {t("Offre Aïd el-Kébir {year}", { year: AID_YEAR })}
               </span>
             </div>
 
@@ -56,13 +59,15 @@ export default function Offer() {
               {/* Price */}
               <div className="text-center mb-8">
                 <div className="text-[72px] md:text-[80px] font-black leading-none text-gradient-gold">
-                  {PRICE_AMOUNT}€
+                  {t("{price}€", { price: PRICE_AMOUNT })}
                 </div>
                 <p className="text-text-muted text-sm mt-2">
-                  Par mouton · Tout inclus · TVA incluse
+                  {t("Par mouton · Tout inclus · TVA incluse")}
                 </p>
                 <p className="text-text-primary text-sm font-semibold mt-2">
-                  Jusqu&apos;à {MAX_QUANTITY_PER_ORDER} moutons par commande, chacun à son nom et avec sa vidéo
+                  {t("Jusqu'à {max} moutons par commande, chacun à son nom et avec sa vidéo", {
+                    max: MAX_QUANTITY_PER_ORDER,
+                  })}
                 </p>
               </div>
 
@@ -78,7 +83,7 @@ export default function Offer() {
                     className="flex items-start gap-3"
                   >
                     <Check size={18} className="text-emerald flex-shrink-0 mt-0.5" strokeWidth={3} />
-                    <span className="text-text-primary text-[15px] leading-relaxed">{item}</span>
+                    <span className="text-text-primary text-[15px] leading-relaxed">{t(item)}</span>
                   </motion.li>
                 ))}
               </ul>
@@ -89,9 +94,11 @@ export default function Offer() {
               </div>
 
               {/* CTA — bascule en liste d'attente quand sold-out */}
-              <Link href="/commander" className="block">
+              <Link href={path("/commander")} className="block">
                 <Button size="lg" variant="primary" className="w-full text-base glow-pulse">
-                  {isWaitlist ? `S'INSCRIRE À LA LISTE D'ATTENTE ${waitlistYear}` : "RÉSERVER MON SACRIFICE MAINTENANT"}
+                  {isWaitlist
+                    ? t("S'INSCRIRE À LA LISTE D'ATTENTE {year}", { year: waitlistYear })
+                    : t("RÉSERVER MON SACRIFICE MAINTENANT")}
                 </Button>
               </Link>
 
@@ -99,10 +106,10 @@ export default function Offer() {
               <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-3 text-text-muted-light text-xs">
                 <span className="flex items-center gap-1">
                   <Lock size={11} />
-                  Paiement sécurisé
+                  {t("Paiement sécurisé")}
                 </span>
                 <span>&middot;</span>
-                <span>Vidéo garantie</span>
+                <span>{t("Vidéo garantie")}</span>
                 <span>&middot;</span>
                 <span className="flex items-center gap-1 text-gold font-semibold">
                   <Zap size={11} className="fill-current" />

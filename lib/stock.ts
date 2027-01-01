@@ -10,8 +10,13 @@ export interface StockStatus {
   level: StockLevel;
   /** Part du stock réellement réservée, de 0 à 100. */
   reservedPct: number;
-  /** Message court, ou null quand il n'y a rien de vrai à signaler. */
-  label: string | null;
+  /** Message court (à passer dans `t()`), ou null quand il n'y a rien de vrai à signaler. */
+  label:
+    | "Complet"
+    | "Dernières places disponibles"
+    | "Plus des trois quarts des places sont réservées"
+    | "Plus de la moitié des places sont réservées"
+    | null;
 }
 
 export function getStockStatus(remaining: number, total: number): StockStatus {

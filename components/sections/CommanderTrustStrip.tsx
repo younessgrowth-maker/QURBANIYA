@@ -1,4 +1,6 @@
 import { Star, Quote } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
+import { getT } from "@/lib/messages";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 // Bandeau "Ils nous ont fait confiance" à afficher juste au-dessus du tunnel
@@ -40,9 +42,9 @@ async function fetchTopReviews(): Promise<Review[]> {
   return (data as Review[]) ?? [];
 }
 
-function StarRow({ rating }: { rating: number }) {
+function StarRow({ rating, label }: { rating: number; label: string }) {
   return (
-    <div className="flex items-center gap-0.5" aria-label={`${rating} sur 5 étoiles`}>
+    <div className="flex items-center gap-0.5" aria-label={label}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
@@ -62,21 +64,22 @@ function truncate(text: string, max: number) {
   return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced) + "…";
 }
 
-export default async function CommanderTrustStrip() {
+export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: Locale }) {
+  const t = getT(locale);
   const reviews = await fetchTopReviews();
   if (reviews.length < TRUST_STRIP_COUNT) return null;
 
   return (
     <section
-      aria-label="Ils nous ont fait confiance"
+      aria-label={t("Ils nous ont fait confiance")}
       className="mb-8 max-w-5xl mx-auto"
     >
       <p className="text-center text-text-muted-light text-xs uppercase tracking-widest font-semibold mb-4">
-        Ils nous ont fait confiance pour leur sacrifice
+        {t("Ils nous ont fait confiance pour leur sacrifice")}
       </p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
         {reviews.map((r) => {
-          const meta = [r.ville, r.year ? `Aïd ${r.year}` : null].filter(Boolean).join(" · ");
+          const meta = [r.ville, r.year ? t("Aïd {year}", { year: r.year }) : null].filter(Boolean).join(" · ");
           return (
             <div
               key={r.id}
@@ -84,9 +87,12 @@ export default async function CommanderTrustStrip() {
             >
               <div className="flex items-center justify-between mb-2">
                 <Quote size={14} className="text-gold/40" />
-                <StarRow rating={r.rating} />
+                <StarRow
+                  rating={r.rating}
+                  label={t("{rating} sur 5 étoiles", { rating: r.rating })}
+                />
               </div>
-              <p className="text-text-primary text-xs md:text-[13px] leading-relaxed italic flex-1">
+              <p lang={locale === "fr" ? undefined : "fr"} className="text-text-primary text-xs md:text-[13px] leading-relaxed italic flex-1">
                 &ldquo;{truncate(r.text, TEXT_MAX_CHARS)}&rdquo;
               </p>
               <div className="border-t border-gray-100 mt-3 pt-2 text-xs">

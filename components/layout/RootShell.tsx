@@ -9,6 +9,7 @@ import Tracker from "@/components/analytics/Tracker";
 import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import type { Locale } from "@/lib/i18n";
+import { getMessages } from "@/lib/messages";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inter = Inter({
@@ -136,7 +137,7 @@ export default function RootShell({
         <Suspense fallback={null}>
           <Tracker />
         </Suspense>
-        <LocaleProvider locale={lang}>
+        <LocaleProvider locale={lang} messages={getMessages(lang)}>
           {children}
           <WhatsAppFloat />
         </LocaleProvider>

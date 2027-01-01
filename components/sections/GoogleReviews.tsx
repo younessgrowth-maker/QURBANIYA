@@ -8,19 +8,17 @@ import {
   getTotalReviews,
 } from "@/lib/google-reviews";
 import type { GoogleReview } from "@/lib/google-reviews";
+import type { Locale } from "@/lib/i18n";
+import { monthYearLabel } from "@/lib/locale-dates";
+import { getT } from "@/lib/messages";
+import type { Translate } from "@/lib/translate";
 
 // Mois et année de publication. Les avis sont saisis à la main avec une
 // date relative (« il y a 3 jours ») qui devient fausse dès le lendemain :
-// on affiche la date réelle. Table écrite à la main (pas d'Intl) pour un
-// rendu identique serveur / navigateur.
-const REVIEW_MONTHS = [
-  "janvier", "février", "mars", "avril", "mai", "juin",
-  "juillet", "août", "septembre", "octobre", "novembre", "décembre",
-];
-function formatReviewMonth(iso: string): string {
+// on affiche la date réelle.
+function formatReviewMonth(iso: string, locale: Locale): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return `${REVIEW_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return Number.isNaN(d.getTime()) ? "" : monthYearLabel(locale, d);
 }
 
 // Section "Avis Google" affichée sur la home avant `RealTestimonials`.
@@ -86,9 +84,9 @@ function Avatar({ author }: { author: string }) {
   );
 }
 
-function StarRow({ rating, size = 14 }: { rating: number; size?: number }) {
+function StarRow({ rating, size = 14, t }: { rating: number; size?: number; t: Translate }) {
   return (
-    <div className="flex items-center gap-0.5" aria-label={`${rating} sur 5 étoiles`}>
+    <div className="flex items-center gap-0.5" aria-label={t("{rating} sur 5 étoiles", { rating })}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
@@ -100,7 +98,7 @@ function StarRow({ rating, size = 14 }: { rating: number; size?: number }) {
   );
 }
 
-function ReviewCard({ review }: { review: GoogleReview }) {
+function ReviewCard({ review, locale }: { review: GoogleReview; locale: Locale }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5 md:p-6 hover:border-gold/30 hover:shadow-soft transition-all flex flex-col h-full">
       <div className="flex items-start gap-3 mb-3">
@@ -120,17 +118,19 @@ function ReviewCard({ review }: { review: GoogleReview }) {
         </div>
       </div>
       <div className="flex items-center gap-2 mb-3">
-        <StarRow rating={review.rating} />
-        <span className="text-text-muted-light text-xs">{formatReviewMonth(review.postedAt)}</span>
+        <StarRow rating={review.rating} t={getT(locale)} />
+        <span className="text-text-muted-light text-xs">{formatReviewMonth(review.postedAt, locale)}</span>
       </div>
-      <p className="text-text-primary text-sm leading-relaxed flex-1">
+      {/* Avis reproduits tels quels : ils sont en français. */}
+      <p lang={locale === "fr" ? undefined : "fr"} className="text-text-primary text-sm leading-relaxed flex-1">
         {review.text}
       </p>
     </div>
   );
 }
 
-export default function GoogleReviews() {
+export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
+  const t = getT(locale);
   const featured = getFeaturedReviews();
   const total = getTotalReviews();
   const avg = getAverageRating();
@@ -140,9 +140,8 @@ export default function GoogleReviews() {
     <section className="bg-bg-secondary section-padding" id="avis-google">
       <div className="max-w-6xl mx-auto">
         <SectionTitle
-          title="AVIS GOOGLE DE NOS CLIENTS"
-          accent="VÉRIFIÉS"
-          subtitle="Toutes les voix de la communauté qui nous a fait confiance"
+          title={t("AVIS GOOGLE DE NOS CLIENTS")}
+          subtitle={t("Toutes les voix de la communauté qui nous a fait confiance")}
         />
 
         {/* Header agregé : note moyenne + total + badge Google */}
@@ -156,9 +155,9 @@ export default function GoogleReviews() {
                 </span>
                 <span className="text-text-muted-light text-lg pb-1">/ 5</span>
               </div>
-              <StarRow rating={Math.round(avg)} size={18} />
+              <StarRow rating={Math.round(avg)} size={18} t={t} />
               <p className="text-text-muted text-sm mt-2">
-                {total} avis Google
+                {t("{count} avis Google", { count: total })}
               </p>
             </div>
 
@@ -167,13 +166,13 @@ export default function GoogleReviews() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-tertiary border border-gray-200 mb-3">
                 <GoogleLogo size={16} />
                 <span className="text-xs font-semibold text-text-primary uppercase tracking-wide">
-                  Avis Google
+                  {t("Avis Google")}
                 </span>
               </div>
               <p className="text-text-primary text-base md:text-lg leading-relaxed max-w-md">
-                Une sélection d&apos;avis publiés sur notre fiche Google
-                publique, reproduits sans modification. Tous les avis sont
-                consultables sur Google.
+                {t(
+                  "Une sélection d'avis publiés sur notre fiche Google publique, reproduits sans modification. Tous les avis sont consultables sur Google."
+                )}
               </p>
             </div>
           </div>
@@ -182,7 +181,7 @@ export default function GoogleReviews() {
         {/* Grille des avis featured */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {featured.map((r, i) => (
-            <ReviewCard key={`${r.author}-${i}`} review={r} />
+            <ReviewCard key={`${r.author}-${i}`} review={r} locale={locale} />
           ))}
         </div>
 
@@ -195,7 +194,7 @@ export default function GoogleReviews() {
             className="inline-flex items-center gap-2 bg-white border-2 border-gray-200 hover:border-gold/40 text-text-primary font-semibold px-5 py-3 rounded-xl transition-colors"
           >
             <GoogleLogo size={16} />
-            Voir tous nos avis Google
+            {t("Voir tous nos avis Google")}
             <ExternalLink size={14} className="text-text-muted-light" />
           </a>
           <a
@@ -204,7 +203,7 @@ export default function GoogleReviews() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold px-5 py-3 rounded-xl transition-colors"
           >
-            Laisser un avis
+            {t("Laisser un avis")}
             <ArrowRight size={16} />
           </a>
         </div>

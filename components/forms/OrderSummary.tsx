@@ -1,41 +1,46 @@
+"use client";
+
 import { Check, CreditCard, Shield } from "lucide-react";
+import { useT } from "@/components/providers/LocaleProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 const inclusions = [
   "Une vidéo par sacrifice",
   "Sacrifice nominatif",
   "Conforme à la Sunnah",
-];
+] as const;
 
 export default function OrderSummary({ quantity, discount }: { quantity: number; discount: number }) {
+  const t = useT();
+  const euros = (price: number) => t("{price}€", { price });
   return (
     <div className="bg-white border border-gray-100/80 rounded-card p-6 md:p-8 shadow-soft sticky top-[88px]">
       <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-6">
-        Votre commande
+        {t("Votre commande")}
       </h3>
 
       <div className="border-t border-gray-200 py-4">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-text-primary font-medium text-[15px]">
-              {quantity > 1 ? `${quantity} moutons` : "Mouton"}
+              {quantity > 1 ? t("{n} moutons", { n: quantity }) : t("Mouton")}
             </p>
-            <p className="text-text-muted-light text-xs">Aïd el-Kébir {AID_YEAR}</p>
+            <p className="text-text-muted-light text-xs">{t("Aïd el-Kébir {date}", { date: AID_YEAR })}</p>
           </div>
-          <span className="text-text-primary font-semibold">{quantity * PRICE_AMOUNT}€</span>
+          <span className="text-text-primary font-semibold">{euros(quantity * PRICE_AMOUNT)}</span>
         </div>
         {quantity > 1 && (
-          <p className="text-text-muted-light text-xs mt-1">{quantity} × {PRICE_AMOUNT}€</p>
+          <p className="text-text-muted-light text-xs mt-1">{quantity} × {euros(PRICE_AMOUNT)}</p>
         )}
         {discount > 0 && (
           <>
             <div className="flex items-center justify-between mt-3 text-sm text-emerald">
-              <span>Avoir</span>
-              <span>−{discount}€</span>
+              <span>{t("Avoir")}</span>
+              <span>−{euros(discount)}</span>
             </div>
             <div className="flex items-center justify-between mt-3 font-bold text-text-primary">
-              <span>Total</span>
-              <span>{quantity * PRICE_AMOUNT - discount}€</span>
+              <span>{t("Total")}</span>
+              <span>{euros(quantity * PRICE_AMOUNT - discount)}</span>
             </div>
           </>
         )}
@@ -46,7 +51,7 @@ export default function OrderSummary({ quantity, discount }: { quantity: number;
         {inclusions.map((item) => (
           <div key={item} className="flex items-center gap-2.5">
             <Check size={14} className="text-emerald flex-shrink-0" strokeWidth={3} />
-            <span className="text-text-muted text-sm">{item}</span>
+            <span className="text-text-muted text-sm">{t(item)}</span>
           </div>
         ))}
       </div>

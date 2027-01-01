@@ -7,14 +7,10 @@ import { Lock, Zap, ArrowDown, Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
-import { getUrgencyMessage, AID_MONTH_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { PRICE_AMOUNT } from "@/lib/constants";
+import { aidMonthYear } from "@/lib/locale-dates";
 import { useInventory } from "@/components/providers/InventoryProvider";
-
-interface HeroProps {
-  /** @deprecated — le message d'urgence est maintenant généré automatiquement depuis la date de l'Aïd (getUrgencyMessage) */
-  remainingSlots?: number;
-  aidDate?: string;
-}
+import { useLocale, usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 
 const easeOutExpo = [0.16, 1, 0.3, 1] as const;
 
@@ -31,16 +27,19 @@ const fadeUp = {
 // Photo prise par l'équipe : distribution de la viande, Aïd 2026.
 const HERO_IMAGE = "/images/distribution-familles-2026.jpg";
 
-export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
+export default function Hero() {
   const { phase, isWaitlist, waitlistYear } = useInventory();
-  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
+  const urgency = useUrgency(phase === "upcoming");
+  const t = useT();
+  const path = usePath();
+  const aidDate = aidMonthYear(useLocale());
   return (
     <>
       {/* Fullscreen Hero */}
       <section className="relative min-h-[92vh] flex items-center overflow-hidden">
         <Image
           src={HERO_IMAGE}
-          alt="Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026"
+          alt={t("Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026")}
           fill
           className="object-cover object-[72%_60%] md:object-[50%_62%]"
           priority
@@ -67,7 +66,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 text-white text-[11px] font-inter font-semibold uppercase tracking-widest mb-6 border border-white/25 backdrop-blur-md"
                 style={{ textShadow: "0 1px 3px rgba(0,0,0,0.3)" }}
               >
-                {`Aïd el-Kébir ${aidDate}`}
+                {t("Aïd el-Kébir {date}", { date: aidDate })}
               </span>
             </motion.div>
 
@@ -81,9 +80,9 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
                 textShadow: "0 2px 24px rgba(0,0,0,0.6), 0 1px 4px rgba(0,0,0,0.45)",
               }}
             >
-              Déléguez votre
+              {t("Déléguez votre")}
               <br />
-              <span className="text-gold-light">sacrifice</span>
+              <span className="text-gold-light">{t("sacrifice")}</span>
               <br />
               <span
                 className="font-light text-white"
@@ -92,7 +91,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
                   textShadow: "0 2px 20px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.5)",
                 }}
               >
-                en toute confiance
+                {t("en toute confiance")}
               </span>
             </motion.h1>
 
@@ -101,30 +100,35 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
               className="text-white text-lg md:text-xl font-light leading-relaxed max-w-lg mb-8"
               style={{ textShadow: "0 2px 18px rgba(0,0,0,0.65), 0 1px 3px rgba(0,0,0,0.45)" }}
             >
-              Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {PRICE_AMOUNT}&nbsp;€ tout compris, viande distribuée aux familles.
+              {t(
+                "Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {price}\u00a0€ tout compris, viande distribuée aux familles.",
+                { price: PRICE_AMOUNT }
+              )}
             </motion.p>
 
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-8">
-              {["Conforme à la Sunnah", "Preuve vidéo par email", "Cheikh diplômé"].map((t) => (
+              {[t("Conforme à la Sunnah"), t("Preuve vidéo par email"), t("Cheikh diplômé")].map((label) => (
                 <span
-                  key={t}
+                  key={label}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 text-white text-[11px] font-inter font-medium border border-white/25 backdrop-blur-md"
                   style={{ textShadow: "0 1px 3px rgba(0,0,0,0.4)" }}
                 >
-                  {`✓ ${t}`}
+                  {`✓ ${label}`}
                 </span>
               ))}
             </motion.div>
 
             <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 mb-5">
-              <Link href="/commander">
+              <Link href={path("/commander")}>
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto uppercase glow-pulse">
-                  {isWaitlist ? `LISTE D'ATTENTE ${waitlistYear}` : `RÉSERVER MON SACRIFICE — ${PRICE_AMOUNT}€`}
+                  {isWaitlist
+                    ? t("LISTE D'ATTENTE {year}", { year: waitlistYear })
+                    : t("RÉSERVER MON SACRIFICE — {price}€", { price: PRICE_AMOUNT })}
                 </Button>
               </Link>
               <Link href="#comment-ca-marche">
                 <Button size="lg" variant="ghost" className="w-full sm:w-auto text-white/70 hover:text-white hover:bg-white/8">
-                  Comment ça marche
+                  {t("Comment ça marche")}
                 </Button>
               </Link>
             </motion.div>
@@ -136,11 +140,11 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
             >
               <span className="flex items-center gap-1.5 text-white/85">
                 <Shield size={13} />
-                Paiement sécurisé
+                {t("Paiement sécurisé")}
               </span>
               <span className="flex items-center gap-1.5 text-white/85">
                 <Lock size={13} />
-                Vidéo garantie
+                {t("Vidéo garantie")}
               </span>
               <span className="flex items-center gap-2 text-gold-light font-semibold font-inter">
                 <Zap size={13} className="fill-current" />
@@ -156,7 +160,7 @@ export default function Hero({ aidDate = AID_MONTH_YEAR }: HeroProps) {
         </div>
 
         <p className="absolute bottom-3 right-4 z-10 text-white/75 text-[11px]">
-          Distribution de l&apos;Aïd 2026, Madagascar
+          {t("Distribution de l'Aïd 2026, Madagascar")}
         </p>
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.5, repeat: Infinity }} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30">
           <ArrowDown size={20} />
