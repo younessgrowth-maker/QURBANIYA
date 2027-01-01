@@ -10,7 +10,7 @@ import { getInventory } from "@/lib/supabase/queries";
 import { getBookingPhase } from "@/lib/booking";
 import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, isBeforeOpening, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
 import { sanitizeReferralCode } from "@/lib/referral";
-import { computeSelfPromo } from "@/lib/self-promo";
+import { computeSelfPromo, reclaimUnpaidSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
 import { cleanSourceValue } from "@/lib/traffic-source";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
@@ -144,20 +144,27 @@ export async function POST(req: NextRequest) {
             // checkout concurrent échoue ici (23505) et n'a pas de remise →
             // ferme le TOCTOU. La réservation est relâchée si la commande
             // échoue/expire (cf. catch + insertError + webhook expired).
-            const { error: reserveErr } = await supabase
-              .from("self_promo_redemptions")
-              .insert({
+            const reserve = () =>
+              supabase.from("self_promo_redemptions").insert({
                 email: data.email.trim().toLowerCase(),
                 season: CURRENT_YEAR,
                 order_id: orderId,
                 amount_eur: promo.amountEur,
               });
+            let { error: reserveErr } = await reserve();
+            // Avoir retenu par une tentative précédente jamais payée.
+            if (
+              reserveErr?.code === "23505" &&
+              (await reclaimUnpaidSelfPromo(supabase, getStripe(), data.email, CURRENT_YEAR))
+            ) {
+              ({ error: reserveErr } = await reserve());
+            }
             if (!reserveErr) {
               selfPromoReserved = true;
               selfPromoCode = requestedCode;
               selfPromoAmount = promo.amountEur;
               discountAmount = promo.amountEur;
-            } else if ((reserveErr as { code?: string }).code !== "23505") {
+            } else if (reserveErr.code !== "23505") {
               // Erreur DB autre que "déjà réservé" : pas de remise
               // (fail-closed sur l'argent), sans bloquer la commande.
               console.error("Self-promo reserve failed:", reserveErr);

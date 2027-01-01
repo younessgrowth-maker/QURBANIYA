@@ -8,6 +8,7 @@
 // la table `self_promo_redemptions`. L'avoir n'existe que pour la saison
 // REFERRER_CREDIT_SEASON : il ne se renouvelle pas.
 
+import type Stripe from "stripe";
 import type { createServiceRoleClient } from "@/lib/supabase/server";
 import {
   REFERRER_CREDIT_EUR,
@@ -96,20 +97,21 @@ export async function computeSelfPromo(
 
 /**
  * Vrai si ce client a déjà utilisé son avoir de parrain pour la saison
- * donnée (usage unique). Fail-closed : en cas d'erreur DB on renvoie `true`
- * (= considéré déjà utilisé → pas de remise), car ça touche à l'argent ; on
- * préfère refuser une remise que d'en accorder une non vérifiable.
+ * donnée (usage unique). Une réservation posée par une commande jamais payée
+ * ne compte pas : le client peut recommencer (cf. reclaimUnpaidSelfPromo).
+ * Fail-closed : en cas d'erreur DB on renvoie `true` (= considéré déjà
+ * utilisé → pas de remise), car ça touche à l'argent ; on préfère refuser une
+ * remise que d'en accorder une non vérifiable.
  */
 export async function hasRedeemedSelfPromo(
   supabase: ServiceClient,
   email: string,
   season: number
 ): Promise<boolean> {
-  const normalized = email.trim().toLowerCase();
   const { data, error } = await supabase
     .from("self_promo_redemptions")
-    .select("id")
-    .eq("email", normalized)
+    .select("order_id")
+    .eq("email", email.trim().toLowerCase())
     .eq("season", season)
     .maybeSingle();
 
@@ -117,5 +119,60 @@ export async function hasRedeemedSelfPromo(
     console.error("hasRedeemedSelfPromo failed:", error.message);
     return true;
   }
-  return !!data;
+  if (!data) return false;
+
+  const { data: order, error: orderError } = await supabase
+    .from("orders")
+    .select("payment_status")
+    .eq("id", data.order_id)
+    .maybeSingle();
+  if (orderError) console.error("hasRedeemedSelfPromo order failed:", orderError.message);
+  return !order || !["pending", "failed"].includes(order.payment_status);
+}
+
+/**
+ * Libère l'avoir retenu par une commande précédente jamais payée, pour que le
+ * client qui revient de Stripe (carte refusée, retour arrière) ne perde pas sa
+ * remise. L'ancienne session de paiement est fermée d'abord : il ne peut donc
+ * jamais exister deux sessions remisées payables en même temps.
+ *
+ * Renvoie `false` si l'avoir est réellement utilisé, ou au moindre doute.
+ */
+export async function reclaimUnpaidSelfPromo(
+  supabase: ServiceClient,
+  stripe: Stripe,
+  email: string,
+  season: number
+): Promise<boolean> {
+  const { data: held } = await supabase
+    .from("self_promo_redemptions")
+    .select("order_id")
+    .eq("email", email.trim().toLowerCase())
+    .eq("season", season)
+    .maybeSingle();
+  if (!held) return false;
+
+  // Commande absente : une autre requête est peut-être en train de la créer.
+  const { data: order } = await supabase
+    .from("orders")
+    .select("payment_status, stripe_session_id")
+    .eq("id", held.order_id)
+    .maybeSingle();
+  if (!order || !["pending", "failed"].includes(order.payment_status)) return false;
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(order.stripe_session_id);
+    // Le webhook passera la commande en `failed`.
+    if (session.status === "open") await stripe.checkout.sessions.expire(session.id);
+    else if (session.status !== "expired") return false;
+  } catch (e) {
+    console.error("reclaimUnpaidSelfPromo failed:", e instanceof Error ? e.message : "unknown");
+    return false;
+  }
+
+  const { error } = await supabase
+    .from("self_promo_redemptions")
+    .delete()
+    .eq("order_id", held.order_id);
+  return !error;
 }

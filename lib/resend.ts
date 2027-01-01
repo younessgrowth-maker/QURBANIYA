@@ -54,7 +54,13 @@ type SendEmailParams = Parameters<Resend["emails"]["send"]>[0];
  * leur marqueur `*_sent_at` alors que rien n'avait été envoyé.
  */
 async function sendEmail(params: SendEmailParams) {
-  const result = await getResend().emails.send(params);
+  let result = await getResend().emails.send(params);
+  // Resend limite le nombre d'envois par seconde : à l'ouverture, ou pendant un
+  // envoi groupé, on patiente au lieu de perdre l'email.
+  for (let i = 0; i < 4 && result.error?.name === "rate_limit_exceeded"; i++) {
+    await new Promise((r) => setTimeout(r, 600 * (i + 1) + Math.random() * 400));
+    result = await getResend().emails.send(params);
+  }
   if (result.error) {
     throw new Error(`Resend: ${result.error.name ?? "error"} — ${result.error.message}`);
   }
@@ -524,7 +530,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
     ${goldButton("FINALISER MA COMMANDE", resumeUrl)}
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;">
-      Ce lien reste valable 24 h après la création de votre commande.<br>
+      Ce lien expire moins de 24 h après le début de votre commande.<br>
       Au-delà, il vous faudra recommencer le tunnel de réservation.
     </p>
 
@@ -547,7 +553,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `${esc(order.prenom)}, votre sacrifice Aïd ${AID_YEAR} vous attend`,
+    subject: `${order.prenom}, votre sacrifice Aïd ${AID_YEAR} vous attend`,
     html,
   });
 
@@ -935,8 +941,8 @@ export async function sendAidReminder(order: Order) {
     to: order.email,
     headers: unsubscribeHeaders(order.email),
     subject: qty > 1
-      ? `🐑 ${esc(order.prenom)}, vos ${qty} sacrifices du ${AID_DATE_SHORT} approchent`
-      : `🐑 ${esc(order.prenom)}, votre sacrifice du ${AID_DATE_SHORT} approche`,
+      ? `🐑 ${order.prenom}, vos ${qty} sacrifices du ${AID_DATE_SHORT} approchent`
+      : `🐑 ${order.prenom}, votre sacrifice du ${AID_DATE_SHORT} approche`,
     html,
     replyTo: SUPPORT_EMAIL,
   });
