@@ -321,7 +321,7 @@ function CityServiceJsonLd({ city }: { city: City }) {
         description: `Sacrifice délégué en ligne : mouton sacrifié à Madagascar au nom du client, viande distribuée sur place, vidéo nominative. ${PRICE_AMOUNT} € tout compris.`,
         provider: { "@type": "Organization", name: "Qurbaniya", url: "https://qurbaniya.fr" },
         areaServed: {
-          "@type": city.slug === "ile-de-france" ? "AdministrativeArea" : "City",
+          "@type": "City",
           name: city.name,
         },
         offers: {

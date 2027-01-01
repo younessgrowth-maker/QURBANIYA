@@ -45,6 +45,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Pages villes sans information propre à la ville, fusionnées dans le guide.
+      {
+        source: "/mouton-aid-:ville(paris|toulouse|marseille|lille|strasbourg|bordeaux|nice|rennes|nantes|grenoble|mulhouse|dijon|rouen|ile-de-france)",
+        destination: "/blog/reserver-mouton-aid",
+        permanent: true,
+      },
       // Deux articles prix de 2026 fusionnés dans une page permanente.
       {
         source: "/blog/:slug(prix-mouton-france-2026|combien-coute-mouton-aid-2026-france)",

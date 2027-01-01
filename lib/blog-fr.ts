@@ -88,9 +88,9 @@ export const FR_ARTICLES = [
     slug: "sacrifice-aid-en-ligne-comment-ca-marche",
     title: "Sacrifice de l'Aïd en ligne : comment ça marche ?",
     excerpt:
-      "Les quatre étapes, la vidéo nominative, l'annulation et ce qu'en disent les savants, y compris sur le sacrifice à l'étranger.",
-    updatedIso: "2026-12-26",
-    readTime: "3 min",
+      "Ce qui est compris dans le prix, les étapes jusqu'à la vidéo, et sept questions à poser avant de payer, à nous comme aux autres.",
+    updatedIso: "2027-01-01",
+    readTime: "5 min",
     category: "Guide pratique",
   },
   {

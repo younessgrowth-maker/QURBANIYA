@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
@@ -8,6 +9,11 @@ import { blogArticleUrl, blogHreflangAlternates, LOCALE_CONFIG, type Locale } fr
 import { og } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import { UI } from "@/lib/ui-strings";
+
+export type GuideImage = { src: string; width: number; height: number; alt: string; caption: string };
+
+/** Le troupeau de l'Aïd 2026, image tirée de notre vidéo. */
+export const HERD_IMAGE = { src: "/images/troupeau-madagascar.jpg", width: 848, height: 478 };
 
 /**
  * Modèle des pages permanentes du blog (adresse sans année). Une page fournit
@@ -23,6 +29,8 @@ export type GuideMeta = {
   publishedIso: string;
   updatedIso: string;
   updatedLabel: string;
+  /** Photo prise par l'équipe, affichée sous le résumé et reprise au partage */
+  image?: GuideImage;
 };
 
 export function guideMetadata(g: GuideMeta, locale: Locale = "fr"): Metadata {
@@ -109,7 +117,7 @@ export default function GuidePage({
       author: { "@type": "Organization", name: "Qurbaniya", url: "https://qurbaniya.fr" },
       datePublished: guide.publishedIso,
       dateModified: guide.updatedIso,
-      image: `${siteUrl(locale)}/opengraph-image`,
+      image: guide.image ? `${siteUrl(locale)}${guide.image.src}` : `${siteUrl(locale)}/opengraph-image`,
       publisher: {
         "@type": "Organization",
         name: "Qurbaniya",
@@ -160,6 +168,20 @@ export default function GuidePage({
           </ul>
         </div>
         <div className="mb-10">{action}</div>
+
+        {guide.image && (
+          <figure className="mb-10">
+            <Image
+              src={guide.image.src}
+              width={guide.image.width}
+              height={guide.image.height}
+              alt={guide.image.alt}
+              sizes="(min-width: 768px) 736px, 100vw"
+              className="w-full h-auto rounded-xl"
+            />
+            <figcaption className="text-sm text-text-muted mt-2">{guide.image.caption}</figcaption>
+          </figure>
+        )}
 
         <div className="space-y-10">
           {children}

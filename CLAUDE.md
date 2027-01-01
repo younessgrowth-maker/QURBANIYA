@@ -34,7 +34,7 @@
 2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente), même après la date d'ouverture. Avec elle, il ouvre seul à la date prévue.
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Blog : les pages à adresse permanente (`/blog/prix-mouton-aid`, `/blog/reserver-mouton-aid` en français seulement) se mettent à jour sur place, sans créer de nouvelle URL. Relever de nouveaux prix sourcés, changer la date de mise à jour et la fourchette de `lib/market-prices.ts`. Pages de dates (`/blog/date-aid-al-adha`, `/blog/tabaski`, `/blog/jour-arafat`) : elles suivent `lib/constants.ts` ; relire les passages propres à l'année, et remplacer « prévu » par « confirmé » quand la date officielle est annoncée. Guides religieux et calendaires (Ramadan, dix premiers jours, jours du sacrifice, prière, étranger, famille, défunt, cheveux et ongles, âge, don ou sacrifice) : dans les cinq langues, `components/blog/guides/more/<langue>.ts` ; cinq d'entre eux ont leur version française dans `app/(fr)/blog/<slug>/page.tsx`. Modifier toutes les langues ensemble. Sources dans `lib/fiqh-sources.ts`, toute affirmation religieuse est vérifiée dans la source citée avant publication, et les divergences entre écoles sont signalées. Chaque année : `RAMADAN_START_ISO` et `EID_FITR_ISO` (`lib/aid-dates.ts`), `RAMADAN_SUNSETS` et `EID_SUNRISES` (`components/blog/guides/shared.ts`), les tableaux de plusieurs années, et la date de mise à jour des cartes dans `lib/blog-fr.ts`. Dans `don-association-sacrifice-aid`, relire aussi les taux et plafonds fiscaux sur la fiche F426 de Service-Public. Les autres versions traduites (en, es, ar, tr) reprennent les mêmes faits dans `components/blog/guides/<langue>.ts` : modifier les deux ensemble. Les textes du menu, du pied de page et des formulaires sont dans `lib/ui-strings.ts`.
-5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer le bloc. Page Belgique (`app/(fr)/mouton-aid-belgique`) : relire les règles des trois régions et leurs sources, surtout Bruxelles (fin de l'abattage à Anderlecht annoncée pour fin 2028) et la Wallonie (interdiction à domicile annoncée). Pages Suisse et Québec : relire aussi les règles, les sources et le prix cité.
+5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer la ville et ajouter sa redirection : une page ville sans information propre est un abus aux yeux de Google (« doorway pages »). Page Belgique (`app/(fr)/mouton-aid-belgique`) : relire les règles des trois régions et leurs sources, surtout Bruxelles (fin de l'abattage à Anderlecht annoncée pour fin 2028) et la Wallonie (interdiction à domicile annoncée). Pages Suisse et Québec : relire aussi les règles, les sources et le prix cité.
 6. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes), puis les rappels J-30, J-10 et J-3 depuis le même écran. L'envoi est bloqué tant que les réservations sont fermées, et chaque rappel hors de sa période (`lib/announcements.ts`).
 7. Messages aux clients, depuis `/admin/messages` : vérification du nom (J-25 à J-10), date confirmée (après avoir passé `AID_DATE_CONFIRMED` à `true`), début des sacrifices (quand l'équipe sur place le dit), vidéo en attente (J+3 à J+14).
 
@@ -54,7 +54,7 @@ app/
   avis/  faq/  unsubscribe/  blog/
   en/ ar/           Parcours complets : (home), (shop) order, confirmation, my-order, my-video, (blog)
   es/ ar/ tr/       Landings et blog traduits, chacun avec son layout racine (langue de <html>)
-  mouton-aid-<ville>/   18 pages villes (SEO local), plus 3 pages pays : belgique, suisse, quebec (trame commune : `components/sections/CountryLanding.tsx`)
+  mouton-aid-<ville>/   4 pages villes ayant leur liste d'abattoirs sourcée (les autres redirigent vers /blog/reserver-mouton-aid, next.config), plus 3 pages pays : belgique, suisse, quebec (trame commune : `components/sections/CountryLanding.tsx`)
   api/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
     stripe/webhook/    Paiement confirmé ou expiré (idempotent, rejoué par Stripe en cas d'échec)
@@ -77,6 +77,7 @@ lib/
   announcements.ts    Annonce d'ouverture et rappels J-30, J-10, J-3 : destinataires, périodes d'envoi, anti-doublon (table announcement_sends)
   order-messages.ts   Messages de suivi aux clients : destinataires, périodes, anti-doublon (table order_message_sends)
   whatsapp-cloud.ts   Vidéos par l'API officielle de Meta (voir docs/whatsapp-meta.md)
+  sitemap-entries.ts, indexnow.ts   Plan du site, et pages modifiées signalées à Bing chaque matin (cron daily-check)
   video-link.ts       Lien personnel signé vers « Ma vidéo »
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
@@ -162,6 +163,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Animations :** Framer Motion, variants dans `lib/animations.ts`. Autorisé : fade, slide, scale, blur. Interdit : bounce, rotate, shake.
 - **Icônes :** Lucide React.
 - **Ne jamais écrire en dur** dans un composant : une année, une date, le prix, un chiffre de stock ou d'ancienneté. Tout vient de `lib/constants.ts` et `lib/stock.ts`.
+- **Référencement** : priorité à ceux qui veulent déléguer leur sacrifice (accueil, FAQ, `/blog/sacrifice-aid-en-ligne-comment-ca-marche`), pas au volume. Ne pas créer une page par variante de mot-clé ; ajouter plutôt du vécu (photos, chiffres, preuves) aux pages existantes.
 - **Honnêteté** : n'afficher que ce qui est vérifiable. Pas de fausse urgence, pas de chiffre approximé, pas de taux de satisfaction non mesuré. L'ancienneté s'écrit « depuis {SERVICE_SINCE_YEAR} » (année du nom Qurbaniya). Le total « +{STATS.sacrificesCompleted} sacrifices » compte aussi les éditions faites avant 2025 par la même équipe sous un autre nom : toujours écrire « par notre équipe ».
 - **Ton :** vouvoiement, chaleureux, respectueux. Signature des emails et du SAV : « L'équipe Qurbaniya », jamais un prénom.
 

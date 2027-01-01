@@ -1,4 +1,5 @@
-import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { HERD_IMAGE } from "@/components/blog/GuidePage";
+import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 import { eidDates, SRC, SUNSETS, UPDATED } from "./shared";
 import type { Guide, Landing } from "./types";
 
@@ -292,6 +293,24 @@ export function guides(): Guide[] {
           ],
         },
         {
+          id: "kontrol",
+          h2: "Ödeme yapmadan önce sorulacak 7 soru",
+          blocks: [
+            "Bu soruları her hizmete, bize de sorun. Belirsiz bir cevap, ödeme yapmamak için iyi bir nedendir.",
+            {
+              ul: [
+                "**Paranızı kim alıyor?** Şirketin adını bulun ve resmî kayıttan kontrol edin. Biz bir Fransız şirketiyiz.",
+                "**Kurban hangi ülkede kesiliyor?** Ülke, ödemeden önce yazılı olmalıdır. Bizde kesim Madagaskar'da yapılır.",
+                "**Hayvan kaç yaşında?** En küçük yaş, bağlı olduğunuz mezhebe göre değişir. Koyunlarımızın hepsi bir yaşından büyüktür.",
+                "**Kesim sizin adınıza filme alınıyor mu?** Toplu bir video sizin koyununuzu göstermez. Biz her kesimi ayrı çekeriz.",
+                "**Video fiyata dâhil mi?** Bazı hizmetler ayrıca ücret alır. Bizde fiyata dâhildir.",
+                "**İptal ederseniz ne olur?** Yazılı kuralı arayın. Bizde kurban kesilmediği sürece ödediğiniz tutarın tamamı iade edilir.",
+                `**Video gelmezse ne olur?** Son bir tarih isteyin. Bizde bayramdan ${VIDEO_GUARANTEE_DAYS} gün sonra hâlâ video yoksa tutarın tamamı iade edilir.`,
+              ],
+            },
+          ],
+        },
+        {
           id: "gecerli",
           h2: "Vekâletle kurban geçerli mi?",
           blocks: [
@@ -321,7 +340,12 @@ export function guides(): Guide[] {
         { q: "Videodaki koyun neden keçiye benziyor?", a: "Madagaskar'ın yerli koyunları çok kısa tüylü ve yünsüzdür, bu yüzden keçiye benzeyebilir. Ama koyundurlar." },
       ],
       publishedIso: "2026-03-10",
-      updatedIso: UPDATED,
+      image: {
+        ...HERD_IMAGE,
+        alt: "Madagaskar'da kısa tüylü, kahverengi, siyah ve beyaz koyunlardan oluşan sürü",
+        caption: "2026 Kurban Bayramı öncesi Madagaskar'daki koyunlarımız. Kısa tüylüdürler, yünleri yoktur.",
+      },
+      updatedIso: "2027-01-01",
     },
   ];
 }

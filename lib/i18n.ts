@@ -334,7 +334,7 @@ for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
 //   2. Si on est sur un index blog "/blog" ou "/{lang}/blog" → renvoie "/{target}/blog"
 //   3. Si on est sur un article blog (matched dans REVERSE_SLUG_MAP) → translate
 //   4. Si c'est une page du parcours client (JOURNEY_PATHS) → la même, traduite
-//   5. Sinon (page non traduite : /commander, /faq, /mouton-aid-paris…) →
+//   5. Sinon (page non traduite : /commander, /faq, /mouton-aid-lyon…) →
 //      renvoie homepage langue cible "/" ou "/{target}" — c'est le fallback
 //      acceptable pour les pages qui n'existent que en français.
 export function translatePath(currentPath: string, targetLocale: Locale): string {

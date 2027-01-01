@@ -1,3 +1,5 @@
+import type { GuideImage } from "@/components/blog/GuidePage";
+
 /** Texte court : `**gras**` et `[lien](url)` sont acceptés. */
 export type Inline = string;
 
@@ -24,6 +26,7 @@ export interface Guide {
   faq: { q: string; a: string }[];
   /** Articles liés en bas de page (clés de BLOG_ARTICLES_I18N) ; par défaut, tous les autres */
   related?: string[];
+  image?: GuideImage;
   publishedIso: string;
   updatedIso: string;
 }

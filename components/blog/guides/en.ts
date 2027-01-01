@@ -1,4 +1,5 @@
-import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { HERD_IMAGE } from "@/components/blog/GuidePage";
+import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 import { eidDates, SRC, SUNSETS, UPDATED } from "./shared";
 import type { Guide, LandingMeta } from "./types";
 
@@ -268,10 +269,28 @@ export function guides(): Guide[] {
           blocks: [
             {
               ul: [
-                "**You order.** You give the name for the sacrifice and pay by card. The order page is in French.",
+                "**You order.** You give the name for the sacrifice and pay by card.",
                 "**We set aside a sheep** that meets the conditions of the sacrifice.",
                 "**The sacrifice is done** after the Eid prayer, by a qualified sheikh who says the name you gave.",
                 "**You receive your video** by email. We aim for Eid day, and at the latest within the three days that follow.",
+              ],
+            },
+          ],
+        },
+        {
+          id: "check",
+          h2: "7 questions to ask before you pay",
+          blocks: [
+            "Ask any service, including ours. A vague answer is a good reason not to pay.",
+            {
+              ul: [
+                "**Who takes your money?** Look for the company name and check it in the official register. We are a French company.",
+                "**In which country is the sacrifice done?** It should be written before you pay. Ours is in Madagascar.",
+                "**How old is the animal?** The minimum age depends on the school you follow. All our sheep are over one year old.",
+                "**Is the sacrifice filmed in your name?** A group video does not show your sheep. We film each sacrifice separately.",
+                "**Is the video included in the price?** Some services charge extra. With us it is included.",
+                "**What if you cancel?** Look for the written rule. With us you get a full refund as long as the sacrifice has not been done.",
+                `**What if no video arrives?** Ask for a deadline. With us, if there is no video ${VIDEO_GUARANTEE_DAYS} days after Eid, you get a full refund.`,
               ],
             },
           ],
@@ -306,7 +325,12 @@ export function guides(): Guide[] {
         { q: "Why does the sheep look like a goat in the video?", a: "Local sheep in Madagascar have very short hair and no wool, so they can look like goats. They are sheep." },
       ],
       publishedIso: "2026-03-10",
-      updatedIso: UPDATED,
+      image: {
+        ...HERD_IMAGE,
+        alt: "Herd of short-haired brown, black and white sheep in Madagascar",
+        caption: "Our sheep in Madagascar before Eid 2026. They have short hair and no wool.",
+      },
+      updatedIso: "2027-01-01",
     },
   ];
 }

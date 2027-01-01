@@ -7,6 +7,7 @@ import {
   withCronAlert,
   type AdminProblem,
 } from "@/lib/alerts";
+import { submitChangedUrls } from "@/lib/indexnow";
 import { getStripe } from "@/lib/stripe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { orderRef } from "@/lib/utils";
@@ -159,6 +160,12 @@ export const GET = withCronAlert("daily-check", async (req: NextRequest) => {
   ];
   const alerted = await alertAdmins(problems);
 
+  // Référencement : sans rapport avec les contrôles, un échec ne les fausse pas.
+  const indexnow = await submitChangedUrls().catch((e: unknown) => {
+    console.error("[cron/daily-check] indexnow", e);
+    return null;
+  });
+
   const errors = results.flatMap((r) =>
     r.status === "rejected"
       ? [{ reason: r.reason instanceof Error ? r.reason.message : "erreur inconnue" }]
@@ -172,6 +179,7 @@ export const GET = withCronAlert("daily-check", async (req: NextRequest) => {
     refunds_checked: refunds.status === "fulfilled" ? refunds.value.checked : null,
     problems: problems.length,
     alerted,
+    indexnow,
     errors,
   });
 });

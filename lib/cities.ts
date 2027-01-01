@@ -1,22 +1,7 @@
-export type CitySlug =
-  | "paris"
-  | "lyon"
-  | "toulouse"
-  | "marseille"
-  | "lille"
-  | "strasbourg"
-  | "bordeaux"
-  | "nice"
-  | "montpellier"
-  | "rennes"
-  | "nantes"
-  | "grenoble"
-  | "nimes"
-  | "saint-etienne"
-  | "mulhouse"
-  | "dijon"
-  | "rouen"
-  | "ile-de-france";
+// Une ville n'a sa page que si nous avons sa liste d'abattoirs, sourcée. Sans
+// elle, la page ne dirait rien de propre à la ville : Google y voit un abus
+// (« doorway pages »). Les autres redirigent vers /blog/reserver-mouton-aid.
+export type CitySlug = "lyon" | "montpellier" | "nimes" | "saint-etienne";
 
 export type City = {
   slug: CitySlug;
@@ -40,13 +25,6 @@ export type City = {
 };
 
 export const CITIES: Record<CitySlug, City> = {
-  paris: {
-    slug: "paris",
-    name: "Paris",
-    at: "à Paris",
-    region: "Île-de-France (75)",
-    department: "de Paris",
-  },
   lyon: {
     slug: "lyon",
     name: "Lyon",
@@ -65,48 +43,6 @@ export const CITIES: Record<CitySlug, City> = {
         url: "https://www.rhone.gouv.fr/Actualites/Dispositions-reglementaires-relatives-a-la-celebration-de-la-fete-de-l-AID-AL-ADHA-2026",
       },
     },
-  },
-  toulouse: {
-    slug: "toulouse",
-    name: "Toulouse",
-    at: "à Toulouse",
-    region: "Occitanie (31)",
-    department: "de la Haute-Garonne",
-  },
-  marseille: {
-    slug: "marseille",
-    name: "Marseille",
-    at: "à Marseille",
-    region: "Provence-Alpes-Côte d'Azur (13)",
-    department: "des Bouches-du-Rhône",
-  },
-  lille: {
-    slug: "lille",
-    name: "Lille",
-    at: "à Lille",
-    region: "Hauts-de-France (59)",
-    department: "du Nord",
-  },
-  strasbourg: {
-    slug: "strasbourg",
-    name: "Strasbourg",
-    at: "à Strasbourg",
-    region: "Grand Est (67)",
-    department: "du Bas-Rhin",
-  },
-  bordeaux: {
-    slug: "bordeaux",
-    name: "Bordeaux",
-    at: "à Bordeaux",
-    region: "Nouvelle-Aquitaine (33)",
-    department: "de la Gironde",
-  },
-  nice: {
-    slug: "nice",
-    name: "Nice",
-    at: "à Nice",
-    region: "Provence-Alpes-Côte d'Azur (06)",
-    department: "des Alpes-Maritimes",
   },
   montpellier: {
     slug: "montpellier",
@@ -128,27 +64,6 @@ export const CITIES: Record<CitySlug, City> = {
         url: "https://infoccitanie.fr/herault-celebration-de-laid-el-adha-la-prefecture-informe/",
       },
     },
-  },
-  rennes: {
-    slug: "rennes",
-    name: "Rennes",
-    at: "à Rennes",
-    region: "Bretagne (35)",
-    department: "d'Ille-et-Vilaine",
-  },
-  nantes: {
-    slug: "nantes",
-    name: "Nantes",
-    at: "à Nantes",
-    region: "Pays de la Loire (44)",
-    department: "de la Loire-Atlantique",
-  },
-  grenoble: {
-    slug: "grenoble",
-    name: "Grenoble",
-    at: "à Grenoble",
-    region: "Auvergne-Rhône-Alpes (38)",
-    department: "de l'Isère",
   },
   nimes: {
     slug: "nimes",
@@ -186,34 +101,6 @@ export const CITIES: Record<CitySlug, City> = {
         url: "https://www.loire.gouv.fr/actualites/communiques-2026/fete-musulmane-du-sacrifice-2026-aid-el-kebir-ou-aid-al-adha",
       },
     },
-  },
-  mulhouse: {
-    slug: "mulhouse",
-    name: "Mulhouse",
-    at: "à Mulhouse",
-    region: "Grand Est (68)",
-    department: "du Haut-Rhin",
-  },
-  dijon: {
-    slug: "dijon",
-    name: "Dijon",
-    at: "à Dijon",
-    region: "Bourgogne-Franche-Comté (21)",
-    department: "de la Côte-d'Or",
-  },
-  rouen: {
-    slug: "rouen",
-    name: "Rouen",
-    at: "à Rouen",
-    region: "Normandie (76)",
-    department: "de la Seine-Maritime",
-  },
-  "ile-de-france": {
-    slug: "ile-de-france",
-    name: "Île-de-France",
-    at: "en Île-de-France",
-    region: "75, 77, 78, 91, 92, 93, 94, 95",
-    department: "de votre département",
   },
 };
 

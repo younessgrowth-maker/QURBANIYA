@@ -1,4 +1,5 @@
-import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { HERD_IMAGE } from "@/components/blog/GuidePage";
+import { AID_HIJRI_YEAR, AID_YEAR, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 import { eidDates, SRC, SUNSETS, UPDATED } from "./shared";
 import type { Guide, Landing } from "./types";
 
@@ -292,6 +293,24 @@ export function guides(): Guide[] {
           ],
         },
         {
+          id: "comprobar",
+          h2: "7 preguntas antes de pagar",
+          blocks: [
+            "Hágalas a cualquier servicio, también al nuestro. Una respuesta vaga es una buena razón para no pagar.",
+            {
+              ul: [
+                "**¿Quién cobra su dinero?** Busque el nombre de la empresa y compruébelo en el registro oficial. Nosotros somos una empresa francesa.",
+                "**¿En qué país se hace el sacrificio?** Debe estar escrito antes del pago. El nuestro se hace en Madagascar.",
+                "**¿Qué edad tiene el animal?** La edad mínima depende de la escuela que usted siga. Todos nuestros corderos tienen más de un año.",
+                "**¿Se graba el sacrificio a su nombre?** Un vídeo de grupo no muestra su cordero. Nosotros grabamos cada sacrificio por separado.",
+                "**¿El vídeo está incluido en el precio?** Algunos servicios lo cobran aparte. Con nosotros está incluido.",
+                "**¿Qué pasa si cancela?** Busque la norma por escrito. Con nosotros recupera todo el importe mientras el sacrificio no se haya realizado.",
+                `**¿Qué pasa si no llega el vídeo?** Pida una fecha límite. Con nosotros, si no hay vídeo ${VIDEO_GUARANTEE_DAYS} días después del Eid, le devolvemos todo el importe.`,
+              ],
+            },
+          ],
+        },
+        {
           id: "valido",
           h2: "¿Es válido delegar el sacrificio?",
           blocks: [
@@ -321,7 +340,12 @@ export function guides(): Guide[] {
         { q: "¿Por qué el cordero del vídeo parece una cabra?", a: "Las ovejas locales de Madagascar tienen el pelo muy corto y sin lana, por eso pueden parecer cabras. Son ovejas." },
       ],
       publishedIso: "2026-03-10",
-      updatedIso: UPDATED,
+      image: {
+        ...HERD_IMAGE,
+        alt: "Rebaño de ovejas de pelo corto, marrones, negras y blancas, en Madagascar",
+        caption: "Nuestras ovejas en Madagascar antes del Eid 2026. Tienen el pelo corto y no tienen lana.",
+      },
+      updatedIso: "2027-01-01",
     },
   ];
 }
