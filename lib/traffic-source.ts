@@ -8,6 +8,8 @@ const MAX_LENGTH = 60;
 export type TrafficSource = { source: string; campaign: string | null };
 
 const HOSTS: [RegExp, string][] = [
+  // Avant Google : une messagerie web n'est pas une recherche.
+  [/^(mail|outlook|webmail|messagerie)\.|^com\.google\.android\.gm$/, "email"],
   [/(^|\.)google\./, "google"],
   [/(^|\.)(chatgpt\.com|openai\.com)$/, "chatgpt"],
   [/(^|\.)perplexity\.ai$/, "perplexity"],
@@ -61,12 +63,26 @@ export function resolveTrafficSource(
   return { source: "direct", campaign };
 }
 
+// Remis à zéro à chaque vrai chargement du document.
+let referrerRead = false;
+
 /**
  * À appeler à chaque page. Une visite directe n'efface jamais une provenance
  * connue ; un nouveau clic depuis un autre site la remplace.
+ *
+ * `document.referrer` garde sa valeur d'arrivée pendant toute la navigation
+ * interne, et même après un rechargement : on ne le lit qu'à l'arrivée. Ensuite,
+ * seule une adresse qui porte sa propre campagne change la provenance.
  */
 export function rememberTrafficSource() {
   try {
+    const tagged = /[?&](gclid|utm_source)=/.test(window.location.search);
+    const entry = performance.getEntriesByType("navigation")[0] as
+      | PerformanceNavigationTiming
+      | undefined;
+    const arrival = !referrerRead && (!entry || entry.type === "navigate");
+    referrerRead = true;
+    if (!arrival && !tagged && sessionStorage.getItem(KEY)) return;
     const found = resolveTrafficSource(
       window.location.search,
       document.referrer,

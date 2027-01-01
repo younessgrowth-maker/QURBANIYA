@@ -2,6 +2,7 @@ import { AID_DATE, CURRENT_YEAR } from "@/lib/constants";
 import type { Locale } from "@/lib/i18n";
 import { aidLabel } from "@/lib/locale-dates";
 import { getT } from "@/lib/messages";
+import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import type { Order } from "@/types";
 
 // ─── Étapes de suivi d'une commande (partagé) ──────────────────────────────
@@ -30,14 +31,15 @@ export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"):
   // passage des constantes à l'année suivante, son suivi serait revenu à
   // « sacrifice prévu le … » avec la date de la nouvelle édition.
   const isPastSeason = (order.season ?? CURRENT_YEAR) < CURRENT_YEAR;
-  const aidPassed = isPastSeason || now.getTime() >= AID_DATE.getTime();
+  const aidStarted = now.getTime() >= AID_DATE.getTime();
   const isPaid = order.payment_status === "paid";
+  const isFailed = order.payment_status === "failed";
   const videoSent = order.video_sent === true;
-  // Robuste multi-mouton : vidéo "prête" si au moins un path uploadé
-  // (video_paths) ou l'ancien video_url (commandes pre-0020).
-  const videoReady =
-    (Array.isArray(order.video_paths) && order.video_paths.length > 0) ||
-    !!order.video_url;
+  const allVideosReady = expandOrderToSacrifices(order).every((s) => s.videoPath);
+  // « Effectué » n'est jamais déduit de l'heure : il faut la vidéo de chaque
+  // mouton, ou une édition terminée. Le jour de l'Aïd, les sacrifices sont en
+  // cours, et le client règle parfois ses propres actes sur cette information.
+  const sacrificeDone = isPaid && (isPastSeason || videoSent || allVideosReady);
 
   const received: OrderStep = {
     id: "received",
@@ -62,11 +64,24 @@ export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"):
     ];
   }
 
+  // Paiement jamais abouti : rien n'est réservé, donc aucun sacrifice à suivre.
+  if (isFailed) {
+    return [
+      received,
+      {
+        id: "paid",
+        label: t("Paiement non abouti"),
+        description: t("Votre paiement n'a pas abouti : aucun sacrifice n'est réservé."),
+        status: "current",
+      },
+    ];
+  }
+
   const steps: OrderStep[] = [
     received,
     {
       id: "paid",
-      label: t("Paiement confirmé"),
+      label: isPaid ? t("Paiement confirmé") : t("Paiement en attente"),
       description: isPaid
         ? t("Votre paiement a été validé par notre prestataire bancaire.")
         : t("En attente de la confirmation de votre paiement."),
@@ -77,22 +92,29 @@ export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"):
     },
     {
       id: "sacrifice",
-      label: t("Sacrifice effectué"),
-      description: aidPassed
+      label: sacrificeDone
+        ? t("Sacrifice effectué")
+        : isPaid && aidStarted
+          ? t("Sacrifices en cours")
+          : t("Sacrifice"),
+      description: sacrificeDone
         ? t("Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah.")
-        : t("Sacrifice prévu le {date}, jour de l'Aïd al-Adha.", { date: aidLabel(locale, "long") }),
-      status: aidPassed ? "done" : "pending",
-      doneAt: aidPassed && !isPastSeason ? AID_DATE.toISOString() : null,
+        : !isPaid
+          ? t("Il sera prévu une fois votre paiement confirmé.")
+          : aidStarted
+            ? t("Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.")
+            : t("Sacrifice prévu le {date}, jour de l'Aïd al-Adha.", { date: aidLabel(locale, "long") }),
+      status: sacrificeDone ? "done" : "pending",
     },
     {
       id: "video",
       label: t("Vidéo nominative"),
       description: videoSent
         ? t("Votre vidéo vous a été envoyée par email. Vous pouvez aussi la retrouver sur la page « Ma vidéo », avec votre email et votre référence de commande.")
-        : videoReady
+        : allVideosReady
           ? t("La vidéo est prête, mise à disposition imminente.")
           : t("Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place."),
-      status: videoSent ? "done" : videoReady ? "current" : "pending",
+      status: videoSent ? "done" : isPaid && allVideosReady ? "current" : "pending",
       doneAt: videoSent ? order.video_sent_at : null,
     },
   ];

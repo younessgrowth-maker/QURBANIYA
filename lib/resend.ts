@@ -49,7 +49,9 @@ type SendEmailParams = Parameters<Resend["emails"]["send"]>[0];
  * crons, livraison vidéo) considéraient l'email comme parti et posaient
  * leur marqueur `*_sent_at` alors que rien n'avait été envoyé.
  */
-async function sendEmail(params: SendEmailParams) {
+async function sendEmail(message: SendEmailParams) {
+  // L'expéditeur est une adresse noreply : sans ceci, la réponse d'un client se perd.
+  const params = { replyTo: SUPPORT_EMAIL, ...message };
   let result = await getResend().emails.send(params);
   // Resend limite le nombre d'envois par seconde : à l'ouverture, ou pendant un
   // envoi groupé, on patiente au lieu de perdre l'email.
@@ -509,7 +511,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
       ${introSentence}
-      ${t("Aïd {year} approche (le {date}) et les places se remplissent vite.", { year: AID_YEAR, date: aidLabel(locale, "short") })}
+      ${t("L'Aïd al-Adha {year} est prévu le {date}. Vous pouvez annuler et être remboursé intégralement tant que le sacrifice n'a pas eu lieu.", { year: AID_YEAR, date: aidLabel(locale, "short") })}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">

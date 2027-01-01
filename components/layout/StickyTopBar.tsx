@@ -85,6 +85,8 @@ export default function StickyTopBar() {
   const stock = getStockStatus(remaining, total);
   const isUpcoming = phase === "upcoming";
   const stockCritical = stock.level === "critical";
+  // Le rouge est réservé au stock réellement presque épuisé.
+  const scarce = phase === "open" && stockCritical;
   const stockLow = stock.level === "low";
   const displayedFillPct = stock.reservedPct;
 
@@ -106,9 +108,7 @@ export default function StickyTopBar() {
           exit={{ y: -64, opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className={`fixed top-0 left-0 right-0 z-[60] text-white shadow-lg ${
-            isUpcoming
-              ? "bg-primary"
-              : "bg-gradient-to-r from-urgency via-[#b91c1c] to-urgency"
+            scarce ? "bg-gradient-to-r from-urgency via-[#b91c1c] to-urgency" : "bg-primary"
           }`}
         >
           <div className="max-w-7xl mx-auto px-3 md:px-4 py-2.5 md:py-2 flex items-center gap-3 md:gap-5 font-inter">
@@ -195,7 +195,7 @@ export default function StickyTopBar() {
                 pour rester cohérent avec le Hero et le SoldOutPanel. */}
             <Link
               href={path("/commander")}
-              className={`flex-shrink-0 bg-white ${isUpcoming ? "text-primary" : "text-urgency"} font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap`}
+              className={`flex-shrink-0 bg-white ${scarce ? "text-urgency" : "text-primary"} font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap`}
             >
               {isWaitlist ? t("Liste d'attente") : t("Réserver")}
               <span className="inline-block ms-1 rtl:rotate-180" aria-hidden>

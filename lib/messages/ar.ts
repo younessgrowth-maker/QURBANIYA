@@ -154,7 +154,6 @@ export const AR: Record<MessageKey, string> = {
   "VOTRE SACRIFICE COMPLET": "أضحيتك كاملة",
   "COMPLET": "كاملة",
   "Tout est inclus. Aucune surprise.": "السعر شامل كل شيء، دون مفاجآت.",
-  "Places limitées": "عدد محدود",
   "Offre Aïd el-Kébir {year}": "عيد الأضحى {year}",
   "Par mouton · Tout inclus · TVA incluse": "للخروف الواحد · شامل كل شيء · شامل الضريبة",
   "Jusqu'à {max} moutons par commande, chacun à son nom et avec sa vidéo":
@@ -314,8 +313,6 @@ export const AR: Record<MessageKey, string> = {
   "Trois sacrifices": "ثلاث أضاحٍ",
   "Vous et deux proches": "عنك وعن اثنين من أقاربك",
   "Cinq sacrifices": "خمس أضاحٍ",
-  "Pour votre foyer": "عن أهل بيتك",
-  "Le plus populaire": "الأكثر طلبًا",
   "Autre quantité (notamment 4 sacrifices)": "عدد آخر (مثل 4 أضاحٍ)",
   "{n} sacrifices": "عدد الأضاحي: {n}",
   "{n} sacrifice": "عدد الأضاحي: {n}",
@@ -484,7 +481,6 @@ export const AR: Record<MessageKey, string> = {
   "Prochaines étapes": "الخطوات التالية",
   "Email de confirmation avec le récapitulatif de votre commande": "رسالة تأكيد فيها ملخص حجزك",
   "Rappel 7 jours avant le sacrifice": "تذكير قبل الذبح بسبعة أيام",
-  "Notification le jour du sacrifice": "رسالة يوم الذبح",
   "Preuve vidéo par email — le jour de l'Aïd, jusqu'à 3 jours selon la zone":
     "الفيديو عبر البريد الإلكتروني: يوم العيد، أو خلال الأيام الثلاثة التالية بحسب المنطقة",
   "Bonjour, mon paiement pour la commande {ref} ne semble pas confirmé. Pouvez-vous vérifier ?":
@@ -547,7 +543,7 @@ export const AR: Record<MessageKey, string> = {
   "Paiement confirmé": "تأكد الدفع",
   "Votre paiement a été validé par notre prestataire bancaire.": "تم قبول الدفع.",
   "En attente de la confirmation de votre paiement.": "في انتظار تأكيد الدفع.",
-  "Sacrifice effectué": "ذبح الأضحية",
+  "Sacrifice effectué": "تم ذبح الأضحية",
   "Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah.":
     "ذبح الشيخ أضحيتك باسمك وفق السنة.",
   "Sacrifice prévu le {date}, jour de l'Aïd al-Adha.": "الموعد المتوقع: {date}، يوم عيد الأضحى.",
@@ -556,4 +552,16 @@ export const AR: Record<MessageKey, string> = {
   "La vidéo est prête, mise à disposition imminente.": "الفيديو جاهز وسيصلك قريبًا جدًا.",
   "Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place.":
     "يتوفر بعد الذبح: يوم العيد، أو خلال الأيام الثلاثة التالية بحسب المنطقة والظروف هناك.",
+  "Paiement non abouti": "لم يكتمل الدفع",
+  "Votre paiement n'a pas abouti : aucun sacrifice n'est réservé.": "لم يكتمل الدفع، ولم تُحجز أي أضحية.",
+  "Paiement en attente": "في انتظار الدفع",
+  "Sacrifices en cours": "الذبح جارٍ",
+  "Sacrifice": "أضحيتك",
+  "Il sera prévu une fois votre paiement confirmé.": "يُحدَّد موعدها بعد تأكيد الدفع.",
+  "Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.": "تُذبح الأضاحي خلال أيام العيد. وسيؤكد لك الفيديو أن أضحيتك قد ذُبحت.",
+  "Cinq noms différents": "خمسة أسماء مختلفة",
+  "Ce nom sera prononcé lors du sacrifice. Pour un cadeau, c'est en général celui de votre proche.": "يُذكر هذا الاسم عند الذبح. وفي الهدية يكون عادةً اسم من تُهدى إليه.",
+  "Utiliser « {name} »": "استعمل «{name}»",
+  "Rien n'a été débité. Vous pouvez reprendre votre commande ci-dessous.": "لم يُخصم أي مبلغ. يمكنك إكمال حجزك أدناه.",
+  "Cette adresse est la vôtre. Indiquez celle de votre proche, ou décochez l'envoi par email.": "هذا بريدك أنت. اكتب بريد من تُهدى إليه الأضحية، أو ألغِ خيار الإرسال بالبريد.",
 };

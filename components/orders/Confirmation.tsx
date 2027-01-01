@@ -820,7 +820,6 @@ function NextStepsCard() {
   const steps = [
     { icon: Mail, text: "Email de confirmation avec le récapitulatif de votre commande" },
     { icon: Calendar, text: "Rappel 7 jours avant le sacrifice" },
-    { icon: Check, text: "Notification le jour du sacrifice" },
     { icon: Video, text: "Preuve vidéo par email — le jour de l'Aïd, jusqu'à 3 jours selon la zone" },
   ] as const;
 
@@ -883,13 +882,8 @@ function WhatsAppFallback({ orderId }: { orderId?: string }) {
 function ActionButtons({ orderId, onPrint }: { orderId?: string; onPrint: () => void }) {
   const t = useT();
   const path = usePath();
-  // L'espace client est en français : ailleurs, le suivi de la commande.
-  const trackingHref =
-    useLocale() === "fr"
-      ? "/mes-commandes"
-      : orderId
-        ? path(`/ma-commande/${orderId}`)
-        : path("/ma-video");
+  // Le suivi de la commande s'ouvre sans connexion, contrairement à l'espace client.
+  const trackingHref = path(orderId ? `/ma-commande/${orderId}` : "/ma-video");
   return (
     <motion.div
       initial={{ opacity: 0 }}

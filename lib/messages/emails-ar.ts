@@ -98,8 +98,8 @@ export const EMAILS_AR: Record<EmailKey, string> = {
     "حجزك لأضحية صدقةً، باسم {name}، في انتظار الدفع.",
   "Votre commande pour <strong>{n} sacrifices</strong> est en attente de paiement.":
     "حجزك في انتظار الدفع. <strong>عدد الأضاحي: {n}</strong>.",
-  "Aïd {year} approche (le {date}) et les places se remplissent vite.":
-    "اقترب عيد {year} ({date})، وعدد الخراف محدود.",
+  "L'Aïd al-Adha {year} est prévu le {date}. Vous pouvez annuler et être remboursé intégralement tant que le sacrifice n'a pas eu lieu.":
+    "عيد الأضحى {year} متوقع يوم {date}. ويمكنك الإلغاء واسترداد المبلغ كاملًا ما دامت الأضحية لم تُذبح.",
   "Récap de votre commande": "ملخص حجزك",
   "{n} sacrifices mouton — Aïd {year}": "عدد الخراف: {n} — عيد {year}",
   "Sacrifice mouton — Aïd {year}": "أضحية: خروف واحد — عيد {year}",

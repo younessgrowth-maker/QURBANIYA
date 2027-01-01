@@ -151,6 +151,7 @@ export default function OrderForm({
   const inFlightRef = useRef(false);
   // Retour de Stripe sans paiement : la saisie est restaurée et on l'explique.
   const [paymentCancelled, setPaymentCancelled] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
   // Dernier nom proposé d'office : un nom tapé par le client n'est jamais écrasé.
   const suggestedRef = useRef("");
   const trackedStepsRef = useRef(new Set<string>());
@@ -180,6 +181,7 @@ export default function OrderForm({
   const sacrifices = watch("sacrifices") ?? [];
   const isGift = watch("is_gift");
   const notifyRecipient = watch("notify_recipient");
+  const recipientName = watch("recipient_name") || "";
   const referralCode = watch("referred_by_code") || "";
   const email = watch("email") || "";
   const prenom = watch("prenom") || "";
@@ -206,18 +208,23 @@ export default function OrderForm({
   };
 
   // Propose le nom du premier sacrifice à partir de l'identité déjà saisie.
+  // Jamais pour un cadeau : le client indique lui-même le nom à prononcer.
   useEffect(() => {
+    if (isGift) return;
     const current = getValues("sacrifices.0.niyyah") ?? "";
     if (current !== "" && current !== suggestedRef.current) return;
     const next = suggestedNiyyah(firstIntention, prenom, nom, t);
     suggestedRef.current = next;
     if (next !== current) setValue("sacrifices.0.niyyah", next);
     if (next) clearErrors("sacrifices.0.niyyah");
-  }, [prenom, nom, firstIntention, getValues, setValue, clearErrors, t]);
+  }, [isGift, prenom, nom, firstIntention, getValues, setValue, clearErrors, t]);
 
   useEffect(() => {
     const draft = readOrderDraft();
-    if (draft) reset(draft);
+    if (draft) {
+      reset(draft);
+      setDraftRestored(true);
+    }
     if (new URLSearchParams(window.location.search).get("paiement") === "annule") {
       setPaymentCancelled(true);
       track("payment_cancelled");
@@ -232,6 +239,20 @@ export default function OrderForm({
     window.addEventListener("pageshow", onPageShow);
     return () => window.removeEventListener("pageshow", onPageShow);
   }, [reset]);
+
+  // Le brouillon suit la saisie : un rechargement ou un onglet fermé par le
+  // téléphone ne fait rien perdre.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const subscription = watch((values) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => saveOrderDraft(values), 400);
+    });
+    return () => {
+      clearTimeout(timer);
+      subscription.unsubscribe();
+    };
+  }, [watch]);
 
   // Synchronise atomiquement quantity ET la longueur de `sacrifices`.
   // Avant : un useEffect séparé étendait le tableau APRÈS le rendu de la
@@ -411,7 +432,9 @@ export default function OrderForm({
         <div role="status" className="rounded-card border border-gold/30 bg-gold/5 p-4 text-sm">
           <p className="font-bold text-text-primary mb-1">{t("Votre paiement n'a pas été effectué")}</p>
           <p className="text-text-muted leading-relaxed">
-            {t(
+            {!draftRestored
+              ? t("Rien n'a été débité. Vous pouvez reprendre votre commande ci-dessous.")
+              : t(
               "Rien n'a été débité. Vérifiez vos informations ci-dessous, puis reprenez quand vous le souhaitez. Si votre carte a été refusée, vérifiez son plafond de paiement auprès de votre banque ou essayez une autre carte."
             )}
           </p>
@@ -481,16 +504,13 @@ export default function OrderForm({
           <p className="text-urgency text-sm mb-3">{t.loose(errors.quantity.message)}</p>
         )}
 
-        {/* Grid de cards : 2x2 mobile, 4 cols desktop. Wording neutre et
-            respectueux. Une seule vignette informative \"Le plus populaire\"
-            sur l'offre 2 sacrifices — repere d'usage factuel, pas une
-            promesse religieuse. */}
+        {/* Grille : 2 x 2 sur mobile, 4 colonnes sur ordinateur. */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 pt-2">
           {([
-            { qty: 1, title: "Un sacrifice", subtitle: "Pour vous ou un proche", popular: false },
-            { qty: 2, title: "Deux sacrifices", subtitle: "Vous et un proche", popular: true },
-            { qty: 3, title: "Trois sacrifices", subtitle: "Vous et deux proches", popular: false },
-            { qty: 5, title: "Cinq sacrifices", subtitle: "Pour votre foyer", popular: false },
+            { qty: 1, title: "Un sacrifice", subtitle: "Pour vous ou un proche" },
+            { qty: 2, title: "Deux sacrifices", subtitle: "Vous et un proche" },
+            { qty: 3, title: "Trois sacrifices", subtitle: "Vous et deux proches" },
+            { qty: 5, title: "Cinq sacrifices", subtitle: "Cinq noms différents" },
           ] as const).map((pack) => {
             const selected = quantity === pack.qty;
             return (
@@ -501,23 +521,10 @@ export default function OrderForm({
                 className={`relative text-start rounded-xl p-3.5 transition-all duration-200 ${
                   selected
                     ? "bg-primary text-white shadow-glow-primary scale-[1.02] border-2 border-primary"
-                    : pack.popular
-                    ? "bg-white border-2 border-gold/50 text-text-primary hover:border-gold hover:shadow-soft"
                     : "bg-white border-2 border-gray-200 text-text-primary hover:border-primary/40 hover:shadow-soft"
                 }`}
                 aria-pressed={selected}
               >
-                {pack.popular && (
-                  <span
-                    className={`absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.08em] whitespace-nowrap shadow-sm ${
-                      selected
-                        ? "bg-white text-primary"
-                        : "bg-gold text-white"
-                    }`}
-                  >
-                    {t("Le plus populaire")}
-                  </span>
-                )}
                 <div className="font-bold text-sm leading-tight">
                   {t(pack.title)}
                 </div>
@@ -587,6 +594,87 @@ export default function OrderForm({
         </p>
       </div>
 
+      {/* ── Mode cadeau ── */}
+      <div>
+        <label className="flex items-center gap-3 p-4 mb-4 rounded-lg border border-gray-200 bg-white cursor-pointer hover:border-gold/30 transition-colors">
+          <input
+            type="checkbox"
+            checked={!!isGift}
+            onChange={(e) => {
+              setValue("is_gift", e.target.checked);
+              if (e.target.checked) {
+                // Le nom de l'acheteur, proposé d'office, ne doit jamais partir
+                // avec un cadeau : le nom à prononcer est à indiquer.
+                const current = getValues("sacrifices.0.niyyah") ?? "";
+                if (current === suggestedRef.current || current === suggestedNiyyah(firstIntention, prenom, nom, t)) {
+                  setValue("sacrifices.0.niyyah", "");
+                  suggestedRef.current = "";
+                }
+              } else {
+                // Un champ masqué ne doit pas bloquer l'envoi.
+                setValue("notify_recipient", false);
+                setValue("recipient_email", "");
+              }
+            }}
+            className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
+          />
+          <Gift size={18} className="text-gold flex-shrink-0" aria-hidden />
+          <span className="text-sm">
+            <span className="font-semibold text-text-primary block">{t("J'offre ce sacrifice en cadeau")}</span>
+            <span className="text-text-muted-light text-xs">{t("Ajoutez un message et prévenez votre proche par email")}</span>
+          </span>
+        </label>
+
+        {isGift && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="space-y-4 mb-4"
+          >
+            <Field label={t("Nom du bénéficiaire")} error={errors.recipient_name?.message} htmlFor="form-recipient-name">
+              <input
+                {...register("recipient_name")}
+                id="form-recipient-name"
+                autoComplete="off"
+                className={inputClass}
+                placeholder={t("Prénom et nom du bénéficiaire")}
+              />
+            </Field>
+            <Field label={t("Message personnalisé")} optional error={errors.recipient_message?.message} hint={t("Apparaîtra sur la confirmation envoyée au bénéficiaire (max. 500 caractères)")} htmlFor="form-recipient-message">
+              <textarea
+                {...register("recipient_message")}
+                id="form-recipient-message"
+                className={`${inputClass} resize-none`}
+                rows={2}
+                placeholder={t("Un petit message pour accompagner le cadeau...")}
+              />
+            </Field>
+            <label className="flex items-center gap-2 text-sm text-text-muted cursor-pointer">
+              <input
+                type="checkbox"
+                {...register("notify_recipient")}
+                className="rounded border-gray-300 text-primary focus:ring-primary"
+              />
+              {t("Envoyer la confirmation et la vidéo au bénéficiaire par email")}
+            </label>
+            {notifyRecipient && (
+              <Field label={t("Email du bénéficiaire")} error={errors.recipient_email?.message} htmlFor="form-recipient-email">
+                <input
+                  {...register("recipient_email")}
+                  id="form-recipient-email"
+                  type="email"
+                  autoComplete="off"
+                  inputMode="email"
+                  className={inputClass}
+                  placeholder={t("email@du.beneficiaire")}
+                />
+              </Field>
+            )}
+          </motion.div>
+        )}
+      </div>
+
       {/* ── Blocs dynamiques : 1 par sacrifice ── */}
       {Array.from({ length: quantity }).map((_, idx) => {
         const blockIntention = sacrifices[idx]?.intention ?? "pour_moi";
@@ -640,7 +728,7 @@ export default function OrderForm({
             {/* Niyyah */}
             <Field
               label={
-                idx > 0 && blockIntention !== "sadaqa"
+                (idx > 0 || isGift) && blockIntention !== "sadaqa"
                   ? t("Nom prononcé lors du sacrifice")
                   : blockIntention === "famille"
                   ? t("Nom prononcé pour votre famille")
@@ -650,7 +738,9 @@ export default function OrderForm({
               }
               error={niyyahError}
               hint={
-                idx > 0
+                isGift && idx === 0
+                  ? t("Ce nom sera prononcé lors du sacrifice. Pour un cadeau, c'est en général celui de votre proche.")
+                  : idx > 0
                   ? t("Le sacrifice est accompli à ce nom.")
                   : t("Le sacrifice est accompli à ce nom. Modifiez-le si besoin.")
               }
@@ -662,7 +752,7 @@ export default function OrderForm({
                 autoComplete="off"
                 className={inputClass}
                 placeholder={
-                  idx > 0 && blockIntention === "famille"
+                  (idx > 0 || isGift) && blockIntention !== "sadaqa"
                     ? t("Ex : Fatima")
                     : blockIntention === "famille"
                     ? t("Ex : Famille Ben Ali")
@@ -671,83 +761,19 @@ export default function OrderForm({
                     : t("Votre prénom")
                 }
               />
+              {isGift && idx === 0 && !sacrifices[0]?.niyyah?.trim() && recipientName.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setValue("sacrifices.0.niyyah", recipientName.trim(), { shouldValidate: true })}
+                  className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
+                >
+                  {t("Utiliser « {name} »", { name: recipientName.trim() })}
+                </button>
+              )}
             </Field>
           </div>
         );
       })}
-
-      {/* ── Mode cadeau ── */}
-      <div>
-        <label className="flex items-center gap-3 p-4 mb-4 rounded-lg border border-gray-200 bg-white cursor-pointer hover:border-gold/30 transition-colors">
-          <input
-            type="checkbox"
-            checked={!!isGift}
-            onChange={(e) => {
-              setValue("is_gift", e.target.checked);
-              if (!e.target.checked) {
-                // Un champ masqué ne doit pas bloquer l'envoi.
-                setValue("notify_recipient", false);
-                setValue("recipient_email", "");
-              }
-            }}
-            className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
-          />
-          <Gift size={18} className="text-gold flex-shrink-0" aria-hidden />
-          <span className="text-sm">
-            <span className="font-semibold text-text-primary block">{t("J'offre ce sacrifice en cadeau")}</span>
-            <span className="text-text-muted-light text-xs">{t("Ajoutez un message et prévenez votre proche par email")}</span>
-          </span>
-        </label>
-
-        {isGift && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="space-y-4 mb-4"
-          >
-            <Field label={t("Nom du bénéficiaire")} error={errors.recipient_name?.message} htmlFor="form-recipient-name">
-              <input
-                {...register("recipient_name")}
-                id="form-recipient-name"
-                autoComplete="name"
-                className={inputClass}
-                placeholder={t("Prénom et nom du bénéficiaire")}
-              />
-            </Field>
-            <Field label={t("Message personnalisé")} optional error={errors.recipient_message?.message} hint={t("Apparaîtra sur la confirmation envoyée au bénéficiaire (max. 500 caractères)")} htmlFor="form-recipient-message">
-              <textarea
-                {...register("recipient_message")}
-                id="form-recipient-message"
-                className={`${inputClass} resize-none`}
-                rows={2}
-                placeholder={t("Un petit message pour accompagner le cadeau...")}
-              />
-            </Field>
-            <label className="flex items-center gap-2 text-sm text-text-muted cursor-pointer">
-              <input
-                type="checkbox"
-                {...register("notify_recipient")}
-                className="rounded border-gray-300 text-primary focus:ring-primary"
-              />
-              {t("Envoyer la confirmation et la vidéo au bénéficiaire par email")}
-            </label>
-            {notifyRecipient && (
-              <Field label={t("Email du bénéficiaire")} error={errors.recipient_email?.message} htmlFor="form-recipient-email">
-                <input
-                  {...register("recipient_email")}
-                  id="form-recipient-email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  className={inputClass}
-                  placeholder={t("email@du.beneficiaire")}
-                />
-              </Field>
-            )}
-          </motion.div>
-        )}
-      </div>
 
       {/* ── Avoir des parrains 2026 : discret, replié par défaut ── */}
       {isReferrerCreditSeason(CURRENT_YEAR) && (

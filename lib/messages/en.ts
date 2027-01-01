@@ -154,7 +154,6 @@ export const EN = {
   "VOTRE SACRIFICE COMPLET": "YOUR COMPLETE QURBANI",
   "COMPLET": "COMPLETE",
   "Tout est inclus. Aucune surprise.": "Everything is included. No surprises.",
-  "Places limitées": "Limited places",
   "Offre Aïd el-Kébir {year}": "Eid al-Adha {year}",
   "Par mouton · Tout inclus · TVA incluse": "Per sheep · All included · VAT included",
   "Jusqu'à {max} moutons par commande, chacun à son nom et avec sa vidéo":
@@ -320,8 +319,6 @@ export const EN = {
   "Trois sacrifices": "Three sacrifices",
   "Vous et deux proches": "You and two loved ones",
   "Cinq sacrifices": "Five sacrifices",
-  "Pour votre foyer": "For your household",
-  "Le plus populaire": "Most popular",
   "Autre quantité (notamment 4 sacrifices)": "Another number (such as 4 sacrifices)",
   "{n} sacrifices": "{n} sacrifices",
   "{n} sacrifice": "{n} sacrifice",
@@ -495,7 +492,6 @@ export const EN = {
   "Prochaines étapes": "What happens next",
   "Email de confirmation avec le récapitulatif de votre commande": "Confirmation email with a summary of your order",
   "Rappel 7 jours avant le sacrifice": "Reminder 7 days before the sacrifice",
-  "Notification le jour du sacrifice": "Message on the day of the sacrifice",
   "Preuve vidéo par email — le jour de l'Aïd, jusqu'à 3 jours selon la zone":
     "Video proof by email: on Eid day, or up to 3 days later depending on the area",
   "Bonjour, mon paiement pour la commande {ref} ne semble pas confirmé. Pouvez-vous vérifier ?":
@@ -560,7 +556,7 @@ export const EN = {
   "Paiement confirmé": "Payment confirmed",
   "Votre paiement a été validé par notre prestataire bancaire.": "Your payment was accepted.",
   "En attente de la confirmation de votre paiement.": "Waiting for your payment to be confirmed.",
-  "Sacrifice effectué": "Your sacrifice",
+  "Sacrifice effectué": "Sacrifice completed",
   "Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah.":
     "The sheikh performed your sacrifice in your name, in line with the Sunnah.",
   "Sacrifice prévu le {date}, jour de l'Aïd al-Adha.": "Planned for {date}, the day of Eid al-Adha.",
@@ -569,4 +565,16 @@ export const EN = {
   "La vidéo est prête, mise à disposition imminente.": "The video is ready and will be with you very soon.",
   "Disponible une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone et les imprévus sur place.":
     "Available once the sacrifice is done: on Eid day, or up to 3 days later depending on the area and on what happens on site.",
+  "Paiement non abouti": "Payment not completed",
+  "Votre paiement n'a pas abouti : aucun sacrifice n'est réservé.": "Your payment was not completed, so no sacrifice has been booked.",
+  "Paiement en attente": "Payment pending",
+  "Sacrifices en cours": "Sacrifices under way",
+  "Sacrifice": "Your sacrifice",
+  "Il sera prévu une fois votre paiement confirmé.": "It will be planned once your payment is confirmed.",
+  "Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.": "The sacrifices take place during the days of Eid. Your video will confirm that yours has been done.",
+  "Cinq noms différents": "Five different names",
+  "Ce nom sera prononcé lors du sacrifice. Pour un cadeau, c'est en général celui de votre proche.": "This name will be said at the sacrifice. For a gift, it is usually your loved one's.",
+  "Utiliser « {name} »": "Use “{name}”",
+  "Rien n'a été débité. Vous pouvez reprendre votre commande ci-dessous.": "You have not been charged. You can start your order again below.",
+  "Cette adresse est la vôtre. Indiquez celle de votre proche, ou décochez l'envoi par email.": "This is your own address. Enter your loved one's, or untick the email option.",
 } as const;

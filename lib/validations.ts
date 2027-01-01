@@ -118,6 +118,19 @@ export const orderSchema = z
         path: ["recipient_email"],
       });
     }
+    // Le navigateur propose souvent l'adresse de l'acheteur : le proche ne
+    // recevrait rien, sans que personne ne le sache.
+    if (
+      data.is_gift &&
+      data.notify_recipient &&
+      data.recipient_email?.trim().toLowerCase() === data.email.trim().toLowerCase()
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Cette adresse est la vôtre. Indiquez celle de votre proche, ou décochez l'envoi par email.",
+        path: ["recipient_email"],
+      });
+    }
   });
 
 export type OrderFormValues = z.infer<typeof orderSchema>;
