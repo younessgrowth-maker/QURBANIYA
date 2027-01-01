@@ -118,7 +118,10 @@ export default function AgeMoutonPage() {
           <li>Que faites-vous s&apos;il tombe malade ou se blesse avant l&apos;Aïd ?</li>
         </ul>
         <p className={guideP}>
-          Ces questions valent pour une ferme, une boucherie ou un service de sacrifice délégué, le nôtre compris. Si vous suivez un avis précis sur l&apos;âge, <Link href="/faq" className={link}>écrivez-nous</Link> avant de commander.
+          Ces questions valent pour une ferme, une boucherie ou un service de sacrifice délégué, le nôtre compris.
+        </p>
+        <p className={guideP}>
+          Chez Qurbaniya, les moutons ont un an ou plus. Ils remplissent donc la condition d&apos;âge des quatre écoles. Pour toute autre question, <Link href="/faq" className={link}>écrivez-nous</Link> avant de commander.
         </p>
       </section>
 
