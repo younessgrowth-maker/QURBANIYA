@@ -148,6 +148,24 @@ export function unreleasedSlotsProblem(
   };
 }
 
+/**
+ * Plus de moutons payés que de places : deux clients ont payé les dernières
+ * places en même temps. Les paiements sont valides, c'est à l'admin de trancher.
+ */
+export function oversoldProblem(
+  order: { id: string; season?: number | null },
+  inventory: { total_slots: number; reserved_slots: number }
+): AdminProblem {
+  const extra = inventory.reserved_slots - inventory.total_slots;
+  return {
+    key: `oversold:${order.id}`,
+    title: "Plus de moutons vendus que prévu",
+    detail: `Avec la commande ${orderRef(order.id, order.season)}, ${inventory.reserved_slots} moutons sont payés pour ${inventory.total_slots} places : ${extra} de trop.`,
+    action:
+      "Prévoyez ce mouton supplémentaire et augmentez le total dans la table inventory de Supabase, ou remboursez la commande depuis /admin.",
+  };
+}
+
 type CronHandler = (req: NextRequest) => Promise<NextResponse>;
 
 /**
