@@ -66,7 +66,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: `Quand réserver pour l'Aïd ${AID_YEAR} ?`,
-    a: `Les réservations ouvrent le ${BOOKING_START_LABEL} et se terminent ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles.`,
+    a: `Ouverture des réservations : le ${BOOKING_START_LABEL}. Clôture : ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles.`,
   },
   {
     q: `Quelle est la date de l'Aïd al-Adha ${AID_YEAR} ?`,

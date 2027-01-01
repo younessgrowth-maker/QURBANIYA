@@ -142,7 +142,8 @@ export default function StickyTopBar() {
             <div className="flex-1 min-w-0 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 mb-1">
-                  {!isUpcoming && (
+                  {/* Pas d'alerte quand il n'y a aucune rareté à signaler. */}
+                  {!isUpcoming && stock.label && (
                     <AlertTriangle
                       size={13}
                       className="text-amber-200 flex-shrink-0"

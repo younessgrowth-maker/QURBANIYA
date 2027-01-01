@@ -87,12 +87,12 @@ export default function Header() {
   }, [open]);
 
   const handleSmoothScroll = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
     setOpen(false);
     const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    // Section absente de cette page : le lien ouvre l'accueil au bon endroit.
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   return (
@@ -126,12 +126,12 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav links */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label={ui.mainNav}>
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-8 whitespace-nowrap" aria-label={ui.mainNav}>
             {ui.nav.map((link) =>
               link.href.startsWith("#") ? (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={`${homeHref}${link.href}`}
                   onClick={(e) => handleSmoothScroll(e, link.href)}
                   className={`text-sm transition-colors duration-200 nav-link-animated ${
                     activeSection === link.href.slice(1)
@@ -157,7 +157,7 @@ export default function Header() {
           <div className="flex items-center gap-3 md:gap-4">
             {/* Urgency badge — desktop */}
             {notice && (
-              <div className="hidden md:flex items-center gap-1.5 text-urgency text-xs font-semibold">
+              <div className="hidden md:flex lg:hidden xl:flex items-center gap-1.5 text-urgency text-xs font-semibold whitespace-nowrap">
                 <Zap size={12} className="fill-current" />
                 <span>{notice}</span>
               </div>
@@ -178,7 +178,7 @@ export default function Header() {
             <LanguageSwitcher />
 
             {/* CTA — bascule en liste d'attente quand sold-out */}
-            <Link href={orderHref} className="hidden sm:block">
+            <Link href={orderHref} className="hidden sm:block whitespace-nowrap">
               <Button size="sm" variant="primary">
                 {orderLabel}
               </Button>
@@ -212,7 +212,7 @@ export default function Header() {
                 link.href.startsWith("#") ? (
                   <motion.a
                     key={link.href}
-                    href={link.href}
+                    href={`${homeHref}${link.href}`}
                     onClick={(e) => handleSmoothScroll(e, link.href)}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
