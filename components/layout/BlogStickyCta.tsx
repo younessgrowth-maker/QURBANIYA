@@ -8,8 +8,8 @@ import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { hasFullJourney } from "@/lib/i18n";
 
 export default function BlogStickyCta() {
-  const { isWaitlist, waitlistYear } = useInventory();
-  const { sticky } = useUi();
+  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const { sticky, notifyButton } = useUi();
   const locale = useLocale();
   const path = usePath();
   return (
@@ -24,11 +24,10 @@ export default function BlogStickyCta() {
         className="flex items-center justify-between gap-2 px-4 py-2.5 bg-primary text-white shadow-md active:bg-primary-dark transition-colors"
       >
         <span className="flex items-center gap-2 text-sm font-medium">
-          <span aria-hidden="true">🐑</span>
           <span>
             {sticky.eid} {isWaitlist ? waitlistYear : AID_YEAR} ·{" "}
             <strong className="font-bold">
-              {isWaitlist ? sticky.waitlist : sticky.order(PRICE_AMOUNT)}
+              {phase === "soldout" ? sticky.waitlist : isWaitlist ? notifyButton : sticky.order(PRICE_AMOUNT)}
             </strong>
           </span>
         </span>

@@ -22,7 +22,7 @@ const inclusions = [
 export default function Offer() {
   const t = useT();
   const path = usePath();
-  const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
+  const { phase, isWaitlist, remaining, total } = useInventory();
   const stock = getStockStatus(remaining, total);
   const urgency = useUrgency(phase === "upcoming");
   return (
@@ -91,12 +91,14 @@ export default function Offer() {
                 ))}
               </ul>
 
-              {/* CTA — bascule en liste d'attente quand sold-out */}
+              {/* Même libellé que le premier écran */}
               <Link href={path("/commander")} className="block">
-                <Button size="lg" variant="primary" className="w-full text-base glow-pulse">
-                  {isWaitlist
-                    ? t("S'INSCRIRE À LA LISTE D'ATTENTE {year}", { year: waitlistYear })
-                    : t("RÉSERVER MON SACRIFICE MAINTENANT")}
+                <Button size="lg" variant="primary" className="w-full text-base">
+                  {phase === "soldout"
+                    ? t("M'inscrire sur la liste d'attente")
+                    : isWaitlist
+                    ? t("Me prévenir de l'ouverture")
+                    : t("Réserver mon sacrifice, {price} €", { price: PRICE_AMOUNT })}
                 </Button>
               </Link>
 
@@ -118,10 +120,10 @@ export default function Offer() {
         </motion.div>
 
         {/* Payment icons */}
-        <div className="flex items-center justify-center gap-6 mt-8 text-text-muted-light/50">
+        <div className="flex items-center justify-center gap-6 mt-8 text-text-muted-light">
           <span className="text-xs font-semibold uppercase tracking-wider">Visa</span>
           <span className="text-xs font-semibold uppercase tracking-wider">Mastercard</span>
-          <CreditCard size={18} className="opacity-50" />
+          <CreditCard size={18} aria-hidden="true" />
           <span className="text-xs font-semibold uppercase tracking-wider">Stripe</span>
         </div>
       </div>

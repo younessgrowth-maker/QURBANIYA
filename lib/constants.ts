@@ -13,16 +13,16 @@ export const MAX_QUANTITY_PER_ORDER = 5;
 
 // ─── Historical stats (source of truth) ───
 export const STATS = {
-  sacrificesCompleted: 300,
-  mealsDistributed: 9000,   // 300 × MEALS_PER_SHEEP
-  familiesFed: 1500,        // 300 × FAMILIES_PER_SHEEP
+  // Total de l'équipe, éditions d'avant 2025 comprises (même équipe, autre nom :
+  // confirmé par le propriétaire). Toujours l'attribuer à « notre équipe »,
+  // jamais à « Qurbaniya depuis 2025 ».
+  sacrificesCompleted: 1000,
   rating: 5.0,              // = moyenne réelle Google (cf. lib/google-reviews)
 } as const;
 
-// Première édition de Qurbaniya (avant 2025, c'était une autre organisation :
-// ne pas s'en prévaloir). Seule mention d'ancienneté autorisée sur le
-// site : « depuis {SERVICE_SINCE_YEAR} » (pas de « X ans », qui devient faux
-// chaque année, ni de taux de satisfaction non mesuré).
+// Première édition sous le nom Qurbaniya. La même équipe exerçait avant sous un
+// autre nom. Ancienneté : « depuis {SERVICE_SINCE_YEAR} » (pas de « X ans », qui
+// devient faux chaque année, ni de taux de satisfaction non mesuré).
 export const SERVICE_SINCE_YEAR = 2025;
 
 // ═══ ÉDITION EN COURS — les seules valeurs à changer chaque année ═══════
