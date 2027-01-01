@@ -43,15 +43,17 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
+  // Langue de l'email d'où vient le clic.
+  const lang = req.nextUrl.searchParams.get("l") === "en" ? "&l=en" : "";
   const email = req.nextUrl.searchParams.get("email")?.toLowerCase();
   const token = req.nextUrl.searchParams.get("t");
 
   if (!email || !token || !verifyEmailToken(email, token)) {
-    return NextResponse.redirect(new URL("/unsubscribe?status=invalid", req.url));
+    return NextResponse.redirect(new URL(`/unsubscribe?status=invalid${lang}`, req.url));
   }
 
   await persistUnsubscribe(email, "page");
   return NextResponse.redirect(
-    new URL(`/unsubscribe?status=ok&email=${encodeURIComponent(email)}`, req.url)
+    new URL(`/unsubscribe?status=ok&email=${encodeURIComponent(email)}${lang}`, req.url)
   );
 }

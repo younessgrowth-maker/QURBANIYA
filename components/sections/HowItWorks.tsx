@@ -5,7 +5,9 @@ import { ShoppingCart, Calendar, Video, Mail } from "lucide-react";
 import SectionTitle from "@/components/ui/SectionTitle";
 import InlineCTA from "@/components/ui/InlineCTA";
 import type { LucideIcon } from "lucide-react";
+import { useT } from "@/components/providers/LocaleProvider";
 import { MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
+import type { Translate } from "@/lib/translate";
 
 interface Step {
   num: string;
@@ -14,41 +16,47 @@ interface Step {
   details: string[];
 }
 
-const steps: Step[] = [
+const buildSteps = (t: Translate): Step[] => [
   {
     num: "01",
     icon: ShoppingCart,
-    title: "VOUS COMMANDEZ",
-    details: [`De 1 à ${MAX_QUANTITY_PER_ORDER} moutons par commande`, "Indiquez un nom pour chaque sacrifice", "Paiement 100% sécurisé"],
+    title: t("VOUS COMMANDEZ"),
+    details: [
+      t("De 1 à {max} moutons par commande", { max: MAX_QUANTITY_PER_ORDER }),
+      t("Indiquez un nom pour chaque sacrifice"),
+      t("Paiement 100% sécurisé"),
+    ],
   },
   {
     num: "02",
     icon: Calendar,
-    title: "ON PRÉPARE",
-    details: ["Votre mouton est réservé", "Élevé en plein air", "Sélectionné avec soin"],
+    title: t("ON PRÉPARE"),
+    details: [t("Votre mouton est réservé"), t("Élevé en plein air"), t("Sélectionné avec soin")],
   },
   {
     num: "03",
     icon: Video,
-    title: "LE SACRIFICE",
-    details: ["Sacrifice conforme à la Sunnah", "Par notre cheikh diplômé", "Filmé en votre nom"],
+    title: t("LE SACRIFICE"),
+    details: [t("Sacrifice conforme à la Sunnah"), t("Par notre cheikh diplômé"), t("Filmé en votre nom")],
   },
   {
     num: "04",
     icon: Mail,
-    title: "VOUS RECEVEZ",
-    details: ["Vidéo nominative", "Au nom que vous avez indiqué", "Envoyée par email"],
+    title: t("VOUS RECEVEZ"),
+    details: [t("Vidéo nominative"), t("Au nom que vous avez indiqué"), t("Envoyée par email")],
   },
 ];
 
 export default function HowItWorks() {
+  const t = useT();
+  const steps = buildSteps(t);
   return (
     <section className="bg-bg-secondary section-padding dot-pattern" id="comment-ca-marche">
       <div className="max-w-6xl mx-auto">
         <SectionTitle
-          title="4 ÉTAPES, C'EST TOUT"
-          accent="C'EST TOUT"
-          subtitle="Un processus simple, transparent et conforme."
+          title={t("4 ÉTAPES, C'EST TOUT")}
+          accent={t("C'EST TOUT")}
+          subtitle={t("Un processus simple, transparent et conforme.")}
         />
 
         {/* Desktop: horizontal timeline */}
@@ -134,8 +142,8 @@ export default function HowItWorks() {
         </div>
 
         <InlineCTA
-          text={`Commencer maintenant — ${PRICE_AMOUNT}€`}
-          subtitle="Moins de 2 minutes pour réserver votre sacrifice."
+          text={t("Commencer maintenant — {price}€", { price: PRICE_AMOUNT })}
+          subtitle={t("Moins de 2 minutes pour réserver votre sacrifice.")}
         />
       </div>
     </section>

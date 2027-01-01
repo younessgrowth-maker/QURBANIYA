@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { whatsappUrl as buildWhatsappUrl } from "@/lib/constants";
+import { useT, useWhatsappUrl } from "@/components/providers/LocaleProvider";
 import { track } from "@/lib/track";
 
 export default function WhatsAppButton() {
@@ -19,11 +19,12 @@ export default function WhatsAppButton() {
   // pas intrusif. Sur mobile/petits écrans il reste compact.
   useEffect(() => {
     if (!visible) return;
-    const t = setTimeout(() => setPillExpanded(true), 800);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setPillExpanded(true), 800);
+    return () => clearTimeout(timer);
   }, [visible]);
 
-  const whatsappUrl = buildWhatsappUrl();
+  const whatsappUrl = useWhatsappUrl();
+  const t = useT();
 
   return (
     <AnimatePresence>
@@ -49,14 +50,14 @@ export default function WhatsAppButton() {
                 exit={{ opacity: 0, x: 20, scale: 0.85 }}
                 transition={{ type: "spring", stiffness: 260, damping: 22 }}
                 className="hidden sm:flex items-center gap-2 bg-white text-text-primary px-3 py-2 rounded-full shadow-lg border border-gray-200 hover:shadow-xl hover:border-[#25D366]/40 transition-all"
-                aria-label="Une question ? Écrivez-nous sur WhatsApp"
+                aria-label={t("Une question ? Écrivez-nous sur WhatsApp")}
               >
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#25D366] opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#25D366]"></span>
                 </span>
                 <span className="text-xs font-semibold leading-none whitespace-nowrap">
-                  Une question ?
+                  {t("Une question ?")}
                 </span>
               </motion.a>
             )}
@@ -71,7 +72,7 @@ export default function WhatsAppButton() {
               track("whatsapp_click", { source: "floating_button" })
             }
             className="group relative flex items-center justify-center w-14 h-14 bg-[#25D366] rounded-full shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300"
-            aria-label="Contacter sur WhatsApp"
+            aria-label={t("Contacter sur WhatsApp")}
           >
             <svg
               width="28"

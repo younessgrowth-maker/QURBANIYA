@@ -9,6 +9,8 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getInventory } from "@/lib/supabase/queries";
 import { getBookingPhase } from "@/lib/booking";
 import { PRICE_AMOUNT, CURRENT_YEAR, isOrderingOpen, isBeforeOpening, AID_YEAR, NEXT_AID_YEAR, ORDER_CUTOFF_DATE } from "@/lib/constants";
+import { hasFullJourney, localePath, parseLocale, type Locale } from "@/lib/i18n";
+import { getT } from "@/lib/messages";
 import { sanitizeReferralCode } from "@/lib/referral";
 import { computeSelfPromo, reclaimUnpaidSelfPromo } from "@/lib/self-promo";
 import { sanitizeAffiliateCode } from "@/lib/affiliate";
@@ -32,11 +34,22 @@ export async function POST(req: NextRequest) {
   const supabase = createServiceRoleClient();
   const orderId = randomUUID();
   let selfPromoReserved = false;
+  // Langue du client : messages, page Stripe, puis emails de la commande. Hors
+  // du schéma Zod, comme la provenance : une valeur inattendue vaut « fr ».
+  let locale: Locale = "fr";
   try {
+    const body = await req.json();
+    const requested = parseLocale(body?.locale);
+    if (hasFullJourney(requested)) locale = requested;
+    const t = getT(locale);
+
     if (isBeforeOpening()) {
       return NextResponse.json(
         {
-          error: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).`,
+          error: t(
+            "Les réservations pour l'Aïd al-Adha {year} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).",
+            { year: AID_YEAR }
+          ),
           code: "not_open_yet",
         },
         { status: 403 }
@@ -48,15 +61,16 @@ export async function POST(req: NextRequest) {
     if (!isOrderingOpen()) {
       return NextResponse.json(
         {
-          error:
-            `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont closes. La prochaine édition ouvrira début ${NEXT_AID_YEAR}.`,
+          error: t(
+            "Les réservations pour l'Aïd al-Adha {year} sont closes. La prochaine édition ouvrira début {next}.",
+            { year: AID_YEAR, next: NEXT_AID_YEAR }
+          ),
           code: "aid_closed",
         },
         { status: 403 }
       );
     }
 
-    const body = await req.json();
     const data = orderSchema.parse(body);
 
     // Anti-abus : chaque appel crée une session Stripe live et une ligne
@@ -69,8 +83,9 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         {
-          error:
-            "Trop de tentatives en peu de temps. Réessayez dans quelques minutes ou contactez-nous sur WhatsApp.",
+          error: t(
+            "Trop de tentatives en peu de temps. Réessayez dans quelques minutes ou contactez-nous sur WhatsApp."
+          ),
         },
         { status: 429 }
       );
@@ -86,7 +101,10 @@ export async function POST(req: NextRequest) {
     if (getBookingPhase(inventory) === "upcoming") {
       return NextResponse.json(
         {
-          error: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).`,
+          error: t(
+            "Les réservations pour l'Aïd al-Adha {year} ne sont pas encore ouvertes. Inscrivez-vous sur la liste d'attente pour être prévenu(e).",
+            { year: AID_YEAR }
+          ),
           code: "not_open_yet",
         },
         { status: 403 }
@@ -95,7 +113,10 @@ export async function POST(req: NextRequest) {
     if (inventory && (!inventory.isOpen || inventory.remaining <= 0)) {
       return NextResponse.json(
         {
-          error: `Les réservations pour l'Aïd ${AID_YEAR} sont complètes. Contactez-nous pour être inscrit sur liste d'attente.`,
+          error: t(
+            "Les réservations pour l'Aïd {year} sont complètes. Contactez-nous pour être inscrit sur liste d'attente.",
+            { year: AID_YEAR }
+          ),
           code: "inventory_full",
         },
         { status: 403 }
@@ -104,7 +125,10 @@ export async function POST(req: NextRequest) {
     if (inventory && inventory.remaining < quantity) {
       return NextResponse.json(
         {
-          error: `Il ne reste que ${inventory.remaining} mouton(s) disponible(s). Vous avez demandé ${quantity}. Ajustez votre commande ou contactez-nous via WhatsApp.`,
+          error: t(
+            "Il ne reste que {left} mouton(s) disponible(s). Vous avez demandé {asked}. Ajustez votre commande ou contactez-nous via WhatsApp.",
+            { left: inventory.remaining, asked: quantity }
+          ),
           code: "inventory_insufficient",
         },
         { status: 403 }
@@ -188,7 +212,7 @@ export async function POST(req: NextRequest) {
     // sur la page de paiement (`allow_promotion_codes` n'est pas activé).
     let stripeDiscounts: { coupon: string }[] | undefined;
     if (discountAmount > 0) {
-      const couponName = `Avoir parrain ${selfPromoCode}`;
+      const couponName = t("Avoir parrain {code}", { code: selfPromoCode ?? "" });
       const coupon = await stripe.coupons.create({
         amount_off: discountAmount * 100,
         currency: "eur",
@@ -224,14 +248,19 @@ export async function POST(req: NextRequest) {
             product_data: {
               name:
                 quantity === 1
-                  ? "Sacrifice Mouton — Qurbaniya"
-                  : `Sacrifice ${quantity} Moutons — Qurbaniya`,
+                  ? t("Sacrifice Mouton — Qurbaniya")
+                  : t("Sacrifice {n} Moutons — Qurbaniya", { n: quantity }),
               description:
                 quantity === 1
-                  ? `Sacrifice au nom de ${data.sacrifices[0]?.niyyah ?? ""} · Aïd el-Kébir ${AID_YEAR}`
-                  : `${quantity} sacrifices · Aïd el-Kébir ${AID_YEAR} · noms : ${data.sacrifices
-                      .map((s) => s.niyyah)
-                      .join(", ")}`,
+                  ? t("Sacrifice au nom de {name} · Aïd el-Kébir {year}", {
+                      name: data.sacrifices[0]?.niyyah ?? "",
+                      year: AID_YEAR,
+                    })
+                  : t("{n} sacrifices · Aïd el-Kébir {year} · noms : {names}", {
+                      n: quantity,
+                      year: AID_YEAR,
+                      names: data.sacrifices.map((s) => s.niyyah).join(", "),
+                    }),
             },
             unit_amount: PRICE_MOUTON,
           },
@@ -242,8 +271,9 @@ export async function POST(req: NextRequest) {
         },
       ],
       mode: "payment",
-      success_url: `${getBaseUrl()}/confirmation?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
-      cancel_url: `${getBaseUrl()}/commander?paiement=annule`,
+      ...(locale === "en" ? { locale: "en" as const } : {}),
+      success_url: `${getBaseUrl()}${localePath("/confirmation", locale)}?session_id={CHECKOUT_SESSION_ID}&order_id=${orderId}`,
+      cancel_url: `${getBaseUrl()}${localePath("/commander", locale)}?paiement=annule`,
       customer_email: data.email,
       metadata: {
         order_id: orderId,
@@ -266,7 +296,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const { error: insertError } = await supabase.from("orders").insert({
+    const row = {
       id: orderId,
       prenom: data.prenom,
       nom: data.nom,
@@ -304,7 +334,17 @@ export async function POST(req: NextRequest) {
       // malformée ne doit jamais empêcher une commande.
       traffic_source: cleanSourceValue(body?.traffic?.source),
       traffic_campaign: cleanSourceValue(body?.traffic?.campaign),
-    });
+    };
+    // La langue n'est écrite que si elle n'est pas celle par défaut. Colonne
+    // absente (migration 0034 pas encore appliquée, PGRST204) : la commande
+    // passe quand même, ses emails partiront en français.
+    let { error: insertError } = await supabase
+      .from("orders")
+      .insert(locale === "fr" ? row : { ...row, locale });
+    if (insertError?.code === "PGRST204" && locale !== "fr") {
+      console.error("orders.locale missing, order saved without it:", insertError.message);
+      ({ error: insertError } = await supabase.from("orders").insert(row));
+    }
 
     if (insertError) {
       // Échec FATAL : on ne renvoie PAS checkout_url. Sans ligne en DB, un
@@ -325,8 +365,7 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json(
         {
-          error:
-            "Impossible d'enregistrer la commande. Réessayez dans quelques instants.",
+          error: t("Impossible d'enregistrer la commande. Réessayez dans quelques instants."),
           code: "order_insert_failed",
         },
         { status: 500 }
@@ -363,7 +402,7 @@ export async function POST(req: NextRequest) {
       }
     }
     return NextResponse.json(
-      { error: "Erreur lors de la création de la commande." },
+      { error: getT(locale)("Erreur lors de la création de la commande.") },
       { status: 400 }
     );
   }

@@ -3,39 +3,39 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle2 } from "lucide-react";
-import { getUrgencyMessage } from "@/lib/constants";
+import { useT, useUrgency } from "@/components/providers/LocaleProvider";
 import type { RecentActivity } from "@/lib/recent-activity";
+import type { Translate } from "@/lib/translate";
 
 type Notif =
   | { kind: "static"; emoji: string; text: string }
   | { kind: "live"; firstName: string; ageMinutes: number };
 
-function buildStaticNotifications(): Notif[] {
-  const urgency = getUrgencyMessage();
+function buildStaticNotifications(urgency: string, t: Translate): Notif[] {
   return [
-    { kind: "static", emoji: "🔥", text: urgency.short },
+    { kind: "static", emoji: "🔥", text: urgency },
     {
       kind: "static",
       emoji: "📹",
-      text: "Chaque sacrifice est filmé et envoyé par email",
+      text: t("Chaque sacrifice est filmé et envoyé par email"),
     },
     {
       kind: "static",
       emoji: "✅",
-      text: "Sacrifice conforme à la Sunnah, effectué par un cheikh diplômé",
+      text: t("Sacrifice conforme à la Sunnah, effectué par un cheikh diplômé"),
     },
     {
       kind: "static",
       emoji: "🤲",
-      text: "Confiez votre sacrifice, concentrez-vous sur la spiritualité",
+      text: t("Confiez votre sacrifice, concentrez-vous sur la spiritualité"),
     },
   ];
 }
 
-function formatAge(min: number): string {
-  if (min < 60) return `il y a ${min} min`;
+function formatAge(min: number, t: Translate): string {
+  if (min < 60) return t("il y a {n} min", { n: min });
   const h = Math.floor(min / 60);
-  return `il y a ${h}h`;
+  return t("il y a {n}h", { n: h });
 }
 
 export default function SocialProofToast({
@@ -43,6 +43,8 @@ export default function SocialProofToast({
 }: {
   recentActivities?: RecentActivity[];
 }) {
+  const t = useT();
+  const urgency = useUrgency().short;
   const [current, setCurrent] = useState<number | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -55,10 +57,10 @@ export default function SocialProofToast({
       firstName: a.firstName,
       ageMinutes: a.ageMinutes,
     }));
-    const statics = buildStaticNotifications();
+    const statics = buildStaticNotifications(urgency, t);
     // Intercaler live et statiques (live d'abord), pour rotation engageante.
     return [...live, ...statics];
-  }, [recentActivities]);
+  }, [recentActivities, urgency, t]);
 
   const showNext = useCallback(() => {
     if (notifications.length === 0) return;
@@ -96,7 +98,7 @@ export default function SocialProofToast({
           <button
             onClick={() => setVisible(false)}
             className="absolute top-2 right-2 text-gray-300 hover:text-gray-500 transition-colors"
-            aria-label="Fermer"
+            aria-label={t("Fermer")}
           >
             <X size={14} />
           </button>
@@ -108,12 +110,11 @@ export default function SocialProofToast({
               </div>
               <div className="min-w-0">
                 <p className="text-sm text-text-primary leading-snug">
-                  <strong>{notif.firstName}</strong> vient de réserver son
-                  sacrifice
+                  <strong>{notif.firstName}</strong> {t("vient de réserver son sacrifice")}
                 </p>
                 <p className="text-xs text-text-muted-light mt-1 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald animate-pulse" />
-                  {formatAge(notif.ageMinutes)}
+                  {formatAge(notif.ageMinutes, t)}
                 </p>
               </div>
             </div>

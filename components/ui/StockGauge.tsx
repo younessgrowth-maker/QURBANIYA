@@ -4,7 +4,9 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { AID_DATE, getUrgencyMessage, AID_DATE_FULL, BOOKING_START_DATE } from "@/lib/constants";
+import { useLocale, useT, useUrgency } from "@/components/providers/LocaleProvider";
+import { AID_DATE, BOOKING_START_DATE } from "@/lib/constants";
+import { aidLabel } from "@/lib/locale-dates";
 
 interface StockGaugeProps {
   className?: string;
@@ -38,7 +40,9 @@ export default function StockGauge({
   const isInView = useInView(ref, { once: true, margin: "-40px" });
   const { percent, daysLeft } = computeWindowProgress();
   const { phase } = useInventory();
-  const urgency = getUrgencyMessage(undefined, phase === "upcoming");
+  const urgency = useUrgency(phase === "upcoming");
+  const t = useT();
+  const locale = useLocale();
 
   const barColor =
     percent >= 75
@@ -70,7 +74,11 @@ export default function StockGauge({
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-inter font-medium text-text-primary">
           <span className="text-lg">&#x1F411;</span>{" "}
-          <span className="font-bold">Aïd dans {daysLeft} {daysLeft > 1 ? "jours" : "jour"}</span>
+          <span className="font-bold">
+            {daysLeft > 1
+              ? t("Aïd dans {days} jours", { days: daysLeft })
+              : t("Aïd dans {days} jour", { days: daysLeft })}
+          </span>
         </span>
         <span
           className={cn(
@@ -80,7 +88,7 @@ export default function StockGauge({
               : "bg-emerald/10 text-emerald"
           )}
         >
-          {AID_DATE_FULL}
+          {aidLabel(locale)}
         </span>
       </div>
 

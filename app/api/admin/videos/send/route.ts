@@ -151,11 +151,12 @@ export async function POST(req: NextRequest) {
     try {
       const msg =
         videos.length > 1
-          ? videoDeliveryMessageMulti((order as Order).prenom, videos)
+          ? videoDeliveryMessageMulti((order as Order).prenom, videos, (order as Order).locale)
           : videoDeliveryMessage(
               (order as Order).prenom,
               videos[0].niyyah || `${(order as Order).prenom} ${(order as Order).nom}`,
-              videos[0].url
+              videos[0].url,
+              (order as Order).locale
             );
       await sendWhatsAppText({ to: phone, body: msg });
       waSent = true;

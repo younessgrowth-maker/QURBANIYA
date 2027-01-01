@@ -8,14 +8,16 @@ export const metadata: Metadata = {
 };
 
 export default async function UnsubscribePage(props: {
-  searchParams: Promise<{ status?: string; email?: string }>;
+  searchParams: Promise<{ status?: string; email?: string; l?: string }>;
 }) {
   const searchParams = await props.searchParams;
   const status = searchParams.status;
   const email = searchParams.email;
+  // Une seule page pour toutes les langues : elle n'est atteinte que depuis un email.
+  const en = searchParams.l === "en";
 
   return (
-    <main className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-16">
+    <main lang={en ? "en" : undefined} className="min-h-screen bg-bg-primary flex items-center justify-center px-4 py-16">
       <div className="max-w-md w-full bg-white border border-gray-100 rounded-2xl p-8 md:p-10 shadow-soft text-center">
         {status === "ok" ? (
           <>
@@ -23,15 +25,20 @@ export default async function UnsubscribePage(props: {
               <Check size={32} className="text-emerald" strokeWidth={3} />
             </div>
             <h1 className="text-2xl font-black uppercase text-text-primary mb-3">
-              Désinscription <span className="text-gold">confirmée</span>
+              {en ? "You are" : "Désinscription"}{" "}
+              <span className="text-gold">{en ? "unsubscribed" : "confirmée"}</span>
             </h1>
             <p className="text-text-muted leading-relaxed mb-2">
-              {email
-                ? `L'adresse ${email} ne recevra plus d'emails promotionnels de notre part.`
-                : "Vous ne recevrez plus d'emails promotionnels de notre part."}
+              {en
+                ? `We will not send any more promotional emails${email ? ` to ${email}` : ""}.`
+                : email
+                  ? `L'adresse ${email} ne recevra plus d'emails promotionnels de notre part.`
+                  : "Vous ne recevrez plus d'emails promotionnels de notre part."}
             </p>
             <p className="text-text-muted-light text-sm leading-relaxed">
-              Vous continuerez à recevoir les emails liés à vos commandes en cours (confirmation, vidéo du sacrifice, suivi) — exception légale pour les communications liées à l&apos;exécution d&apos;une commande.
+              {en
+                ? "You will still receive emails about your current orders (confirmation, video of the sacrifice, tracking), which we need to send to carry out your order."
+                : "Vous continuerez à recevoir les emails liés à vos commandes en cours (confirmation, vidéo du sacrifice, suivi) — exception légale pour les communications liées à l'exécution d'une commande."}
             </p>
           </>
         ) : status === "invalid" ? (
@@ -40,17 +47,19 @@ export default async function UnsubscribePage(props: {
               <AlertTriangle size={32} className="text-urgency" />
             </div>
             <h1 className="text-2xl font-black uppercase text-text-primary mb-3">
-              Lien invalide
+              {en ? "Invalid link" : "Lien invalide"}
             </h1>
             <p className="text-text-muted leading-relaxed mb-3">
-              Ce lien de désinscription n&apos;est plus valide ou a été modifié.
+              {en
+                ? "This unsubscribe link is no longer valid or has been changed."
+                : "Ce lien de désinscription n'est plus valide ou a été modifié."}
             </p>
             <p className="text-text-muted-light text-sm leading-relaxed">
-              Pour vous désinscrire, écrivez-nous à{" "}
+              {en ? "To unsubscribe, write to us at" : "Pour vous désinscrire, écrivez-nous à"}{" "}
               <a href="mailto:support@qurbaniya.fr" className="text-gold hover:underline font-semibold">
                 support@qurbaniya.fr
               </a>{" "}
-              et nous nous en chargerons sous 48h.
+              {en ? "and we will do it within 48 hours." : "et nous nous en chargerons sous 48h."}
             </p>
           </>
         ) : (
@@ -66,10 +75,10 @@ export default async function UnsubscribePage(props: {
 
         <div className="mt-8 pt-6 border-t border-gray-100">
           <Link
-            href="/"
+            href={en ? "/en" : "/"}
             className="text-sm text-text-muted-light hover:text-gold transition-colors"
           >
-            ← Retour à l&apos;accueil
+            {en ? "← Back to home" : "← Retour à l'accueil"}
           </Link>
         </div>
       </div>

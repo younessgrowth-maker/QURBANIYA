@@ -7,7 +7,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { orderSchema, type OrderFormValues } from "@/lib/validations";
 import { User, Users, Heart, CreditCard, Check, X, Loader2, Gift } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 import Button from "@/components/ui/Button";
+import { ordinal } from "@/lib/i18n";
+import type { Translate } from "@/lib/translate";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
 import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
@@ -37,14 +40,14 @@ type CreditState =
   | { status: "valid"; discountEur: number }
   | { status: "invalid"; reason: string };
 
-const CREDIT_ERRORS: Record<string, string> = {
+const CREDIT_ERRORS = {
   not_owner:
     "Ce code n'est pas rattaché à cette adresse email. Utilisez l'adresse de votre commande 2026.",
   not_eligible: "Ce code ne donne pas droit à un avoir.",
   already_used: "Votre avoir a déjà été utilisé.",
   rate_limited: "Vérification impossible pour le moment, réessayez dans quelques minutes.",
   network: "Vérification impossible pour le moment, réessayez dans quelques minutes.",
-};
+} as const;
 
 /* ── Field wrapper ── */
 function Field({ label, error, optional, hint, children, htmlFor }: {
@@ -58,15 +61,16 @@ function Field({ label, error, optional, hint, children, htmlFor }: {
    * à quoi correspond le champ — accessibilité cassée. */
   htmlFor?: string;
 }) {
+  const t = useT();
   return (
     <div>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-text-primary mb-1.5">
         {label}
-        {optional && <span className="text-text-muted-light ml-1 font-normal">(optionnel)</span>}
+        {optional && <span className="text-text-muted-light ml-1 font-normal">{t("(optionnel)")}</span>}
       </label>
       {hint && <p className="text-text-muted-light text-xs mb-1.5">{hint}</p>}
       {children}
-      {error && <p className="text-urgency text-sm mt-1.5">{error}</p>}
+      {error && <p className="text-urgency text-sm mt-1.5">{t.loose(error)}</p>}
     </div>
   );
 }
@@ -80,11 +84,11 @@ const inputClass =
   "w-full bg-bg-tertiary border border-gray-200 text-text-primary rounded-lg px-4 py-3.5 text-base placeholder:text-text-muted-light/60 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/50 transition-all duration-250 input-glow";
 
 /* ── Choix d'intention ── */
-const INTENTIONS: { value: Intention; label: string; icon: LucideIcon }[] = [
+const INTENTIONS = [
   { value: "pour_moi", label: "Pour moi", icon: User },
   { value: "famille", label: "Ma famille", icon: Users },
   { value: "sadaqa", label: "En sadaqa", icon: Heart },
-];
+] as const;
 
 function IntentionCard({ label, icon: Icon, selected, onSelect }: {
   label: string;
@@ -111,9 +115,14 @@ function IntentionCard({ label, icon: Icon, selected, onSelect }: {
 }
 
 /** Nom proposé d'office selon l'intention ; le client peut toujours le changer. */
-function suggestedNiyyah(intention: Intention, prenom: string, nom: string): string {
+function suggestedNiyyah(
+  intention: Intention,
+  prenom: string,
+  nom: string,
+  t: Translate
+): string {
   if (intention === "pour_moi") return prenom.trim();
-  if (intention === "famille" && nom.trim()) return `Famille ${nom.trim()}`;
+  if (intention === "famille" && nom.trim()) return t("Famille {name}", { name: nom.trim() });
   return "";
 }
 
@@ -122,6 +131,9 @@ export default function OrderForm({
 }: {
   onCartChange?: (cart: { quantity: number; discount: number }) => void;
 }) {
+  const t = useT();
+  const locale = useLocale();
+  const euros = (price: number) => t("{price}€", { price });
   const [submitSuccess, setSubmitSuccess] = useState(false);
   // Erreur retournée par /api/orders (inventaire plein, aid_closed, validation
   // serveur, etc.). Avant : silent fail — le spinner s'arrêtait sans message
@@ -196,11 +208,11 @@ export default function OrderForm({
   useEffect(() => {
     const current = getValues("sacrifices.0.niyyah") ?? "";
     if (current !== "" && current !== suggestedRef.current) return;
-    const next = suggestedNiyyah(firstIntention, prenom, nom);
+    const next = suggestedNiyyah(firstIntention, prenom, nom, t);
     suggestedRef.current = next;
     if (next !== current) setValue("sacrifices.0.niyyah", next);
     if (next) clearErrors("sacrifices.0.niyyah");
-  }, [prenom, nom, firstIntention, getValues, setValue, clearErrors]);
+  }, [prenom, nom, firstIntention, getValues, setValue, clearErrors, t]);
 
   useEffect(() => {
     const draft = readOrderDraft();
@@ -304,7 +316,7 @@ export default function OrderForm({
       return;
     }
     setReferralState({ status: "checking" });
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ code: cleaned });
         const trimmedEmail = email.trim();
@@ -320,7 +332,7 @@ export default function OrderForm({
         setReferralState({ status: "invalid", reason: "network" });
       }
     }, 400);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [referralCode, email]);
 
   async function onSubmit(data: OrderFormValues) {
@@ -344,6 +356,8 @@ export default function OrderForm({
         ...data,
         ...(affiliateCode ? { affiliate_code: affiliateCode } : {}),
         traffic: readTrafficSource(),
+        // Langue des messages, de la page Stripe et des emails de la commande.
+        locale,
       };
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -365,7 +379,9 @@ export default function OrderForm({
         const message =
           typeof result?.error === "string" && result.error.length > 0
             ? result.error
-            : "Impossible de créer la commande pour le moment. Réessayez dans quelques instants ou contactez-nous.";
+            : t(
+                "Impossible de créer la commande pour le moment. Réessayez dans quelques instants ou contactez-nous."
+              );
         track("order_error", { code: result?.code ?? `http_${res.status}` });
         setSubmitError({ code: result?.code, message });
         inFlightRef.current = false;
@@ -373,8 +389,7 @@ export default function OrderForm({
     } catch {
       track("order_error", { code: "network" });
       setSubmitError({
-        message:
-          "Erreur réseau pendant l'envoi. Vérifiez votre connexion et réessayez.",
+        message: t("Erreur réseau pendant l'envoi. Vérifiez votre connexion et réessayez."),
       });
       inFlightRef.current = false;
     }
@@ -393,11 +408,11 @@ export default function OrderForm({
     >
       {paymentCancelled && !submitError && (
         <div role="status" className="rounded-card border border-gold/30 bg-gold/5 p-4 text-sm">
-          <p className="font-bold text-text-primary mb-1">Votre paiement n&apos;a pas été effectué</p>
+          <p className="font-bold text-text-primary mb-1">{t("Votre paiement n'a pas été effectué")}</p>
           <p className="text-text-muted leading-relaxed">
-            Rien n&apos;a été débité. Vérifiez vos informations ci-dessous, puis reprenez quand vous
-            le souhaitez. Si votre carte a été refusée, vérifiez son plafond de paiement auprès de
-            votre banque ou essayez une autre carte.
+            {t(
+              "Rien n'a été débité. Vérifiez vos informations ci-dessous, puis reprenez quand vous le souhaitez. Si votre carte a été refusée, vérifiez son plafond de paiement auprès de votre banque ou essayez une autre carte."
+            )}
           </p>
         </div>
       )}
@@ -405,11 +420,11 @@ export default function OrderForm({
       {/* ── Informations ── */}
       <div>
         <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-5">
-          Vos informations
+          {t("Vos informations")}
         </h3>
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Prénom" error={errors.prenom?.message} htmlFor="form-prenom">
+            <Field label={t("Prénom")} error={errors.prenom?.message} htmlFor="form-prenom">
               <input
                 {...register("prenom")}
                 id="form-prenom"
@@ -418,7 +433,7 @@ export default function OrderForm({
                 placeholder="Mohamed"
               />
             </Field>
-            <Field label="Nom" error={errors.nom?.message} htmlFor="form-nom">
+            <Field label={t("Nom")} error={errors.nom?.message} htmlFor="form-nom">
               <input
                 {...register("nom")}
                 id="form-nom"
@@ -428,7 +443,7 @@ export default function OrderForm({
               />
             </Field>
           </div>
-          <Field label="Email" error={errors.email?.message} hint="Votre vidéo sera envoyée à cette adresse" htmlFor="form-email">
+          <Field label="Email" error={errors.email?.message} hint={t("Votre vidéo sera envoyée à cette adresse")} htmlFor="form-email">
             <input
               {...register("email")}
               id="form-email"
@@ -436,10 +451,10 @@ export default function OrderForm({
               autoComplete="email"
               inputMode="email"
               className={inputClass}
-              placeholder="votre@email.com"
+              placeholder={t("votre@email.com")}
             />
           </Field>
-          <Field label="Téléphone" error={errors.telephone?.message} hint="De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible" htmlFor="form-telephone">
+          <Field label={t("Téléphone")} error={errors.telephone?.message} hint={t("De préférence un numéro WhatsApp : nous y envoyons aussi la vidéo, quand c'est possible")} htmlFor="form-telephone">
             <input
               {...register("telephone")}
               id="form-telephone"
@@ -447,7 +462,7 @@ export default function OrderForm({
               autoComplete="tel"
               inputMode="tel"
               className={inputClass}
-              placeholder="+33 6 12 34 56 78"
+              placeholder={t("+33 6 12 34 56 78")}
             />
           </Field>
         </div>
@@ -456,13 +471,13 @@ export default function OrderForm({
       {/* ── Nombre de sacrifices (cards visuelles sobres) ── */}
       <div>
         <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-2">
-          Nombre de sacrifices
+          {t("Nombre de sacrifices")}
         </h3>
         <p className="text-sm text-text-muted mb-5 leading-relaxed">
-          Chaque sacrifice a sa propre intention, son nom et sa vidéo.
+          {t("Chaque sacrifice a sa propre intention, son nom et sa vidéo.")}
         </p>
         {errors.quantity && (
-          <p className="text-urgency text-sm mb-3">{errors.quantity.message}</p>
+          <p className="text-urgency text-sm mb-3">{t.loose(errors.quantity.message)}</p>
         )}
 
         {/* Grid de cards : 2x2 mobile, 4 cols desktop. Wording neutre et
@@ -470,12 +485,12 @@ export default function OrderForm({
             sur l'offre 2 sacrifices — repere d'usage factuel, pas une
             promesse religieuse. */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 pt-2">
-          {[
+          {([
             { qty: 1, title: "Un sacrifice", subtitle: "Pour vous ou un proche", popular: false },
             { qty: 2, title: "Deux sacrifices", subtitle: "Vous et un proche", popular: true },
             { qty: 3, title: "Trois sacrifices", subtitle: "Vous et deux proches", popular: false },
             { qty: 5, title: "Cinq sacrifices", subtitle: "Pour votre foyer", popular: false },
-          ].map((pack) => {
+          ] as const).map((pack) => {
             const selected = quantity === pack.qty;
             return (
               <button
@@ -499,22 +514,22 @@ export default function OrderForm({
                         : "bg-gold text-white"
                     }`}
                   >
-                    Le plus populaire
+                    {t("Le plus populaire")}
                   </span>
                 )}
                 <div className="font-bold text-sm leading-tight">
-                  {pack.title}
+                  {t(pack.title)}
                 </div>
                 <div
                   className={`text-[11px] mt-0.5 leading-snug ${
                     selected ? "text-white/85" : "text-text-muted"
                   }`}
                 >
-                  {pack.subtitle}
+                  {t(pack.subtitle)}
                 </div>
                 <div className="mt-2 pt-2 border-t border-current/15">
                   <span className="text-lg font-black tabular-nums">
-                    {pack.qty * PRICE_AMOUNT}€
+                    {euros(pack.qty * PRICE_AMOUNT)}
                   </span>
                   {pack.qty > 1 && (
                     <span
@@ -522,7 +537,7 @@ export default function OrderForm({
                         selected ? "text-white/70" : "text-text-muted-light"
                       }`}
                     >
-                      {pack.qty} × {PRICE_AMOUNT}€
+                      {pack.qty} × {euros(PRICE_AMOUNT)}
                     </span>
                   )}
                 </div>
@@ -536,7 +551,7 @@ export default function OrderForm({
         <details className="text-sm">
           <summary className="cursor-pointer text-text-muted hover:text-text-primary transition-colors inline-flex items-center gap-1.5">
             <span className="text-xs">↳</span>
-            <span>Autre quantité (notamment 4 sacrifices)</span>
+            <span>{t("Autre quantité (notamment 4 sacrifices)")}</span>
           </summary>
           <div className="mt-3 flex items-center gap-2">
             {[1, 2, 3, 4, 5].map((q) => (
@@ -549,7 +564,7 @@ export default function OrderForm({
                     ? "bg-primary text-white"
                     : "bg-white border border-gray-200 text-text-primary hover:border-primary/40"
                 }`}
-                aria-label={`${q} sacrifice${q > 1 ? "s" : ""}`}
+                aria-label={q > 1 ? t("{n} sacrifices", { n: q }) : t("{n} sacrifice", { n: q })}
               >
                 {q}
               </button>
@@ -558,14 +573,14 @@ export default function OrderForm({
         </details>
 
         <p className="text-xs text-text-muted-light mt-3 leading-snug">
-          Au-delà de 5,{" "}
+          {t("Au-delà de 5,")}{" "}
           <a
-            href={`https://wa.me/33744798883?text=${encodeURIComponent("Bonjour, je souhaite réserver plus de 5 sacrifices")}`}
+            href={`https://wa.me/33744798883?text=${encodeURIComponent(t("Bonjour, je souhaite réserver plus de 5 sacrifices"))}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-emerald font-semibold underline underline-offset-2"
           >
-            contactez-nous sur WhatsApp
+            {t("contactez-nous sur WhatsApp")}
           </a>
           .
         </p>
@@ -573,10 +588,6 @@ export default function OrderForm({
 
       {/* ── Blocs dynamiques : 1 par sacrifice ── */}
       {Array.from({ length: quantity }).map((_, idx) => {
-        const ordinal =
-          idx === 0
-            ? "1er"
-            : `${idx + 1}e`;
         const blockIntention = sacrifices[idx]?.intention ?? "pour_moi";
         const intentionError = (
           errors.sacrifices as
@@ -595,22 +606,24 @@ export default function OrderForm({
             className="border-l-2 border-gold/40 pl-5 ml-1 space-y-5"
           >
             <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide">
-              {quantity > 1 ? `Votre ${ordinal} sacrifice` : "Votre sacrifice"}
+              {quantity > 1
+                ? t("Votre {nth} sacrifice", { nth: ordinal(idx + 1, locale) })
+                : t("Votre sacrifice")}
             </h3>
 
             {/* Intention */}
             <div>
               <p className="text-sm font-semibold text-text-muted mb-3">
-                Intention
+                {t("Intention")}
               </p>
               {intentionError && (
-                <p className="text-urgency text-sm mb-3">{intentionError}</p>
+                <p className="text-urgency text-sm mb-3">{t.loose(intentionError)}</p>
               )}
               <div className="grid grid-cols-3 gap-2">
                 {INTENTIONS.map((option) => (
                   <IntentionCard
                     key={option.value}
-                    label={option.label}
+                    label={t(option.label)}
                     icon={option.icon}
                     selected={blockIntention === option.value}
                     onSelect={() =>
@@ -627,18 +640,18 @@ export default function OrderForm({
             <Field
               label={
                 idx > 0 && blockIntention !== "sadaqa"
-                  ? "Nom prononcé lors du sacrifice"
+                  ? t("Nom prononcé lors du sacrifice")
                   : blockIntention === "famille"
-                  ? "Nom prononcé pour votre famille"
+                  ? t("Nom prononcé pour votre famille")
                   : blockIntention === "sadaqa"
-                  ? "Prénom du proche, vivant ou défunt"
-                  : "Prénom prononcé lors du sacrifice"
+                  ? t("Prénom du proche, vivant ou défunt")
+                  : t("Prénom prononcé lors du sacrifice")
               }
               error={niyyahError}
               hint={
                 idx > 0
-                  ? "Le sacrifice est accompli à ce nom."
-                  : "Le sacrifice est accompli à ce nom. Modifiez-le si besoin."
+                  ? t("Le sacrifice est accompli à ce nom.")
+                  : t("Le sacrifice est accompli à ce nom. Modifiez-le si besoin.")
               }
               htmlFor={`form-niyyah-${idx}`}
             >
@@ -649,12 +662,12 @@ export default function OrderForm({
                 className={inputClass}
                 placeholder={
                   idx > 0 && blockIntention === "famille"
-                    ? "Ex : Fatima"
+                    ? t("Ex : Fatima")
                     : blockIntention === "famille"
-                    ? "Ex : Famille Ben Ali"
+                    ? t("Ex : Famille Ben Ali")
                     : blockIntention === "sadaqa"
-                    ? "Prénom du proche / défunt"
-                    : "Votre prénom"
+                    ? t("Prénom du proche / défunt")
+                    : t("Votre prénom")
                 }
               />
             </Field>
@@ -680,8 +693,8 @@ export default function OrderForm({
           />
           <Gift size={18} className="text-gold flex-shrink-0" aria-hidden />
           <span className="text-sm">
-            <span className="font-semibold text-text-primary block">J&apos;offre ce sacrifice en cadeau</span>
-            <span className="text-text-muted-light text-xs">Ajoutez un message et prévenez votre proche par email</span>
+            <span className="font-semibold text-text-primary block">{t("J'offre ce sacrifice en cadeau")}</span>
+            <span className="text-text-muted-light text-xs">{t("Ajoutez un message et prévenez votre proche par email")}</span>
           </span>
         </label>
 
@@ -692,22 +705,22 @@ export default function OrderForm({
             exit={{ opacity: 0, height: 0 }}
             className="space-y-4 mb-4"
           >
-            <Field label="Nom du bénéficiaire" error={errors.recipient_name?.message} htmlFor="form-recipient-name">
+            <Field label={t("Nom du bénéficiaire")} error={errors.recipient_name?.message} htmlFor="form-recipient-name">
               <input
                 {...register("recipient_name")}
                 id="form-recipient-name"
                 autoComplete="name"
                 className={inputClass}
-                placeholder="Prénom et nom du bénéficiaire"
+                placeholder={t("Prénom et nom du bénéficiaire")}
               />
             </Field>
-            <Field label="Message personnalisé" optional error={errors.recipient_message?.message} hint="Apparaîtra sur la confirmation envoyée au bénéficiaire (max. 500 caractères)" htmlFor="form-recipient-message">
+            <Field label={t("Message personnalisé")} optional error={errors.recipient_message?.message} hint={t("Apparaîtra sur la confirmation envoyée au bénéficiaire (max. 500 caractères)")} htmlFor="form-recipient-message">
               <textarea
                 {...register("recipient_message")}
                 id="form-recipient-message"
                 className={`${inputClass} resize-none`}
                 rows={2}
-                placeholder="Un petit message pour accompagner le cadeau..."
+                placeholder={t("Un petit message pour accompagner le cadeau...")}
               />
             </Field>
             <label className="flex items-center gap-2 text-sm text-text-muted cursor-pointer">
@@ -716,10 +729,10 @@ export default function OrderForm({
                 {...register("notify_recipient")}
                 className="rounded border-gray-300 text-primary focus:ring-primary"
               />
-              Envoyer la confirmation et la vidéo au bénéficiaire par email
+              {t("Envoyer la confirmation et la vidéo au bénéficiaire par email")}
             </label>
             {notifyRecipient && (
-              <Field label="Email du bénéficiaire" error={errors.recipient_email?.message} htmlFor="form-recipient-email">
+              <Field label={t("Email du bénéficiaire")} error={errors.recipient_email?.message} htmlFor="form-recipient-email">
                 <input
                   {...register("recipient_email")}
                   id="form-recipient-email"
@@ -727,7 +740,7 @@ export default function OrderForm({
                   autoComplete="email"
                   inputMode="email"
                   className={inputClass}
-                  placeholder="email@du.beneficiaire"
+                  placeholder={t("email@du.beneficiaire")}
                 />
               </Field>
             )}
@@ -744,14 +757,19 @@ export default function OrderForm({
               onClick={() => setCreditOpen(true)}
               className="text-sm text-text-muted underline underline-offset-4 hover:text-text-primary"
             >
-              Vous avez parrainé un proche en {REFERRAL_PROGRAM_SEASON} ? Utiliser votre avoir
+              {t("Vous avez parrainé un proche en {year} ? Utiliser votre avoir", {
+                year: REFERRAL_PROGRAM_SEASON,
+              })}
             </button>
           ) : (
             <>
               <Field
-                label={`Votre code de parrainage ${REFERRAL_PROGRAM_SEASON}`}
+                label={t("Votre code de parrainage {year}", { year: REFERRAL_PROGRAM_SEASON })}
                 error={errors.referred_by_code?.message}
-                hint={`6 caractères. Avoir de ${REFERRER_CREDIT_EUR}€ si l'un de vos proches a commandé avec votre code en ${REFERRAL_PROGRAM_SEASON}, avec l'adresse email de votre commande.`}
+                hint={t(
+                  "6 caractères. Avoir de {price}€ si l'un de vos proches a commandé avec votre code en {year}, avec l'adresse email de votre commande.",
+                  { price: REFERRER_CREDIT_EUR, year: REFERRAL_PROGRAM_SEASON }
+                )}
                 htmlFor="form-referral-code"
               >
                 <div className="relative">
@@ -788,12 +806,17 @@ export default function OrderForm({
               <div aria-live="polite">
                 {referralState.status === "valid" && (
                   <p className="mt-3 text-sm text-emerald">
-                    Avoir de {referralState.discountEur}€ appliqué. Merci d&apos;avoir fait connaître Qurbaniya.
+                    {t("Avoir de {price}€ appliqué. Merci d'avoir fait connaître Qurbaniya.", {
+                      price: referralState.discountEur,
+                    })}
                   </p>
                 )}
                 {referralState.status === "invalid" && (
                   <p className="mt-3 text-sm text-urgency">
-                    {CREDIT_ERRORS[referralState.reason] ?? "Code inconnu, vérifiez l'orthographe."}
+                    {t(
+                      CREDIT_ERRORS[referralState.reason as keyof typeof CREDIT_ERRORS] ??
+                        "Code inconnu, vérifiez l'orthographe."
+                    )}
                   </p>
                 )}
               </div>
@@ -805,16 +828,16 @@ export default function OrderForm({
       {/* ── Paiement ── */}
       <div>
         <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide mb-5">
-          Paiement
+          {t("Paiement")}
         </h3>
         <div className="flex items-center gap-3 p-4 rounded-lg border-2 border-gold bg-gold/5">
           <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 bg-gold/20 text-gold">
             <CreditCard size={18} />
           </div>
           <div>
-            <span className="font-semibold text-sm block text-gold">Carte bancaire</span>
+            <span className="font-semibold text-sm block text-gold">{t("Carte bancaire")}</span>
             <span className="text-text-muted-light text-xs">
-              Visa, Mastercard, Apple Pay ou Google Pay, via Stripe
+              {t("Visa, Mastercard, Apple Pay ou Google Pay, via Stripe")}
             </span>
           </div>
         </div>
@@ -822,23 +845,26 @@ export default function OrderForm({
         <div className="mt-3 flex items-center justify-between p-3 rounded-lg bg-bg-secondary border border-gold/20">
           <span className="text-sm text-text-muted">
             {quantity > 1
-              ? `Total · ${quantity} moutons à ${PRICE_AMOUNT}€`
-              : "Total"}
+              ? t("Total · {n} moutons à {price}€", { n: quantity, price: PRICE_AMOUNT })
+              : t("Total")}
             {referralState.status === "valid" && (
               <span className="text-text-muted-light">
                 {" "}
-                · avoir de {referralState.discountEur}€
+                · {t("avoir de {price}€", { price: referralState.discountEur })}
               </span>
             )}
           </span>
           <span className="font-bold text-text-primary text-lg tabular-nums">
             {referralState.status === "valid" && (
               <span className="text-text-muted-light line-through mr-2 font-normal text-sm">
-                {quantity * PRICE_AMOUNT}€
+                {euros(quantity * PRICE_AMOUNT)}
               </span>
             )}
             <span className={referralState.status === "valid" ? "text-emerald" : ""}>
-              {quantity * PRICE_AMOUNT - (referralState.status === "valid" ? referralState.discountEur : 0)}€
+              {euros(
+                quantity * PRICE_AMOUNT -
+                  (referralState.status === "valid" ? referralState.discountEur : 0)
+              )}
             </span>
           </span>
         </div>
@@ -853,13 +879,13 @@ export default function OrderForm({
         >
           <p className="font-bold text-urgency mb-1">
             {submitError.code === "inventory_full"
-              ? "Réservations complètes"
-              : "Commande non enregistrée"}
+              ? t("Réservations complètes")
+              : t("Commande non enregistrée")}
           </p>
           <p className="text-text-primary leading-relaxed">{submitError.message}</p>
           {submitError.code === "inventory_full" && (
             <p className="text-text-muted text-xs mt-2">
-              Rechargez la page pour vous inscrire sur la liste d&apos;attente — nous vous prévenons dès qu&apos;une place se libère.
+              {t("Rechargez la page pour vous inscrire sur la liste d'attente — nous vous prévenons dès qu'une place se libère.")}
             </p>
           )}
         </div>
@@ -882,7 +908,7 @@ export default function OrderForm({
               >
                 <Check size={20} strokeWidth={3} />
               </motion.div>
-              Redirection en cours...
+              {t("Redirection en cours...")}
             </motion.div>
           ) : (
             <Button type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
@@ -893,23 +919,23 @@ export default function OrderForm({
                   (referralState.status === "valid"
                     ? referralState.discountEur
                     : 0);
-                return `FINALISER MA COMMANDE — ${finalTotal}€`;
+                return t("FINALISER MA COMMANDE — {price}€", { price: finalTotal });
               })()}
             </Button>
           )}
         </AnimatePresence>
         <p className="flex items-center justify-center gap-1.5 text-text-muted-light text-xs mt-3">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Paiement 100% sécurisé · Données chiffrées SSL
+          {t("Paiement 100% sécurisé · Données chiffrées SSL")}
         </p>
         <p className="text-text-muted-light text-xs mt-2 text-center leading-relaxed">
-          En validant votre commande, vous acceptez nos{" "}
+          {t("En validant votre commande, vous acceptez nos")}{" "}
           <Link href="/cgv" target="_blank" className="underline hover:text-text-primary">
-            conditions générales de vente
+            {t("conditions générales de vente")}
           </Link>{" "}
-          et notre{" "}
+          {t("et notre")}{" "}
           <Link href="/confidentialite" target="_blank" className="underline hover:text-text-primary">
-            politique de confidentialité
+            {t("politique de confidentialité")}
           </Link>
           .
         </p>

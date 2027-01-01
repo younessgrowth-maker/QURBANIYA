@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { track } from "@/lib/track";
 import { useInventory } from "@/components/providers/InventoryProvider";
+import { usePath, useT } from "@/components/providers/LocaleProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { getStockStatus } from "@/lib/stock";
 
@@ -21,6 +22,8 @@ export default function MobileStickyCTA() {
   const [visible, setVisible] = useState(false);
   const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
   const stock = getStockStatus(remaining, total);
+  const t = useT();
+  const path = usePath();
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,7 +35,10 @@ export default function MobileStickyCTA() {
   }, []);
 
   // Pas afficher sur /commander, /confirmation, /admin, /login, /mes-commandes
-  const HIDDEN_PREFIXES = ["/commander", "/confirmation", "/admin", "/login", "/mes-commandes", "/auth"];
+  const HIDDEN_PREFIXES = ["/commander", "/confirmation", "/admin", "/login", "/mes-commandes", "/auth"].flatMap((p) => [
+    p,
+    path(p),
+  ]);
   if (pathname && HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) {
     return null;
   }
@@ -53,32 +59,38 @@ export default function MobileStickyCTA() {
                 <AlertTriangle size={12} className="text-urgency flex-shrink-0" />
                 <span className="text-[11px] font-bold text-urgency uppercase tracking-wide leading-none">
                   {phase === "soldout"
-                    ? `Complet pour ${AID_YEAR}`
+                    ? t("Complet pour {year}", { year: AID_YEAR })
                     : phase === "closed"
-                    ? `Aïd ${AID_YEAR} : clos`
+                    ? t("Aïd {year} : clos", { year: AID_YEAR })
                     : phase === "upcoming"
-                    ? "Bientôt ouvert"
+                    ? t("Bientôt ouvert")
                     : stock.level === "critical"
-                      ? "Dernières places"
-                      : `Aïd al-Adha ${AID_YEAR}`}
+                      ? t("Dernières places")
+                      : t("Aïd al-Adha {year}", { year: AID_YEAR })}
                 </span>
               </div>
               <div className="text-[13px] text-text-primary font-semibold leading-tight mt-1">
                 {isWaitlist ? (
-                  <>Liste d&apos;attente <span className="text-gold">Aïd {waitlistYear}</span></>
+                  <>
+                    {t("Liste d'attente")}{" "}
+                    <span className="text-gold">{t("Aïd {year}", { year: waitlistYear })}</span>
+                  </>
                 ) : (
-                  <>Sacrifice à <span className="text-gold">{PRICE_AMOUNT}€</span> · <span className="text-text-muted font-normal">Vidéo garantie</span></>
+                  <>
+                    {t("Sacrifice à")} <span className="text-gold">{t("{price}€", { price: PRICE_AMOUNT })}</span> ·{" "}
+                    <span className="text-text-muted font-normal">{t("Vidéo garantie")}</span>
+                  </>
                 )}
               </div>
             </div>
             <Link
-              href="/commander"
+              href={path("/commander")}
               onClick={() =>
                 track("cta_click", { source: "mobile_sticky_bottom" })
               }
               className="flex-shrink-0 bg-urgency text-white font-bold uppercase text-xs px-4 py-3 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
             >
-              {isWaitlist ? "M'inscrire →" : "Réserver →"}
+              {isWaitlist ? t("M'inscrire →") : t("Réserver →")}
             </Link>
           </div>
         </motion.div>

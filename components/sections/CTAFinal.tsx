@@ -6,10 +6,15 @@ import Button from "@/components/ui/Button";
 import WaitlistForm from "@/components/forms/WaitlistForm";
 import { Zap } from "lucide-react";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { BOOKING_START_LABEL, PRICE_AMOUNT } from "@/lib/constants";
+import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
+import { PRICE_AMOUNT } from "@/lib/constants";
+import { bookingStartLabel } from "@/lib/locale-dates";
 
 export default function CTAFinal() {
   const { phase, isWaitlist, waitlistYear } = useInventory();
+  const t = useT();
+  const path = usePath();
+  const locale = useLocale();
   return (
     <section className="relative overflow-hidden py-12 md:py-16 lg:py-20 px-5">
       <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-primary-light animated-gradient-bg" style={{ backgroundSize: "200% 200%" }} />
@@ -40,9 +45,9 @@ export default function CTAFinal() {
           }}
           className="font-playfair font-bold text-3xl md:text-5xl mb-4 text-white"
         >
-          {isWaitlist ? `Aïd ${waitlistYear} : ` : "Ne manquez pas "}
+          {isWaitlist ? t("Aïd {year} :", { year: waitlistYear }) : t("Ne manquez pas")}{" "}
           <span className="text-gold-light">
-            {isWaitlist ? "soyez prévenu de l'ouverture" : "votre sacrifice"}
+            {isWaitlist ? t("soyez prévenu de l'ouverture") : t("votre sacrifice")}
           </span>
         </motion.h2>
         <motion.p
@@ -53,10 +58,13 @@ export default function CTAFinal() {
           className="text-white/70 text-lg mb-10 max-w-xl mx-auto font-light"
         >
           {phase === "upcoming"
-            ? `Les réservations ouvrent le ${BOOKING_START_LABEL}, à ${PRICE_AMOUNT} € tout inclus. Laissez votre email : nous vous prévenons dès l'ouverture.`
+            ? t(
+                "Les réservations ouvrent le {date}, à {price} € tout inclus. Laissez votre email : nous vous prévenons dès l'ouverture.",
+                { date: bookingStartLabel(locale), price: PRICE_AMOUNT }
+              )
             : isWaitlist
-            ? "Le nombre de moutons est limité. Laissez votre email : nous vous prévenons dès l'ouverture des réservations."
-            : "Le nombre de moutons est limité. Réservez maintenant pour être sûr d'avoir le vôtre le jour J."}
+            ? t("Le nombre de moutons est limité. Laissez votre email : nous vous prévenons dès l'ouverture des réservations.")
+            : t("Le nombre de moutons est limité. Réservez maintenant pour être sûr d'avoir le vôtre le jour J.")}
         </motion.p>
         <motion.div
           variants={{
@@ -65,11 +73,11 @@ export default function CTAFinal() {
           }}
         >
           {isWaitlist ? (
-            <WaitlistForm source="accueil" year={waitlistYear} />
+            <WaitlistForm source={locale === "fr" ? "accueil" : `${locale}_accueil`} year={waitlistYear} />
           ) : (
-            <Link href="/commander">
+            <Link href={path("/commander")}>
               <Button size="lg" variant="secondary" className="text-lg px-10 py-5 uppercase glow-pulse">
-                {`Réserver mon sacrifice — ${PRICE_AMOUNT}€`}
+                {t("Réserver mon sacrifice — {price}€", { price: PRICE_AMOUNT })}
               </Button>
             </Link>
           )}

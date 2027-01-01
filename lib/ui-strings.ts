@@ -8,6 +8,8 @@ import { blogArticlePath, type Locale } from "@/lib/i18n";
 export interface UiStrings {
   nav: { label: string; href: string }[];
   account: string;
+  /** Espace client en français ; page de suivi dans une langue au parcours complet. */
+  accountHref: string;
   mainNav: string;
   openMenu: string;
   closeMenu: string;
@@ -73,6 +75,7 @@ export const UI: Record<Locale, UiStrings> = {
       { label: "Ma vidéo", href: "/ma-video" },
     ],
     account: "Mon espace",
+    accountHref: "/mes-commandes",
     mainNav: "Navigation principale",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
@@ -138,13 +141,14 @@ export const UI: Record<Locale, UiStrings> = {
 
   en: {
     nav: [
-      { label: "How it works", href: blogArticlePath("sacrifice-aid-en-ligne-comment-ca-marche", "en") },
+      { label: "How it works", href: "#comment-ca-marche" },
+      { label: "Reviews", href: "#avis-google" },
       { label: "Eid date", href: blogArticlePath("date-aid-al-adha", "en") },
-      { label: "Sheep prices", href: blogArticlePath("prix-mouton-aid", "en") },
       { label: "Blog", href: "/en/blog" },
-      { label: "FAQ", href: "/en#faq" },
+      { label: "FAQ", href: "#faq" },
     ],
-    account: "My account",
+    account: "My order and video",
+    accountHref: "/en/my-video",
     mainNav: "Main navigation",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -186,7 +190,7 @@ export const UI: Record<Locale, UiStrings> = {
       submit: "Notify me",
       sending: "Sending…",
       done: (y) => `Done. We will write to you when booking for ${y} opens.`,
-      free: "Free, no commitment. Our emails are in French.",
+      free: "Free, no commitment.",
       data: "Your data",
       error: "We could not save your details. Please check them and try again.",
     },
@@ -220,6 +224,7 @@ export const UI: Record<Locale, UiStrings> = {
       { label: "Preguntas", href: "/es#faq" },
     ],
     account: "Mi cuenta",
+    accountHref: "/mes-commandes",
     mainNav: "Navegación principal",
     openMenu: "Abrir el menú",
     closeMenu: "Cerrar el menú",
@@ -295,6 +300,7 @@ export const UI: Record<Locale, UiStrings> = {
       { label: "أسئلة شائعة", href: "/ar#faq" },
     ],
     account: "حسابي",
+    accountHref: "/mes-commandes",
     mainNav: "القائمة الرئيسية",
     openMenu: "فتح القائمة",
     closeMenu: "إغلاق القائمة",
@@ -369,6 +375,7 @@ export const UI: Record<Locale, UiStrings> = {
       { label: "Sorular", href: "/tr#faq" },
     ],
     account: "Hesabım",
+    accountHref: "/mes-commandes",
     mainNav: "Ana menü",
     openMenu: "Menüyü aç",
     closeMenu: "Menüyü kapat",

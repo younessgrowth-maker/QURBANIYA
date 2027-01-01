@@ -2,7 +2,8 @@ import { readTrafficSource } from "@/lib/traffic-source";
 
 /**
  * Inscription à la liste d'attente depuis le navigateur.
- * Renvoie `null` si tout va bien, sinon le message à afficher.
+ * Renvoie `null` si tout va bien, sinon le message français à afficher (à passer
+ * dans `t.loose()`).
  */
 export async function joinWaitlist(input: {
   prenom: string;

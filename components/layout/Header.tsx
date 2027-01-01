@@ -7,10 +7,10 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { Menu, X, Zap, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
-import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useUi, useUrgency } from "@/components/providers/LocaleProvider";
 import { bookingStartLabel } from "@/lib/locale-dates";
-import { getUrgencyMessage, isBeforeOpening, PRICE_AMOUNT } from "@/lib/constants";
-import { LOCALE_CONFIG } from "@/lib/i18n";
+import { isBeforeOpening, PRICE_AMOUNT } from "@/lib/constants";
+import { hasFullJourney, LOCALE_CONFIG } from "@/lib/i18n";
 import { useInventory } from "@/components/providers/InventoryProvider";
 
 const SECTION_IDS = ["comment-ca-marche", "avis-google", "faq"];
@@ -34,20 +34,22 @@ export default function Header() {
   const { phase, isWaitlist, waitlistYear } = useInventory();
   const locale = useLocale();
   const ui = useUi();
-  // Le message d'urgence n'existe qu'en français ; ailleurs, seule la date
+  const path = usePath();
+  const urgency = useUrgency(phase === "upcoming").short;
+  // Langue au parcours incomplet : pas de message d'urgence, seule la date
   // d'ouverture est annoncée.
   const notice =
-    locale === "fr"
-      ? getUrgencyMessage(undefined, phase === "upcoming").short
+    hasFullJourney(locale)
+      ? urgency
       : phase !== "upcoming"
         ? null
         : isBeforeOpening()
           ? ui.opensOn(bookingStartLabel(locale))
           : ui.opensSoon;
   const homeHref = LOCALE_CONFIG[locale].baseUrl || "/";
-  // /commander est en français : hors saison, les autres langues s'inscrivent
-  // depuis leur propre accueil.
-  const orderHref = isWaitlist && locale !== "fr" ? `${homeHref}#reserver` : "/commander";
+  // Commande non traduite : hors saison, on s'inscrit depuis l'accueil de la langue.
+  const orderHref =
+    isWaitlist && !hasFullJourney(locale) ? `${homeHref}#reserver` : path("/commander");
   const orderLabel = isWaitlist ? ui.waitlistButton(waitlistYear) : ui.orderButton(PRICE_AMOUNT);
 
   useEffect(() => {
@@ -165,7 +167,7 @@ export default function Header() {
 
             {/* Espace client : icône seule, libellé sur très grand écran (le menu est déjà dense) */}
             <Link
-              href="/mes-commandes"
+              href={ui.accountHref}
               aria-label={ui.account}
               title={ui.account}
               className="hidden sm:flex items-center gap-1.5 text-sm text-text-muted hover:text-gold transition-colors"
@@ -245,7 +247,7 @@ export default function Header() {
                 transition={{ delay: ui.nav.length * 0.08, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Link
-                  href="/mes-commandes"
+                  href={ui.accountHref}
                   onClick={() => setOpen(false)}
                   className="text-2xl font-bold text-text-primary hover:text-gold transition-colors"
                 >

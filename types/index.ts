@@ -48,6 +48,8 @@ export interface Order {
   referral_broadcast_sent_at: string | null;
   // Broadcast WhatsApp parrainage (migration 0013)
   whatsapp_broadcast_sent_at: string | null;
+  /** Langue de la commande (migration 0034), donc de ses emails. */
+  locale?: string;
   // Provenance de la commande (migration 0032)
   traffic_source: string | null;
   traffic_campaign: string | null;

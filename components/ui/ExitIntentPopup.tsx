@@ -5,14 +5,17 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { X, Clock } from "lucide-react";
-import { getUrgencyMessage, SERVICE_SINCE_YEAR } from "@/lib/constants";
+import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
+import { SERVICE_SINCE_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
 import { useIsClient } from "@/lib/use-is-client";
 
 export default function ExitIntentPopup() {
   const [show, setShow] = useState(false);
   const mounted = useIsClient();
-  const urgency = getUrgencyMessage();
+  const urgency = useUrgency();
+  const t = useT();
+  const path = usePath();
 
   useEffect(() => {
     let triggered = false;
@@ -99,7 +102,7 @@ export default function ExitIntentPopup() {
             }}
             onMouseEnter={(e) => (e.currentTarget.style.color = "white")}
             onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.7)")}
-            aria-label="Fermer"
+            aria-label={t("Fermer")}
           >
             <X size={20} />
           </button>
@@ -108,7 +111,7 @@ export default function ExitIntentPopup() {
           <div className="bg-gradient-to-r from-primary to-primary-light px-6 py-5 text-center">
             <Clock size={28} className="text-gold-light mx-auto mb-2" />
             <h3 className="text-white font-playfair font-bold text-xl md:text-2xl">
-              Ne partez pas sans votre sacrifice
+              {t("Ne partez pas sans votre sacrifice")}
             </h3>
           </div>
 
@@ -119,19 +122,19 @@ export default function ExitIntentPopup() {
             </p>
 
             <Link
-              href="/commander"
+              href={path("/commander")}
               onClick={() => {
                 track("exit_popup_conversion");
                 dismiss();
               }}
             >
               <Button size="lg" variant="secondary" className="w-full uppercase glow-pulse">
-                Réserver maintenant →
+                {t("Réserver maintenant →")}
               </Button>
             </Link>
 
             <p className="text-text-muted-light text-xs mt-4 font-inter">
-              Service en activité depuis {SERVICE_SINCE_YEAR} · Vidéo nominative garantie
+              {t("Service en activité depuis {year} · Vidéo nominative garantie", { year: SERVICE_SINCE_YEAR })}
             </p>
           </div>
         </div>

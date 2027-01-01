@@ -3,7 +3,10 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { parseOrderReference, escapeLike, orderRef } from "@/lib/utils";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import { buildOrderSteps } from "@/lib/order-status";
+import { parseLocale } from "@/lib/i18n";
+import { getT } from "@/lib/messages";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
+import type { Translate } from "@/lib/translate";
 import type { Order } from "@/types";
 
 // ─── Recherche publique de la vidéo nominative ────────────────────────────
@@ -38,43 +41,47 @@ const LEGACY_SHORT_REF_LAST_SEASON = 2026;
 
 // Réponse générique « introuvable » — volontairement identique que l'email
 // soit inconnu ou le numéro faux (anti-énumération).
-const NOT_FOUND = NextResponse.json(
-  {
-    status: "not_found",
-    message:
-      "Aucune commande ne correspond à cet email et ce numéro. Vérifiez votre saisie ou contactez-nous sur WhatsApp.",
-  },
-  { status: 404 }
-);
+const NOT_FOUND = (t: Translate) =>
+  NextResponse.json(
+    {
+      status: "not_found",
+      message: t(
+        "Aucune commande ne correspond à cet email et ce numéro. Vérifiez votre saisie ou contactez-nous sur WhatsApp."
+      ),
+    },
+    { status: 404 }
+  );
 
-const RATE_LIMITED = () =>
+const RATE_LIMITED = (t: Translate) =>
   NextResponse.json(
     {
       status: "rate_limited",
-      message: "Trop de tentatives. Réessayez dans quelques minutes.",
+      message: t("Trop de tentatives. Réessayez dans quelques minutes."),
     },
     { status: 429 }
   );
 
 export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => ({}));
+  const locale = parseLocale(body?.locale);
+  const t = getT(locale);
   try {
     if (await isRateLimited(`video:ip:${getClientIp(req)}`, MAX_PER_IP, WINDOW_IP_MS)) {
-      return RATE_LIMITED();
+      return RATE_LIMITED(t);
     }
 
-    const body = await req.json().catch(() => ({}));
-    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const email = typeof body?.email === "string" ? body.email.trim() : "";
     const refHex = parseOrderReference(
-      typeof body.reference === "string" ? body.reference : ""
+      typeof body?.reference === "string" ? body.reference : ""
     );
 
     // Email plausible + référence exploitable. Sinon réponse générique.
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !refHex) {
-      return NOT_FOUND;
+      return NOT_FOUND(t);
     }
 
     if (await isRateLimited(`video:email:${email}`, MAX_PER_EMAIL, WINDOW_EMAIL_MS)) {
-      return RATE_LIMITED();
+      return RATE_LIMITED(t);
     }
 
     const supabase = createServiceRoleClient();
@@ -90,7 +97,7 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error("Video lookup query failed:", error.code, error.message);
       return NextResponse.json(
-        { status: "error", message: "Erreur technique. Réessayez plus tard." },
+        { status: "error", message: t("Erreur technique. Réessayez plus tard.") },
         { status: 500 }
       );
     }
@@ -102,7 +109,7 @@ export async function POST(req: NextRequest) {
       return o.id.replace(/-/g, "").toLowerCase().startsWith(refHex);
     });
 
-    if (!order) return NOT_FOUND;
+    if (!order) return NOT_FOUND(t);
 
     // Vidéo prête = commande payée ET toutes les vidéos uploadées.
     const items = expandOrderToSacrifices(order);
@@ -120,7 +127,7 @@ export async function POST(req: NextRequest) {
         prenom: order.prenom,
         reference: orderRef(order.id, order.season),
         orderId: order.id,
-        steps: buildOrderSteps(order, new Date()),
+        steps: buildOrderSteps(order, new Date(), locale),
       });
     }
 
@@ -142,7 +149,7 @@ export async function POST(req: NextRequest) {
       if (signError || !signed) {
         console.error("Signed URL failed:", it.videoPath, signError);
         return NextResponse.json(
-          { status: "error", message: "Erreur lors de la préparation de la vidéo." },
+          { status: "error", message: t("Erreur lors de la préparation de la vidéo.") },
           { status: 500 }
         );
       }
@@ -168,7 +175,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     console.error("Video lookup error:", e instanceof Error ? e.message : "unknown");
     return NextResponse.json(
-      { status: "error", message: "Erreur technique. Réessayez plus tard." },
+      { status: "error", message: t("Erreur technique. Réessayez plus tard.") },
       { status: 500 }
     );
   }

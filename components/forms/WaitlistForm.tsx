@@ -4,7 +4,8 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import ShareWithFriend from "@/components/ui/ShareWithFriend";
-import { useLocale, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, useT, useUi } from "@/components/providers/LocaleProvider";
+import { hasFullJourney } from "@/lib/i18n";
 import { track } from "@/lib/track";
 import { joinWaitlist } from "@/lib/waitlist-client";
 
@@ -12,6 +13,7 @@ import { joinWaitlist } from "@/lib/waitlist-client";
 export default function WaitlistForm({ source, year }: { source: string; year: string }) {
   const id = useId();
   const locale = useLocale();
+  const t = useT();
   const { form } = useUi();
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
@@ -25,8 +27,8 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
     setSubmitting(true);
     const message = await joinWaitlist({ prenom, email, source });
     setSubmitting(false);
-    // Le serveur répond en français : message générique dans les autres langues.
-    setError(message && locale !== "fr" ? form.error : message);
+    // Messages écrits en français et en anglais : générique dans les autres langues.
+    setError(message && !hasFullJourney(locale) ? form.error : (t.loose(message ?? undefined) ?? null));
     if (!message) {
       setSubmitted(true);
       track("lead_captured", { source });

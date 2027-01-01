@@ -31,6 +31,66 @@ export const LOCALE_CONFIG: Record<Locale, LocaleConfig> = {
   es: { code: "es", label: "Español",   flag: "🇪🇸", dir: "ltr", htmlLang: "es",    baseUrl: "/es" },
 };
 
+// ─── Parcours client traduit ───────────────────────────────────────────────
+// Langues où l'accueil, la commande, le suivi et les emails existent en entier
+// (textes : lib/messages). Les autres langues mènent aux pages françaises.
+export const FULL_LOCALES: readonly Locale[] = ["fr", "en"];
+
+export function hasFullJourney(locale: Locale): boolean {
+  return FULL_LOCALES.includes(locale);
+}
+
+const JOURNEY_PATHS: Record<string, Partial<Record<Locale, string>>> = {
+  "/commander": { en: "/en/order" },
+  "/confirmation": { en: "/en/confirmation" },
+  "/ma-commande": { en: "/en/my-order" },
+  "/ma-video": { en: "/en/my-video" },
+  "/faq": { en: "/en#faq" },
+};
+
+/** Langue d'une commande ou d'une requête : inconnue ou absente → français. */
+export function parseLocale(value: unknown): Locale {
+  return LOCALES.includes(value as Locale) ? (value as Locale) : DEFAULT_LOCALE;
+}
+
+/**
+ * Langue des emails d'un inscrit à la liste d'attente : sa source commence par
+ * « en_ », « es_ »… Français tant que la langue n'a pas le parcours complet.
+ */
+export function sourceLocale(source: string | null | undefined): Locale {
+  const locale = parseLocale(source?.match(/^([a-z]{2})_/)?.[1]);
+  return hasFullJourney(locale) ? locale : "fr";
+}
+
+/**
+ * Adresse d'une page du parcours (donnée en français) dans une langue :
+ * `/commander` → `/en/order`, `/ma-commande/<id>` → `/en/my-order/<id>`, `/` → `/en`.
+ * Page non traduite : adresse française inchangée.
+ */
+export function localePath(path: string, locale: Locale): string {
+  if (!hasFullJourney(locale)) return path;
+  if (path === "/") return LOCALE_CONFIG[locale].baseUrl || "/";
+  const [, head, tail] = path.match(/^(\/[^/?#]+)(.*)$/) ?? [];
+  const target = head && JOURNEY_PATHS[head]?.[locale];
+  return target ? `${target}${tail}` : path;
+}
+
+/** « 1er », « 2e »… ; « 1st », « 2nd »… */
+export function ordinal(n: number, locale: Locale): string {
+  if (locale === "en") return `${n}${["th", "st", "nd", "rd"][n] ?? "th"}`;
+  return n === 1 ? "1er" : `${n}e`;
+}
+
+/** L'inverse : `/en/my-order/<id>` → `/ma-commande/<id>`. */
+function frenchPath(path: string): string {
+  for (const [fr, slugs] of Object.entries(JOURNEY_PATHS)) {
+    for (const slug of Object.values(slugs)) {
+      if (path === slug || path.startsWith(`${slug}/`)) return fr + path.slice(slug.length);
+    }
+  }
+  return path;
+}
+
 // ─── Mapping des slugs blog par langue ─────────────────────────────────────
 // On ne fait PAS une transliteration littérale : chaque slug est optimisé
 // pour la requête SEO la plus tapée dans la langue cible.
@@ -158,14 +218,15 @@ for (const [canonical, slugs] of Object.entries(BLOG_ARTICLES_I18N)) {
 //   translatePath("/blog/jour-arafat", "en") → "/en/blog/day-of-arafah"
 //   translatePath("/en/blog/day-of-arafah", "fr") → "/blog/jour-arafat"
 //   translatePath("/blog", "tr") → "/tr/blog"
-//   translatePath("/commander", "en") → "/en" (pas de version /en/commander → fallback homepage)
+//   translatePath("/commander", "en") → "/en/order" ; en "ar" → "/ar" (page non traduite)
 //   translatePath("/", "ar") → "/ar"
 //
 // Logique :
 //   1. Si on est sur "/" ou "/{lang}" exact → renvoie "/{target}"
 //   2. Si on est sur un index blog "/blog" ou "/{lang}/blog" → renvoie "/{target}/blog"
 //   3. Si on est sur un article blog (matched dans REVERSE_SLUG_MAP) → translate
-//   4. Sinon (page non traduite : /commander, /faq, /mouton-aid-paris…) →
+//   4. Si c'est une page du parcours client (JOURNEY_PATHS) → la même, traduite
+//   5. Sinon (page non traduite : /commander, /faq, /mouton-aid-paris…) →
 //      renvoie homepage langue cible "/" ou "/{target}" — c'est le fallback
 //      acceptable pour les pages qui n'existent que en français.
 export function translatePath(currentPath: string, targetLocale: Locale): string {
@@ -200,7 +261,13 @@ export function translatePath(currentPath: string, targetLocale: Locale): string
     }
   }
 
-  // 4. Fallback : homepage de la langue cible (pour /commander, /faq, etc.
+  // 4. Commande, suivi, vidéo : même page dans la langue cible si elle existe
+  const french = frenchPath(path);
+  if (JOURNEY_PATHS[french.match(/^\/[^/]+/)?.[0] ?? ""] && hasFullJourney(targetLocale)) {
+    return localePath(french, targetLocale);
+  }
+
+  // 5. Fallback : homepage de la langue cible (pour /faq, etc.
   //    qui n'ont pas de version traduite à ce jour)
   return targetPrefix || "/";
 }

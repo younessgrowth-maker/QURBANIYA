@@ -9,7 +9,7 @@
 - **Stack :** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict · Tailwind CSS 3.4 · Framer Motion
 - **Services :** Supabase (Postgres, Auth, Storage) · Stripe Checkout · Resend (emails) · Whapi.Cloud (WhatsApp) · Vercel (hébergement, crons, analytics)
 - **Domaine :** `https://qurbaniya.fr`
-- **Langue :** français, vouvoiement obligatoire dans tout le site. Landings et blog traduits en `en`, `es`, `ar`, `tr`.
+- **Langue :** français, vouvoiement obligatoire dans tout le site. Parcours complet aussi en anglais (`/en` : accueil, commande, suivi, emails). Landings et blog traduits en `es`, `ar`, `tr`.
 - **Dépôt GitHub public** : ne jamais pousser un correctif de sécurité qui dépend de la base avant d'avoir appliqué la migration en production.
 
 ---
@@ -51,7 +51,8 @@ app/
   (account)/        /login (magic link), /mes-commandes
   admin/            Dashboard (sélecteur d'édition ?saison=), analytics, vidéos, avis, liste d'attente
   avis/  faq/  unsubscribe/  blog/
-  en/ es/ ar/ tr/   Landings et blog traduits, chacun avec son layout racine (langue de <html>)
+  en/               Parcours anglais complet : (home), (shop) order, confirmation, my-order, my-video, (blog)
+  es/ ar/ tr/       Landings et blog traduits, chacun avec son layout racine (langue de <html>)
   mouton-aid-<ville>/   18 pages villes (SEO local)
   api/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
@@ -76,10 +77,11 @@ lib/
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
-  i18n.ts             Langues, slugs de blog traduits, articles réellement publiés
+  i18n.ts             Langues, slugs de blog traduits, articles réellement publiés, adresses du parcours (localePath)
+  translate.tsx, messages/   Traduction du parcours : la clé est le texte français (en.ts pour les pages, emails-en.ts pour les emails)
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0033, source de vérité du schéma
+supabase/migrations/  0001 → 0034, source de vérité du schéma
 scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
@@ -126,6 +128,8 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).
+- **Langue de la commande** : `orders.locale` (fr par défaut, en). Elle décide de la langue de tous les emails et WhatsApp de la commande. Pour la liste d'attente, c'est le préfixe de `source` (`en_…`).
+- **Textes du parcours** : accueil, commande, suivi et emails partagent les mêmes composants en français et en anglais. Changer un texte français, c'est changer la clé : modifier aussi `lib/messages/en.ts` ou `emails-en.ts`, sinon la compilation échoue. Les messages passés par `t.loose` (validation, erreurs d'API) ne sont pas vérifiés. La FAQ anglaise est dans `lib/faq-en.ts` : modifier les deux ensemble.
 
 ---
 

@@ -6,6 +6,7 @@ import { getBookingPhase, waitlistYear } from "@/lib/booking";
 import { getInventory } from "@/lib/supabase/queries";
 import { escapeLike } from "@/lib/utils";
 import { cleanSourceValue } from "@/lib/traffic-source";
+import { sourceLocale } from "@/lib/i18n";
 import { sendWaitlistConfirmation } from "@/lib/resend";
 import { alertAdmins } from "@/lib/alerts";
 import { getClientIp, isRateLimited } from "@/lib/rate-limit";
@@ -94,6 +95,7 @@ export async function POST(req: Request) {
           prenom: data.prenom,
           year: targetYear,
           upcoming: phase === "upcoming",
+          locale: sourceLocale(data.source),
         });
       } catch (e) {
         const reason = e instanceof Error ? e.message.slice(0, 200) : "erreur inconnue";

@@ -2,15 +2,10 @@ import { Resend } from "resend";
 import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import {
-  AID_DATE_LONG,
-  AID_DATE_SHORT,
-  AID_YEAR,
-  BOOKING_START_LABEL,
-  MAX_QUANTITY_PER_ORDER,
-  ORDER_CUTOFF_LABEL,
-  PRICE_DISPLAY,
-} from "@/lib/constants";
+import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
+import { hasFullJourney, localePath, ordinal, parseLocale, type Locale } from "@/lib/i18n";
+import { aidLabel, bookingStartLabel, orderCutoffLabel } from "@/lib/locale-dates";
+import { getEmailT } from "@/lib/messages/emails";
 import { campaignKey, type AnnouncementKind } from "@/lib/announcements";
 import { getBaseUrl, orderRef as formatOrderRef } from "@/lib/utils";
 
@@ -96,12 +91,14 @@ function esc(value: string | null | undefined): string {
 function emailLayout(
   content: string,
   recipientEmail?: string,
-  footerNote = "Vous recevez cet email suite à votre commande sur qurbaniya.fr"
+  locale: Locale = "fr",
+  footerNote?: string
 ): string {
-  const unsubLink = recipientEmail ? unsubscribeUrl(recipientEmail) : null;
+  const t = getEmailT(locale);
+  const unsubLink = recipientEmail ? unsubscribeUrl(recipientEmail, locale) : null;
   return `
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -118,7 +115,7 @@ function emailLayout(
     <span style="font-family:Georgia,serif;font-size:26px;font-weight:bold;letter-spacing:0.5px;">
       <span style="color:#FEFCF8;">QURBANI</span><span style="color:#D4A843;">YA</span>
     </span>
-    <p style="margin:6px 0 0;color:#D4A843;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif;">Sacrifice de l'Aïd al-Adha</p>
+    <p style="margin:6px 0 0;color:#D4A843;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif;">${t("Sacrifice de l'Aïd al-Adha")}</p>
   </td></tr>
 
   <!-- Content -->
@@ -129,17 +126,17 @@ function emailLayout(
   <!-- Footer crème -->
   <tr><td style="background:#EFE9DF;padding:28px 24px;text-align:center;font-family:Helvetica,Arial,sans-serif;font-size:13px;color:#5C5347;line-height:1.7;border-top:1px solid #E5DCC9;">
     <p style="margin:0 0 12px;font-weight:bold;color:#1A1A18;">Qurbaniya.fr</p>
-    <p style="margin:0 0 12px;color:#5C5347;">Votre sacrifice conforme à la Sunnah</p>
+    <p style="margin:0 0 12px;color:#5C5347;">${t("Votre sacrifice conforme à la Sunnah")}</p>
     <p style="margin:0 0 16px;">
       <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;text-decoration:none;font-weight:bold;">${SUPPORT_EMAIL}</a>
       <span style="color:#8C8279;">&nbsp;·&nbsp;</span>
       <a href="${WHATSAPP_LINK}" style="color:#1B4332;text-decoration:none;font-weight:bold;">WhatsApp ${WHATSAPP_NUMBER}</a>
     </p>
     <p style="margin:0;font-size:11px;color:#8C8279;">
-      ${footerNote}
+      ${footerNote ?? t("Vous recevez cet email suite à votre commande sur qurbaniya.fr")}
     </p>
     ${unsubLink ? `<p style="margin:8px 0 0;font-size:11px;color:#8C8279;">
-      <a href="${unsubLink}" style="color:#8C8279;text-decoration:underline;">Se désinscrire des emails promotionnels</a>
+      <a href="${unsubLink}" style="color:#8C8279;text-decoration:underline;">${t("Se désinscrire des emails promotionnels")}</a>
     </p>` : ""}
   </td></tr>
 
@@ -176,6 +173,27 @@ function stepItem(num: string, title: string, text: string): string {
 </tr>`;
 }
 
+/* ── Helpers: langue, montants et intentions ── */
+
+/** Langue de la commande (colonne `locale`, migration 0034), français par défaut. */
+function orderLocale(order: Order): Locale {
+  const locale = parseLocale(order.locale);
+  return hasFullJourney(locale) ? locale : "fr";
+}
+
+/** « 140,00 € » dans les emails français, « €140.00 » en anglais. */
+function money(amount: number, locale: Locale): string {
+  return locale === "fr"
+    ? `${amount.toFixed(2).replace(".", ",")} €`
+    : `€${amount.toFixed(2)}`;
+}
+
+const INTENTIONS = {
+  pour_moi: "Pour vous-même",
+  famille: "Pour votre famille",
+  sadaqa: "En sadaqa",
+} as const;
+
 /* ── Helper: référence commande ── */
 function orderRef(order: Order): string {
   return formatOrderRef(order.id, order.season);
@@ -197,10 +215,9 @@ export function shouldNotifyRecipient(
 }
 
 export async function sendOrderConfirmation(order: Order) {
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const ref = orderRef(order);
-  const intentionLabel =
-    order.intention === "pour_moi" ? "Pour vous-même" :
-    order.intention === "famille" ? "Pour votre famille" : "En sadaqa";
 
   // ─── Calcul du montant réellement payé ───
   // order.amount = prix unitaire (140€). Pour les commandes multi-moutons
@@ -210,7 +227,7 @@ export async function sendOrderConfirmation(order: Order) {
   const discount = order.discount_amount ?? 0;
   const grossAmount = order.amount * qty;
   const netAmount = grossAmount - discount;
-  const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+  const fmt = (n: number) => money(n, locale);
 
   const html = emailLayout(`
     <!-- Hero coche verte -->
@@ -225,41 +242,41 @@ export async function sendOrderConfirmation(order: Order) {
     </table>
 
     <h1 style="color:#1A1A18;font-size:26px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      Barakallah fikoum, ${esc(order.prenom)} !
+      ${t("Barakallah fikoum, {name} !", { name: esc(order.prenom) })}
     </h1>
 
     <p style="margin:0 0 32px;color:#5C5347;font-size:16px;text-align:center;line-height:1.6;">
-      Votre sacrifice a bien été enregistré.<br>
-      <em style="color:#B8860B;">Qu'Allah l'accepte de vous.</em>
+      ${t("Votre sacrifice a bien été enregistré.")}<br>
+      <em style="color:#B8860B;">${t("Qu'Allah l'accepte de vous.")}</em>
     </p>
 
     <!-- Récap commande -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 32px;">
       <tr><td style="padding:24px;">
-        <p style="margin:0 0 16px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Récapitulatif</p>
+        <p style="margin:0 0 16px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">${t("Récapitulatif")}</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Commande</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Commande")}</td>
             <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;font-family:monospace;">${ref}</td>
           </tr>
           ${qty > 1 ? `
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Nombre de moutons</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Nombre de moutons")}</td>
             <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">${qty} × ${fmt(order.amount)}</td>
           </tr>
           ` : ""}
           ${discount > 0 ? `
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Sous-total</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Sous-total")}</td>
             <td style="color:#5C5347;font-size:14px;padding:6px 0;text-align:right;text-decoration:line-through;">${fmt(grossAmount)}</td>
           </tr>
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Avoir</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Avoir")}</td>
             <td style="color:#2D6A4F;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">−${fmt(discount)}</td>
           </tr>
           ` : ""}
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Montant payé</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Montant payé")}</td>
             <td style="color:#1B4332;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">${fmt(netAmount)}</td>
           </tr>
           ${(() => {
@@ -269,20 +286,14 @@ export async function sendOrderConfirmation(order: Order) {
               Array.isArray(order.sacrifices) && order.sacrifices.length > 0
                 ? order.sacrifices
                 : [{ niyyah: order.niyyah, intention: order.intention }];
-            const intentionFr = (i: string) =>
-              i === "pour_moi"
-                ? "Pour vous-même"
-                : i === "famille"
-                ? "Pour votre famille"
-                : "En sadaqa";
             if (sacrificesList.length === 1) {
               return `
                 <tr>
-                  <td style="color:#5C5347;font-size:14px;padding:6px 0;">Intention</td>
-                  <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">${intentionLabel}</td>
+                  <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Intention")}</td>
+                  <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">${t(INTENTIONS[order.intention])}</td>
                 </tr>
                 <tr>
-                  <td style="color:#5C5347;font-size:14px;padding:6px 0;">Niyyah</td>
+                  <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Niyyah")}</td>
                   <td style="color:#B8860B;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</td>
                 </tr>
               `;
@@ -291,11 +302,9 @@ export async function sendOrderConfirmation(order: Order) {
               .map(
                 (s, i) => `
                   <tr>
-                    <td style="color:#5C5347;font-size:14px;padding:6px 0;">${
-                      i === 0 ? "1er" : `${i + 1}e`
-                    } sacrifice</td>
+                    <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("{nth} sacrifice", { nth: ordinal(i + 1, locale) })}</td>
                     <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">
-                      <span style="color:#5C5347;">${intentionFr(s.intention)} · </span>
+                      <span style="color:#5C5347;">${t(INTENTIONS[s.intention])} · </span>
                       <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;font-weight:bold;">${esc(s.niyyah)}</span>
                     </td>
                   </tr>
@@ -304,7 +313,7 @@ export async function sendOrderConfirmation(order: Order) {
               .join("");
           })()}
           ${order.is_gift && order.recipient_name ? `<tr>
-            <td style="color:#5C5347;font-size:14px;padding:6px 0;">Offert à</td>
+            <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Offert à")}</td>
             <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">🎁 ${esc(order.recipient_name)}</td>
           </tr>` : ""}
         </table>
@@ -317,12 +326,12 @@ export async function sendOrderConfirmation(order: Order) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
             <td style="vertical-align:middle;width:72px;padding-right:16px;">
-              <img src="https://qurbaniya.fr/cheikhChamsouddin.jpg" alt="Cheikh Chamsouddin" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #D4A843;">
+              <img src="https://qurbaniya.fr/cheikhChamsouddin.jpg" alt="${t("Cheikh Chamsouddin")}" width="64" height="64" style="display:block;width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #D4A843;">
             </td>
             <td style="vertical-align:middle;">
-              <p style="margin:0 0 4px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Votre sacrifice supervisé par</p>
-              <p style="margin:0 0 2px;color:#1A1A18;font-size:16px;font-weight:bold;">Cheikh Chamsouddin</p>
-              <p style="margin:0;color:#5C5347;font-size:13px;">Conformité Sunnah garantie</p>
+              <p style="margin:0 0 4px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">${t("Votre sacrifice supervisé par")}</p>
+              <p style="margin:0 0 2px;color:#1A1A18;font-size:16px;font-weight:bold;">${t("Cheikh Chamsouddin")}</p>
+              <p style="margin:0;color:#5C5347;font-size:13px;">${t("Conformité Sunnah garantie")}</p>
             </td>
           </tr>
         </table>
@@ -330,50 +339,56 @@ export async function sendOrderConfirmation(order: Order) {
     </table>
 
     <h2 style="color:#1A1A18;font-size:18px;margin:0 0 8px;font-weight:bold;font-family:Georgia,serif;">
-      Ce qui se passe ensuite
+      ${t("Ce qui se passe ensuite")}
     </h2>
     <p style="margin:0 0 20px;color:#5C5347;font-size:14px;">
-      Vous n'avez plus rien à faire. Voici le déroulé :
+      ${t("Vous n'avez plus rien à faire. Voici le déroulé :")}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
-      ${stepItem("1", "Rappel à J-7", "Un email pour vous rappeler la date du sacrifice et vérifier vos coordonnées.")}
-      ${stepItem("2", "Jour de l'Aïd", "Le sacrifice est effectué en votre nom par le cheikh, dans le respect total de la Sunnah.")}
-      ${stepItem("3", "Vidéo nominative", "Vous recevez la preuve vidéo par email une fois le sacrifice accompli — le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place.")}
+      ${stepItem("1", t("Rappel à J-7"), t("Un email pour vous rappeler la date du sacrifice et vérifier vos coordonnées."))}
+      ${stepItem("2", t("Jour de l'Aïd"), t("Le sacrifice est effectué en votre nom par le cheikh, dans le respect total de la Sunnah."))}
+      ${stepItem("3", t("Vidéo nominative"), t("Vous recevez la preuve vidéo par email une fois le sacrifice accompli — le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place."))}
     </table>
 
     <!-- Où arrivera la vidéo -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-left:4px solid #2D6A4F;border-radius:0 8px 8px 0;margin:0 0 28px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 4px;color:#1B4332;font-size:14px;font-weight:bold;">
-          📩 Où recevrez-vous votre vidéo ?
+          📩 ${t("Où recevrez-vous votre vidéo ?")}
         </p>
         <p style="margin:0;color:#1B4332;font-size:13px;line-height:1.6;">
-          À cette adresse email, et aussi sur WhatsApp quand c'est possible. Pensez à regarder dans vos courriers indésirables.
+          ${t("À cette adresse email, et aussi sur WhatsApp quand c'est possible. Pensez à regarder dans vos courriers indésirables.")}
         </p>
       </td></tr>
     </table>
 
-    ${goldButton("SUIVRE MON SACRIFICE", `https://qurbaniya.fr/ma-commande/${order.id}`)}
+    ${goldButton(t("SUIVRE MON SACRIFICE"), `https://qurbaniya.fr${localePath(`/ma-commande/${order.id}`, locale)}`)}
 
     <p style="margin:0 0 16px;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;">
-      Conservez ce lien : il permet de suivre l&apos;avancement de votre sacrifice (paiement, sourcing, jour de l&apos;Aïd, vidéo) à tout moment. Vous pouvez aussi retrouver toutes vos commandes dans <a href="https://qurbaniya.fr/mes-commandes" style="color:#B8860B;">votre espace</a>, avec cette adresse email.
+      ${t("Conservez ce lien : il permet de suivre l'avancement de votre sacrifice (paiement, sourcing, jour de l'Aïd, vidéo) à tout moment.")}
+      ${
+        // L'espace client n'existe qu'en français.
+        locale === "fr"
+          ? 'Vous pouvez aussi retrouver toutes vos commandes dans <a href="https://qurbaniya.fr/mes-commandes" style="color:#B8860B;">votre espace</a>, avec cette adresse email.'
+          : ""
+      }
     </p>
 
 
     <p style="margin:0;color:#5C5347;font-size:14px;text-align:center;line-height:1.7;">
-      Une question ? Écrivez à <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;text-decoration:none;font-weight:bold;">${SUPPORT_EMAIL}</a><br>
-      ou contactez-nous sur <a href="${WHATSAPP_LINK}" style="color:#1B4332;text-decoration:none;font-weight:bold;">WhatsApp</a>.
+      ${t("Une question ? Écrivez à")} <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;text-decoration:none;font-weight:bold;">${SUPPORT_EMAIL}</a><br>
+      ${t("ou contactez-nous sur")} <a href="${WHATSAPP_LINK}" style="color:#1B4332;text-decoration:none;font-weight:bold;">WhatsApp</a>.
     </p>
-  `, order.email);
+  `, order.email, locale);
 
   const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
     subject: qty > 1
-      ? `✅ Vos ${qty} sacrifices Aïd ${AID_YEAR} sont confirmés — Qurbaniya`
-      : `✅ Votre sacrifice Aïd ${AID_YEAR} est confirmé — Qurbaniya`,
+      ? t("✅ Vos {n} sacrifices Aïd {year} sont confirmés — Qurbaniya", { n: qty, year: AID_YEAR })
+      : t("✅ Votre sacrifice Aïd {year} est confirmé — Qurbaniya", { year: AID_YEAR }),
     html,
   });
 
@@ -387,39 +402,43 @@ export async function sendOrderConfirmation(order: Order) {
    ═══════════════════════════════════════════
    Email léger, sans facture, avec le mot personnel de l'acheteur. */
 export async function sendGiftAnnouncement(order: Order & { recipient_email: string }) {
+  // Le bénéficiaire reçoit l'email dans la langue de l'acheteur.
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const recipName = order.recipient_name?.trim() || "Salam";
   const personalMessage = order.recipient_message?.trim() || "";
   const html = emailLayout(`
     <h1 style="color:#1A1A18;font-size:24px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      Un cadeau pour vous, ${esc(recipName)}
+      ${t("Un cadeau pour vous, {name}", { name: esc(recipName) })}
     </h1>
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert un sacrifice
-      de l'Aïd al-Adha ${AID_YEAR} via Qurbaniya — qu'Allah récompense cette générosité.
+      ${t("{buyer} vous a offert un sacrifice de l'Aïd al-Adha {year} via Qurbaniya — qu'Allah récompense cette générosité.", {
+        buyer: `<strong>${esc(order.prenom)} ${esc(order.nom)}</strong>`,
+        year: AID_YEAR,
+      })}
     </p>
     ${personalMessage ? `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:16px 20px;">
-        <p style="margin:0 0 6px;color:#8B6508;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Mot personnel</p>
-        <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">« ${esc(personalMessage)} »</p>
+        <p style="margin:0 0 6px;color:#8B6508;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">${t("Mot personnel")}</p>
+        <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">${locale === "fr" ? `« ${esc(personalMessage)} »` : `“${esc(personalMessage)}”`}</p>
       </td></tr>
     </table>` : ""}
     <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
-      Le sacrifice est programmé pour le <strong>${AID_DATE_LONG}</strong>,
-      jour de l'Aïd. Vous recevrez la vidéo nominative à cette adresse une
-      fois le sacrifice accompli, au plus tard durant les 3 jours de l'Aïd
-      selon la zone.
+      ${t("Le sacrifice est programmé pour le <strong>{date}</strong>, jour de l'Aïd. Vous recevrez la vidéo nominative à cette adresse une fois le sacrifice accompli, au plus tard durant les 3 jours de l'Aïd selon la zone.", {
+        date: aidLabel(locale, "long"),
+      })}
     </p>
     <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;font-style:italic;font-family:Georgia,serif;">
-      Qu'Allah accepte ce sacrifice de ${esc(order.prenom)}.
+      ${t("Qu'Allah accepte ce sacrifice de {name}.", { name: esc(order.prenom) })}
     </p>
-  `, order.recipient_email);
+  `, order.recipient_email, locale);
 
   return sendEmail({
     from: FROM,
     to: order.recipient_email,
     headers: unsubscribeHeaders(order.recipient_email),
-    subject: `🎁 ${order.prenom} vous offre un sacrifice Aïd ${AID_YEAR}`,
+    subject: t("🎁 {name} vous offre un sacrifice Aïd {year}", { name: order.prenom, year: AID_YEAR }),
     html,
   });
 }
@@ -433,6 +452,9 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
     return null;
   }
 
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
+
   // ─── Multi-mouton + discount handling (aligné sur sendOrderConfirmation) ──
   // Même logique : amount = prix unitaire (140), total = amount × qty,
   // discount_amount déduit du total. Et si sacrifices[] est rempli, on liste
@@ -441,82 +463,71 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
   const discount = order.discount_amount ?? 0;
   const grossAmount = order.amount * qty;
   const netAmount = grossAmount - discount;
-  const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
+  const fmt = (n: number) => money(n, locale);
 
   const sacrificesList =
     Array.isArray(order.sacrifices) && order.sacrifices.length > 0
       ? order.sacrifices
       : [{ niyyah: order.niyyah, intention: order.intention }];
 
-  const intentionFr = (i: string) =>
-    i === "pour_moi"
-      ? "Pour vous-même"
-      : i === "famille"
-      ? "Pour votre famille"
-      : "En sadaqa";
+  const cartIntro = {
+    pour_moi: "Votre commande pour un sacrifice pour vous-même au nom de {name} est en attente de paiement.",
+    famille: "Votre commande pour un sacrifice pour votre famille au nom de {name} est en attente de paiement.",
+    sadaqa: "Votre commande pour un sacrifice en sadaqa au nom de {name} est en attente de paiement.",
+  } as const;
 
   // Phrase d'accroche : adapte au pluriel et liste les niyyahs si multi
   const introSentence =
     sacrificesList.length === 1
-      ? (() => {
-          const introIntention =
-            order.intention === "pour_moi"
-              ? "pour vous-même"
-              : order.intention === "famille"
-              ? "pour votre famille"
-              : "en sadaqa";
-          return `Votre commande pour un sacrifice ${introIntention} au nom de
-            <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong>
-            est en attente de paiement.`;
-        })()
-      : `Votre commande pour <strong>${qty} sacrifices</strong> est en attente de paiement.`;
+      ? t(cartIntro[order.intention], {
+          name: `<strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong>`,
+        })
+      : t("Votre commande pour <strong>{n} sacrifices</strong> est en attente de paiement.", { n: qty });
 
   const html = emailLayout(`
     <h1 style="color:#1A1A18;font-size:25px;margin:0 0 12px;font-weight:bold;font-family:Georgia,serif;">
-      Vous y étiez presque, ${esc(order.prenom)}
+      ${t("Vous y étiez presque, {name}", { name: esc(order.prenom) })}
     </h1>
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
       ${introSentence}
-      Aïd ${AID_YEAR} approche (le ${AID_DATE_SHORT}) et les places se remplissent vite.
+      ${t("Aïd {year} approche (le {date}) et les places se remplissent vite.", { year: AID_YEAR, date: aidLabel(locale, "short") })}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">
       <tr><td style="padding:20px 24px;">
-        <p style="margin:0 0 12px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">Récap de votre commande</p>
+        <p style="margin:0 0 12px;color:#8C8279;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">${t("Récap de votre commande")}</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${qty > 1 ? `${qty} sacrifices mouton` : "Sacrifice mouton"} — Aïd ${AID_YEAR}</td>
+            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${qty > 1 ? t("{n} sacrifices mouton — Aïd {year}", { n: qty, year: AID_YEAR }) : t("Sacrifice mouton — Aïd {year}", { year: AID_YEAR })}</td>
             <td style="color:#1A1A18;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">${qty > 1 ? `${qty} × ${fmt(order.amount)}` : fmt(order.amount)}</td>
           </tr>
           ${discount > 0 ? `
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:5px 0;">Sous-total</td>
+            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("Sous-total")}</td>
             <td style="color:#5C5347;font-size:14px;padding:5px 0;text-align:right;text-decoration:line-through;">${fmt(grossAmount)}</td>
           </tr>
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:5px 0;">Avoir</td>
+            <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("Avoir")}</td>
             <td style="color:#2D6A4F;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">−${fmt(discount)}</td>
           </tr>
           ` : ""}
           <tr>
-            <td style="color:#5C5347;font-size:14px;padding:5px 0;font-weight:bold;">Total à payer</td>
+            <td style="color:#5C5347;font-size:14px;padding:5px 0;font-weight:bold;">${t("Total à payer")}</td>
             <td style="color:#1B4332;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">${fmt(netAmount)}</td>
           </tr>
           ${sacrificesList.length === 1
             ? `<tr>
-                <td style="color:#5C5347;font-size:14px;padding:5px 0;">Niyyah</td>
+                <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("Niyyah")}</td>
                 <td style="color:#B8860B;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</td>
               </tr>`
             : sacrificesList
                 .map(
                   (s, i) => `
                     <tr>
-                      <td style="color:#5C5347;font-size:14px;padding:5px 0;">${
-                        i === 0 ? "1er" : `${i + 1}e`
-                      } sacrifice</td>
+                      <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("{nth} sacrifice", { nth: ordinal(i + 1, locale) })}</td>
                       <td style="color:#1A1A18;font-size:14px;padding:5px 0;text-align:right;">
-                        <span style="color:#5C5347;">${intentionFr(s.intention)} · </span>
+                        <span style="color:#5C5347;">${t(INTENTIONS[s.intention])} · </span>
                         <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;font-weight:bold;">${esc(s.niyyah)}</span>
                       </td>
                     </tr>
@@ -527,33 +538,33 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
       </td></tr>
     </table>
 
-    ${goldButton("FINALISER MA COMMANDE", resumeUrl)}
+    ${goldButton(t("FINALISER MA COMMANDE"), resumeUrl)}
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;">
-      Ce lien expire moins de 24 h après le début de votre commande.<br>
-      Au-delà, il vous faudra recommencer le tunnel de réservation.
+      ${t("Ce lien expire moins de 24 h après le début de votre commande.")}<br>
+      ${t("Au-delà, il vous faudra recommencer le tunnel de réservation.")}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:14px 18px;">
         <p style="margin:0;color:#8B6508;font-size:13px;line-height:1.6;">
-          <strong>Une question, un doute ?</strong> Répondez à cet email ou écrivez-nous sur
+          <strong>${t("Une question, un doute ?")}</strong> ${t("Répondez à cet email ou écrivez-nous sur")}
           <a href="${WHATSAPP_LINK}" style="color:#1B4332;text-decoration:none;font-weight:bold;">WhatsApp</a>.
-          On vous répond dans la journée.
+          ${t("On vous répond dans la journée.")}
         </p>
       </td></tr>
     </table>
 
     <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
-      Qu'Allah vous facilite — toute l'équipe Qurbaniya.
+      ${t("Qu'Allah vous facilite — toute l'équipe Qurbaniya.")}
     </p>
-  `, order.email);
+  `, order.email, locale);
 
   const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `${order.prenom}, votre sacrifice Aïd ${AID_YEAR} vous attend`,
+    subject: t("{name}, votre sacrifice Aïd {year} vous attend", { name: order.prenom, year: AID_YEAR }),
     html,
   });
 
@@ -569,16 +580,17 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
 // l'ordre des sacrifices. Affiche 1 bouton par vidéo, chacun annoté avec
 // la niyyah correspondante (cohérent avec l'email de confirmation).
 /** Un bouton par vidéo, précédé du nom du sacrifice s'il y en a plusieurs. */
-function videoButtons(videos: Array<{ niyyah: string; url: string }>): string {
+function videoButtons(videos: Array<{ niyyah: string; url: string }>, locale: Locale): string {
+  const t = getEmailT(locale);
   const isMulti = videos.length > 1;
   return videos
     .map((v, i) => {
       const label = isMulti
         ? `<p style="margin:0 0 8px;color:#8C8279;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;text-align:center;">
-             ${i === 0 ? "1er" : `${i + 1}e`} sacrifice — au nom de <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;">${esc(v.niyyah)}</span>
+             ${t("{nth} sacrifice — au nom de", { nth: ordinal(i + 1, locale) })} <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;text-transform:none;letter-spacing:0;">${esc(v.niyyah)}</span>
            </p>`
         : "";
-      return `${label}${goldButton(isMulti ? "VOIR CETTE VIDÉO" : "VOIR MA VIDÉO", v.url)}`;
+      return `${label}${goldButton(isMulti ? t("VOIR CETTE VIDÉO") : t("VOIR MA VIDÉO"), v.url)}`;
     })
     .join('<div style="height:16px;"></div>');
 }
@@ -587,18 +599,22 @@ export async function sendVideoDelivery(
   order: Order,
   videos: Array<{ niyyah: string; url: string }>
 ) {
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const isMulti = videos.length > 1;
   const firstNiyyah = videos[0]?.niyyah ?? order.niyyah;
 
-  const videoBlocks = videoButtons(videos);
+  const videoBlocks = videoButtons(videos, locale);
 
   const intro = isMulti
-    ? `Vos ${videos.length} sacrifices ont été accomplis dans le respect total de la Sunnah. Voici les preuves vidéos nominatives que nous vous avions promises.`
-    : `Votre sacrifice au nom de <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(firstNiyyah)}</strong> a été accompli dans le respect total de la Sunnah. Voici la preuve vidéo nominative que nous vous avions promise.`;
+    ? t("Vos {n} sacrifices ont été accomplis dans le respect total de la Sunnah. Voici les preuves vidéos nominatives que nous vous avions promises.", { n: videos.length })
+    : t("Votre sacrifice au nom de {name} a été accompli dans le respect total de la Sunnah. Voici la preuve vidéo nominative que nous vous avions promise.", {
+        name: `<strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(firstNiyyah)}</strong>`,
+      });
 
   const title = isMulti
-    ? `Vos vidéos sont prêtes, ${esc(order.prenom)}`
-    : `Votre vidéo est prête, ${esc(order.prenom)}`;
+    ? t("Vos vidéos sont prêtes, {name}", { name: esc(order.prenom) })
+    : t("Votre vidéo est prête, {name}", { name: esc(order.prenom) });
 
   const html = emailLayout(`
     <div style="text-align:center;margin:0 0 20px;">
@@ -610,7 +626,7 @@ export async function sendVideoDelivery(
     </h1>
 
     <p style="text-align:center;margin:0 0 28px;color:#B8860B;font-size:15px;font-style:italic;font-family:Georgia,serif;">
-      Taqabbal Allahou minna wa minkoum
+      ${t("Taqabbal Allahou minna wa minkoum")}
     </p>
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
@@ -623,23 +639,27 @@ export async function sendVideoDelivery(
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 4px;color:#8B6508;font-size:14px;font-weight:bold;">
-          ⏱ ${isMulti ? "Ces liens restent" : "Ce lien reste"} valable${isMulti ? "s" : ""} 90 jours
+          ⏱ ${isMulti ? t("Ces liens restent valables 90 jours") : t("Ce lien reste valable 90 jours")}
         </p>
         <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;">
-          Pensez à télécharger ${isMulti ? "les vidéos" : "la vidéo"} sur votre téléphone ou ordinateur pour ${isMulti ? "les" : "la"} conserver durablement.
+          ${
+            isMulti
+              ? t("Pensez à télécharger les vidéos sur votre téléphone ou ordinateur pour les conserver durablement.")
+              : t("Pensez à télécharger la vidéo sur votre téléphone ou ordinateur pour la conserver durablement.")
+          }
         </p>
       </td></tr>
     </table>
 
     <p style="margin:0;color:#5C5347;font-size:14px;text-align:center;line-height:1.7;">
-      Qu'Allah accepte ${isMulti ? "vos sacrifices" : "votre sacrifice"}.<br>
-      <em style="color:#B8860B;font-family:Georgia,serif;">Aïd Moubarak de toute l'équipe Qurbaniya.</em>
+      ${isMulti ? t("Qu'Allah accepte vos sacrifices.") : t("Qu'Allah accepte votre sacrifice.")}<br>
+      <em style="color:#B8860B;font-family:Georgia,serif;">${t("Aïd Moubarak de toute l'équipe Qurbaniya.")}</em>
     </p>
-  `, order.email);
+  `, order.email, locale);
 
   const subject = isMulti
-    ? `📹 Vos ${videos.length} vidéos de sacrifice sont prêtes — Qurbaniya`
-    : `📹 Votre vidéo de sacrifice est prête — Qurbaniya`;
+    ? t("📹 Vos {n} vidéos de sacrifice sont prêtes — Qurbaniya", { n: videos.length })
+    : t("📹 Votre vidéo de sacrifice est prête — Qurbaniya");
 
   const result = await sendEmail({
     from: FROM,
@@ -660,30 +680,45 @@ export async function sendGiftVideoDelivery(
   order: Order & { recipient_email: string },
   videos: Array<{ niyyah: string; url: string }>
 ) {
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const isMulti = videos.length > 1;
   const recipName = order.recipient_name?.trim() || "Salam";
 
   const html = emailLayout(
     `
     <h1 style="color:#1A1A18;font-size:24px;margin:0 0 8px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      ${isMulti ? "Vos vidéos sont prêtes" : "Votre vidéo est prête"}, ${esc(recipName)}
+      ${isMulti ? t("Vos vidéos sont prêtes, {name}", { name: esc(recipName) }) : t("Votre vidéo est prête, {name}", { name: esc(recipName) })}
     </h1>
     <p style="text-align:center;margin:0 0 24px;color:#B8860B;font-size:15px;font-style:italic;font-family:Georgia,serif;">
-      Taqabbal Allahou minna wa minkoum
+      ${t("Taqabbal Allahou minna wa minkoum")}
     </p>
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      ${isMulti ? `Les ${videos.length} sacrifices` : "Le sacrifice"} que
-      <strong>${esc(order.prenom)} ${esc(order.nom)}</strong> vous a offert${isMulti ? "s" : ""} pour l'Aïd al-Adha
-      ${order.season} ${isMulti ? "ont été accomplis" : "a été accompli"}.
+      ${t(
+        isMulti
+          ? "Les {n} sacrifices que {buyer} vous a offerts pour l'Aïd al-Adha {year} ont été accomplis."
+          : "Le sacrifice que {buyer} vous a offert pour l'Aïd al-Adha {year} a été accompli.",
+        {
+          n: videos.length,
+          buyer: `<strong>${esc(order.prenom)} ${esc(order.nom)}</strong>`,
+          year: order.season,
+        }
+      )}
     </p>
-    ${videoButtons(videos)}
+    ${videoButtons(videos, locale)}
     <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;text-align:center;">
-      ${isMulti ? "Ces liens restent valables" : "Ce lien reste valable"} 90 jours : pensez à télécharger
-      ${isMulti ? "les vidéos" : "la vidéo"} pour ${isMulti ? "les" : "la"} conserver.
+      ${
+        isMulti
+          ? t("Ces liens restent valables 90 jours : pensez à télécharger les vidéos pour les conserver.")
+          : t("Ce lien reste valable 90 jours : pensez à télécharger la vidéo pour la conserver.")
+      }
     </p>
   `,
     order.recipient_email,
-    `Vous recevez cet email car ${esc(order.prenom)} vous a offert un sacrifice sur qurbaniya.fr`
+    locale,
+    t("Vous recevez cet email car {name} vous a offert un sacrifice sur qurbaniya.fr", {
+      name: esc(order.prenom),
+    })
   );
 
   return sendEmail({
@@ -691,8 +726,8 @@ export async function sendGiftVideoDelivery(
     to: order.recipient_email,
     headers: unsubscribeHeaders(order.recipient_email),
     subject: isMulti
-      ? `📹 Les vidéos des sacrifices offerts par ${order.prenom} sont prêtes`
-      : `📹 La vidéo du sacrifice offert par ${order.prenom} est prête`,
+      ? t("📹 Les vidéos des sacrifices offerts par {name} sont prêtes", { name: order.prenom })
+      : t("📹 La vidéo du sacrifice offert par {name} est prête", { name: order.prenom }),
     html,
   });
 }
@@ -701,71 +736,74 @@ export async function sendGiftVideoDelivery(
    EMAIL 9 — REMBOURSEMENT INTÉGRAL
    ═══════════════════════════════════════════ */
 export async function sendRefundConfirmation(order: Order) {
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const ref = orderRef(order);
   const total = order.amount * (order.quantity ?? 1) - (order.discount_amount ?? 0);
-  const amount = `${total.toFixed(2).replace(".", ",")} €`;
+  const amount = money(total, locale);
   const isMulti = (order.quantity ?? 1) > 1;
 
   // Remboursement accordé après la vidéo (geste du SAV) : le sacrifice a bien
   // eu lieu, ne pas écrire le contraire.
   const cancelled = !order.video_sent;
-  const recipient = order.recipient_name?.trim() || "le bénéficiaire";
+  const recipient = order.recipient_name?.trim() || t("le bénéficiaire");
 
   const html = emailLayout(
     `
     <h1 style="color:#1A1A18;font-size:24px;margin:0 0 20px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      Votre commande est remboursée
+      ${t("Votre commande est remboursée")}
     </h1>
     <p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
-      Salam aleykoum ${esc(order.prenom)},
+      ${t("Salam aleykoum {name},", { name: esc(order.prenom) })}
     </p>
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
       ${
         cancelled
-          ? `Votre commande est annulée et intégralement remboursée. ${
-              isMulti ? "Les sacrifices prévus ne seront" : "Le sacrifice prévu ne sera"
-            } donc pas ${isMulti ? "accomplis" : "accompli"}.`
-          : "Votre commande est intégralement remboursée."
+          ? t(
+              isMulti
+                ? "Votre commande est annulée et intégralement remboursée. Les sacrifices prévus ne seront donc pas accomplis."
+                : "Votre commande est annulée et intégralement remboursée. Le sacrifice prévu ne sera donc pas accompli."
+            )
+          : t("Votre commande est intégralement remboursée.")
       }
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-radius:8px;margin:0 0 24px;">
       <tr>
-        <td style="padding:16px 20px 6px;color:#8C8279;font-size:14px;">Commande</td>
+        <td style="padding:16px 20px 6px;color:#8C8279;font-size:14px;">${t("Commande")}</td>
         <td style="padding:16px 20px 6px;color:#1A1A18;font-size:14px;font-weight:bold;text-align:right;white-space:nowrap;">${ref}</td>
       </tr>
       <tr>
-        <td style="padding:6px 20px 16px;color:#8C8279;font-size:14px;">Montant remboursé</td>
+        <td style="padding:6px 20px 16px;color:#8C8279;font-size:14px;">${t("Montant remboursé")}</td>
         <td style="padding:6px 20px 16px;color:#1A1A18;font-size:14px;font-weight:bold;text-align:right;white-space:nowrap;">${amount}</td>
       </tr>
     </table>
     <p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
-      Le remboursement est effectué sur le moyen de paiement utilisé lors de la commande.
-      Il apparaît en général sur votre compte sous 5 à 10 jours ouvrés, selon votre banque.
+      ${t("Le remboursement est effectué sur le moyen de paiement utilisé lors de la commande. Il apparaît en général sur votre compte sous 5 à 10 jours ouvrés, selon votre banque.")}
     </p>
     ${
       cancelled && shouldNotifyRecipient(order)
         ? `<p style="margin:0 0 16px;color:#5C5347;font-size:15px;line-height:1.7;">
-      Nous n'avons pas informé ${esc(recipient)} de cette annulation : nous vous laissons le soin de le faire.
+      ${t("Nous n'avons pas informé {name} de cette annulation : nous vous laissons le soin de le faire.", { name: esc(recipient) })}
     </p>`
         : ""
     }
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
-      Si vous n'êtes pas à l'origine de cette demande ou si vous avez une question,
-      écrivez-nous à <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;font-weight:bold;">${SUPPORT_EMAIL}</a>
-      ou sur <a href="${WHATSAPP_LINK}" style="color:#1B4332;font-weight:bold;">WhatsApp</a>.
+      ${t("Si vous n'êtes pas à l'origine de cette demande ou si vous avez une question, écrivez-nous à")} <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;font-weight:bold;">${SUPPORT_EMAIL}</a>
+      ${t("ou sur")} <a href="${WHATSAPP_LINK}" style="color:#1B4332;font-weight:bold;">WhatsApp</a>.
     </p>
     <p style="margin:0;color:#5C5347;font-size:15px;line-height:1.7;">
-      L'équipe Qurbaniya
+      ${t("L'équipe Qurbaniya")}
     </p>
   `,
-    order.email
+    order.email,
+    locale
   );
 
   return sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `Votre commande ${ref} est remboursée`,
+    subject: t("Votre commande {ref} est remboursée", { ref }),
     html,
   });
 }
@@ -780,44 +818,46 @@ export async function sendReviewRequest(order: Order) {
     console.log("Skip review request — unsubscribed:", order.email);
     return null;
   }
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
   const html = emailLayout(`
     <div style="text-align:center;margin:0 0 20px;">
       <span style="font-size:48px;">⭐</span>
     </div>
 
     <h1 style="color:#1A1A18;font-size:24px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      Comment s'est passée votre expérience, ${esc(order.prenom)} ?
+      ${t("Comment s'est passée votre expérience, {name} ?", { name: esc(order.prenom) })}
     </h1>
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      Quelques jours après votre Aïd al-Adha, nous serions très reconnaissants si vous pouviez partager votre ressenti sur Google. Cela aide d'autres familles à trouver un service de confiance — et nous aide énormément à progresser.
+      ${t("Quelques jours après votre Aïd al-Adha, nous serions très reconnaissants si vous pouviez partager votre ressenti sur Google. Cela aide d'autres familles à trouver un service de confiance — et nous aide énormément à progresser.")}
     </p>
 
-    ${goldButton("⭐ LAISSER UN AVIS GOOGLE", GOOGLE_REVIEW_URL)}
+    ${goldButton(t("⭐ LAISSER UN AVIS GOOGLE"), GOOGLE_REVIEW_URL)}
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:14px;text-align:center;line-height:1.6;">
-      <strong style="color:#1A1A18;">2 minutes suffisent.</strong> Que vous ayez quelque chose à dire de positif ou une critique constructive, votre avis compte.
+      <strong style="color:#1A1A18;">${t("2 minutes suffisent.")}</strong> ${t("Que vous ayez quelque chose à dire de positif ou une critique constructive, votre avis compte.")}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:8px;margin:0 0 24px;">
       <tr><td style="padding:16px 20px;text-align:center;">
         <p style="margin:0;color:#5C5347;font-size:13px;line-height:1.6;">
-          Pas le temps pour Google ? Répondez simplement à cet email avec quelques mots — ça nous touche aussi.
+          ${t("Pas le temps pour Google ? Répondez simplement à cet email avec quelques mots — ça nous touche aussi.")}
         </p>
       </td></tr>
     </table>
 
     <p style="margin:0;color:#5C5347;font-size:14px;text-align:center;line-height:1.7;">
-      Encore merci pour votre confiance.<br>
-      <em style="color:#B8860B;font-family:Georgia,serif;">L'équipe Qurbaniya.</em>
+      ${t("Encore merci pour votre confiance.")}<br>
+      <em style="color:#B8860B;font-family:Georgia,serif;">${t("L'équipe Qurbaniya.")}</em>
     </p>
-  `, order.email);
+  `, order.email, locale);
 
   const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
-    subject: `⭐ Un retour rapide sur votre Aïd ${AID_YEAR} ? — Qurbaniya`,
+    subject: t("⭐ Un retour rapide sur votre Aïd {year} ? — Qurbaniya", { year: AID_YEAR }),
     html,
     replyTo: SUPPORT_EMAIL,
   });
@@ -830,9 +870,15 @@ export async function sendReviewRequest(order: Order) {
    EMAIL 8 — RAPPEL J-7 (sacrifice imminent)
    ═══════════════════════════════════════════ */
 export async function sendAidReminder(order: Order) {
-  const intentionLabel =
-    order.intention === "pour_moi" ? "pour vous-même" :
-    order.intention === "famille" ? "pour votre famille" : "en sadaqa";
+  const locale = orderLocale(order);
+  const t = getEmailT(locale);
+  const aidLong = aidLabel(locale, "long");
+  const aidShort = aidLabel(locale, "short");
+  const reminderIntro = {
+    pour_moi: "Votre sacrifice <strong>pour vous-même</strong> au nom de {name} est confirmé — référence <strong>{ref}</strong>.",
+    famille: "Votre sacrifice <strong>pour votre famille</strong> au nom de {name} est confirmé — référence <strong>{ref}</strong>.",
+    sadaqa: "Votre sacrifice <strong>en sadaqa</strong> au nom de {name} est confirmé — référence <strong>{ref}</strong>.",
+  } as const;
 
   // ─── Multi-mouton handling (aligné sur sendOrderConfirmation) ──────────
   // Avant ce fix, sendAidReminder ignorait quantity/sacrifices[] et envoyait
@@ -844,31 +890,28 @@ export async function sendAidReminder(order: Order) {
     Array.isArray(order.sacrifices) && order.sacrifices.length > 0
       ? order.sacrifices
       : [{ niyyah: order.niyyah, intention: order.intention }];
-  const intentionFr = (i: string) =>
-    i === "pour_moi"
-      ? "Pour vous-même"
-      : i === "famille"
-      ? "Pour votre famille"
-      : "En sadaqa";
 
   const introSentence =
     qty === 1
-      ? `Votre sacrifice <strong>${intentionLabel}</strong> au nom de <strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong> est confirmé — référence <strong>${orderRef(order)}</strong>.`
-      : `Vos <strong>${qty} sacrifices</strong> sont confirmés — référence <strong>${orderRef(order)}</strong>.`;
+      ? t(reminderIntro[order.intention], {
+          name: `<strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong>`,
+          ref: orderRef(order),
+        })
+      : t("Vos <strong>{n} sacrifices</strong> sont confirmés — référence <strong>{ref}</strong>.", { n: qty, ref: orderRef(order) });
 
   const niyyahsBlock =
     qty === 1
-      ? `<strong>Niyyah&nbsp;:</strong> <span style="font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</span><br>`
+      ? `<strong>${t("Niyyah&nbsp;:")}</strong> <span style="font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</span><br>`
       : sacrificesList
           .map(
             (s, i) =>
-              `<strong>${i === 0 ? "1er" : `${i + 1}e`} sacrifice&nbsp;:</strong> <span style="color:#5C5347;">${intentionFr(s.intention)}</span> · <span style="font-family:Georgia,serif;font-style:italic;color:#B8860B;font-weight:bold;">${esc(s.niyyah)}</span><br>`
+              `<strong>${t("{nth} sacrifice&nbsp;:", { nth: ordinal(i + 1, locale) })}</strong> <span style="color:#5C5347;">${t(INTENTIONS[s.intention])}</span> · <span style="font-family:Georgia,serif;font-style:italic;color:#B8860B;font-weight:bold;">${esc(s.niyyah)}</span><br>`
           )
           .join("");
 
   const giftLine =
     order.is_gift && order.recipient_name
-      ? `<strong>Offert à&nbsp;:</strong> 🎁 ${esc(order.recipient_name)}<br>`
+      ? `<strong>${t("Offert à&nbsp;:")}</strong> 🎁 ${esc(order.recipient_name)}<br>`
       : "";
 
   const html = emailLayout(`
@@ -877,23 +920,23 @@ export async function sendAidReminder(order: Order) {
     </div>
 
     <h1 style="color:#1A1A18;font-size:26px;margin:0 0 12px;font-weight:bold;text-align:center;font-family:Georgia,serif;">
-      ${esc(order.prenom)}, ${qty > 1 ? "vos sacrifices approchent" : "votre sacrifice approche"}
+      ${qty > 1 ? t("{name}, vos sacrifices approchent", { name: esc(order.prenom) }) : t("{name}, votre sacrifice approche", { name: esc(order.prenom) })}
     </h1>
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;text-align:center;">
-      L'Aïd al-Adha sera célébré le <strong style="color:#1A1A18;">${AID_DATE_LONG}</strong>, in sha Allah. ${introSentence}
+      ${t("L'Aïd al-Adha sera célébré le {date}, in sha Allah.", { date: `<strong style="color:#1A1A18;">${aidLong}</strong>` })} ${introSentence}
     </p>
 
     <!-- Récap commande -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">
       <tr><td style="padding:20px 24px;">
-        <p style="margin:0 0 6px;color:#B8860B;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;">Récapitulatif</p>
+        <p style="margin:0 0 6px;color:#B8860B;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1.5px;">${t("Récapitulatif")}</p>
         <p style="margin:0;color:#1A1A18;font-size:14px;line-height:1.8;">
-          <strong>Référence&nbsp;:</strong> ${orderRef(order)}<br>
-          ${qty > 1 ? `<strong>Nombre de moutons&nbsp;:</strong> ${qty}<br>` : ""}
+          <strong>${t("Référence&nbsp;:")}</strong> ${orderRef(order)}<br>
+          ${qty > 1 ? `<strong>${t("Nombre de moutons&nbsp;:")}</strong> ${qty}<br>` : ""}
           ${niyyahsBlock}
           ${giftLine}
-          <strong>Date du sacrifice&nbsp;:</strong> ${AID_DATE_LONG}
+          <strong>${t("Date du sacrifice&nbsp;:")}</strong> ${aidLong}
         </p>
       </td></tr>
     </table>
@@ -902,47 +945,47 @@ export async function sendAidReminder(order: Order) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-left:4px solid #2D6A4F;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:20px 22px;">
         <p style="margin:0 0 8px;color:#1B4332;font-size:15px;font-weight:bold;">
-          📩 Où recevrez-vous votre vidéo ?
+          📩 ${t("Où recevrez-vous votre vidéo ?")}
         </p>
         <p style="margin:0 0 4px;color:#1B4332;font-size:13px;line-height:1.6;">
-          La vidéo nominative de votre sacrifice vous sera envoyée à cette adresse email une fois le sacrifice accompli — nous visons le ${AID_DATE_SHORT} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Pensez à regarder dans vos courriers indésirables.</p>
+          ${t("La vidéo nominative de votre sacrifice vous sera envoyée à cette adresse email une fois le sacrifice accompli — nous visons le {date} (jour de l'Aïd), et au plus tard durant les 3 jours de l'Aïd selon la zone. Pensez à regarder dans vos courriers indésirables.", { date: aidShort })}</p>
         <p style="margin:8px 0 0;color:#1B4332;font-size:13px;line-height:1.6;">
-          Quand c'est possible, nous l'envoyons aussi sur WhatsApp à ce numéro&nbsp;:
+          ${t("Quand c'est possible, nous l'envoyons aussi sur WhatsApp à ce numéro&nbsp;:")}
         </p>
         <p style="margin:8px 0 0;color:#1A1A18;font-size:15px;font-weight:bold;font-family:monospace;">
           ${order.telephone || "—"}
         </p>
         <p style="margin:8px 0 0;color:#1B4332;font-size:12px;line-height:1.6;">
-          Si ce numéro est incorrect ou si vous préférez un autre, répondez simplement à cet email avec le bon numéro.
+          ${t("Si ce numéro est incorrect ou si vous préférez un autre, répondez simplement à cet email avec le bon numéro.")}
         </p>
       </td></tr>
     </table>
 
     <!-- Étapes restantes -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-      ${stepItem("1", `Jour de l'Aïd — ${AID_DATE_SHORT}`, qty > 1 ? `Le cheikh effectue ${qty > 1 ? `vos ${qty} sacrifices` : "votre sacrifice"} en votre nom, dans le respect total de la Sunnah.` : "Le cheikh effectue le sacrifice en votre nom, dans le respect total de la Sunnah.")}
-      ${stepItem("2", qty > 1 ? "Vidéos nominatives" : "Vidéo nominative", qty > 1 ? `Vous recevez vos ${qty} vidéos par email une fois les sacrifices accomplis — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.` : "Vous la recevez par email une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.")}
+      ${stepItem("1", t("Jour de l'Aïd — {date}", { date: aidShort }), qty > 1 ? t("Le cheikh effectue vos {n} sacrifices en votre nom, dans le respect total de la Sunnah.", { n: qty }) : t("Le cheikh effectue le sacrifice en votre nom, dans le respect total de la Sunnah."))}
+      ${stepItem("2", qty > 1 ? t("Vidéos nominatives") : t("Vidéo nominative"), qty > 1 ? t("Vous recevez vos {n} vidéos par email une fois les sacrifices accomplis — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté.", { n: qty }) : t("Vous la recevez par email une fois le sacrifice accompli — le jour de l'Aïd, jusqu'aux 3 jours de l'Aïd selon la zone. Aucune action à faire de votre côté."))}
     </table>
 
     <p style="margin:24px 0 0;color:#5C5347;font-size:14px;line-height:1.6;text-align:center;">
-      Pour toute question&nbsp;:
+      ${t("Pour toute question&nbsp;:")}
       <a href="mailto:${SUPPORT_EMAIL}" style="color:#1B4332;font-weight:bold;text-decoration:none;">${SUPPORT_EMAIL}</a>
       <span style="color:#8C8279;">&nbsp;·&nbsp;</span>
       <a href="${WHATSAPP_LINK}" style="color:#1B4332;font-weight:bold;text-decoration:none;">WhatsApp</a>
     </p>
 
     <p style="margin:24px 0 0;color:#B8860B;font-size:14px;font-style:italic;text-align:center;font-family:Georgia,serif;">
-      Qu'Allah accepte ${qty > 1 ? "vos sacrifices" : "votre sacrifice"}.
+      ${qty > 1 ? t("Qu'Allah accepte vos sacrifices.") : t("Qu'Allah accepte votre sacrifice.")}
     </p>
-  `, order.email);
+  `, order.email, locale);
 
   const result = await sendEmail({
     from: FROM,
     to: order.email,
     headers: unsubscribeHeaders(order.email),
     subject: qty > 1
-      ? `🐑 ${order.prenom}, vos ${qty} sacrifices du ${AID_DATE_SHORT} approchent`
-      : `🐑 ${order.prenom}, votre sacrifice du ${AID_DATE_SHORT} approche`,
+      ? t("🐑 {name}, vos {n} sacrifices du {date} approchent", { name: order.prenom, n: qty, date: aidShort })
+      : t("🐑 {name}, votre sacrifice du {date} approche", { name: order.prenom, date: aidShort }),
     html,
     replyTo: SUPPORT_EMAIL,
   });
@@ -963,46 +1006,55 @@ type AnnouncementParams = {
   prenom: string;
   audience: "waitlist" | "clients";
   totalSlots: number;
+  locale?: Locale;
 };
 
 type AnnouncementCopy = { subject: string; title: string; intro: string; dateToConfirm: boolean };
 
-function announcementCopy(kind: AnnouncementKind, audience: "waitlist" | "clients"): AnnouncementCopy {
+function announcementCopy(
+  kind: AnnouncementKind,
+  audience: "waitlist" | "clients",
+  locale: Locale
+): AnnouncementCopy {
+  const t = getEmailT(locale);
+  const year = AID_YEAR;
+  const date = aidLabel(locale, "long");
+  const cutoff = orderCutoffLabel(locale);
   const reason =
     audience === "waitlist"
-      ? "Vous nous aviez demandé de vous prévenir pour le sacrifice de l'Aïd al-Adha."
-      : "Vous nous avez confié votre sacrifice lors d'une précédente édition.";
+      ? t("Vous nous aviez demandé de vous prévenir pour le sacrifice de l'Aïd al-Adha.")
+      : t("Vous nous avez confié votre sacrifice lors d'une précédente édition.");
   switch (kind) {
     case "ouverture":
       return {
-        subject: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`,
-        title: `Les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes`,
+        subject: t("Les réservations pour l'Aïd al-Adha {year} sont ouvertes", { year }),
+        title: t("Les réservations pour l'Aïd al-Adha {year} sont ouvertes", { year }),
         intro:
           audience === "waitlist"
-            ? `Vous nous aviez demandé de vous prévenir à l'ouverture des réservations pour l'Aïd al-Adha ${AID_YEAR}. Elles sont ouvertes.`
-            : `Vous nous avez confié votre sacrifice lors d'une précédente édition. Nous vous informons que les réservations pour l'Aïd al-Adha ${AID_YEAR} sont ouvertes.`,
+            ? t("Vous nous aviez demandé de vous prévenir à l'ouverture des réservations pour l'Aïd al-Adha {year}. Elles sont ouvertes.", { year })
+            : t("Vous nous avez confié votre sacrifice lors d'une précédente édition. Nous vous informons que les réservations pour l'Aïd al-Adha {year} sont ouvertes.", { year }),
         dateToConfirm: true,
       };
     case "rappel-j30":
       return {
-        subject: `L'Aïd al-Adha est prévu le ${AID_DATE_SHORT} : votre sacrifice`,
-        title: `L'Aïd al-Adha ${AID_YEAR} approche`,
-        intro: `${reason} L'Aïd al-Adha est prévu le ${AID_DATE_LONG}, et vous pouvez dès maintenant réserver votre sacrifice.`,
+        subject: t("L'Aïd al-Adha est prévu le {date} : votre sacrifice", { date: aidLabel(locale, "short") }),
+        title: t("L'Aïd al-Adha {year} approche", { year }),
+        intro: `${reason} ${t("L'Aïd al-Adha est prévu le {date}, et vous pouvez dès maintenant réserver votre sacrifice.", { date })}`,
         dateToConfirm: true,
       };
     case "rappel-j10":
       return {
-        subject: `Aïd al-Adha ${AID_YEAR} : pensez à votre sacrifice`,
-        title: "L'Aïd al-Adha est dans quelques jours",
-        intro: `${reason} Si vous souhaitez nous le confier cette année, les réservations sont ouvertes jusqu'à ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles.`,
+        subject: t("Aïd al-Adha {year} : pensez à votre sacrifice", { year }),
+        title: t("L'Aïd al-Adha est dans quelques jours"),
+        intro: `${reason} ${t("Si vous souhaitez nous le confier cette année, les réservations sont ouvertes jusqu'à {cutoff}, dans la limite des moutons disponibles.", { cutoff })}`,
         dateToConfirm: true,
       };
     // La date est confirmée au début du mois, une dizaine de jours avant.
     case "rappel-j3":
       return {
-        subject: `Aïd al-Adha ${AID_YEAR} : dernier rappel pour votre sacrifice`,
-        title: "Les réservations se terminent bientôt",
-        intro: `${reason} Les réservations se terminent ${ORDER_CUTOFF_LABEL}, dans la limite des moutons disponibles. Ceci est notre dernier rappel pour cette édition.`,
+        subject: t("Aïd al-Adha {year} : dernier rappel pour votre sacrifice", { year }),
+        title: t("Les réservations se terminent bientôt"),
+        intro: `${reason} ${t("Les réservations se terminent {cutoff}, dans la limite des moutons disponibles. Ceci est notre dernier rappel pour cette édition.", { cutoff })}`,
         dateToConfirm: false,
       };
   }
@@ -1013,18 +1065,19 @@ export function announcementEmail(params: AnnouncementParams): {
   subject: string;
   html: string;
 } {
-  const { kind, email, prenom, audience, totalSlots } = params;
-  const { subject, title, intro, dateToConfirm } = announcementCopy(kind, audience);
+  const { kind, email, prenom, audience, totalSlots, locale = "fr" } = params;
+  const t = getEmailT(locale);
+  const { subject, title, intro, dateToConfirm } = announcementCopy(kind, audience, locale);
   // Lien suivi : la commande garde l'email d'où elle vient (lib/traffic-source).
-  const orderUrl = `https://qurbaniya.fr/commander?utm_source=email&amp;utm_campaign=${campaignKey(kind)}`;
+  const orderUrl = `https://qurbaniya.fr${localePath("/commander", locale)}?utm_source=email&amp;utm_campaign=${campaignKey(kind)}`;
 
   const greeting = prenom.trim()
-    ? `Salam alaykoum ${esc(prenom.trim())},`
-    : "Salam alaykoum,";
+    ? t("Salam alaykoum {name},", { name: esc(prenom.trim()) })
+    : t("Salam alaykoum,");
   const footerNote =
     audience === "waitlist"
-      ? "Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr"
-      : "Vous recevez cet email car vous avez commandé sur qurbaniya.fr";
+      ? t("Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr")
+      : t("Vous recevez cet email car vous avez commandé sur qurbaniya.fr");
 
   const row = (label: string, value: string) => `
       <tr>
@@ -1043,30 +1096,28 @@ export function announcementEmail(params: AnnouncementParams): {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:12px;margin:0 0 8px;">
       <tr><td style="padding:18px 22px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          ${row(dateToConfirm ? "Date prévue, à confirmer" : "Date du sacrifice", AID_DATE_LONG)}
-          ${row("Prix par mouton", `${PRICE_DISPLAY} tout inclus`)}
-          ${kind === "ouverture" && totalSlots > 0 ? row("Moutons proposés cette année", String(totalSlots)) : ""}
+          ${row(dateToConfirm ? t("Date prévue, à confirmer") : t("Date du sacrifice"), aidLabel(locale, "long"))}
+          ${row(t("Prix par mouton"), t("{price}€ tout inclus", { price: PRICE_AMOUNT }))}
+          ${kind === "ouverture" && totalSlots > 0 ? row(t("Moutons proposés cette année"), String(totalSlots)) : ""}
         </table>
       </td></tr>
     </table>
 
     <p style="margin:20px 0 0;color:#5C5347;font-size:14px;line-height:1.7;">
-      Comme chaque année, le sacrifice est accompli en votre nom à Madagascar,
-      vous recevez une vidéo nominative et la viande est distribuée aux familles
-      dans le besoin.
+      ${t("Comme chaque année, le sacrifice est accompli en votre nom à Madagascar, vous recevez une vidéo nominative et la viande est distribuée aux familles dans le besoin.")}
     </p>
     <p style="margin:14px 0 0;color:#5C5347;font-size:14px;line-height:1.7;">
-      Vous pouvez réserver jusqu'à ${MAX_QUANTITY_PER_ORDER} moutons en une seule commande,
-      chacun au nom de la personne de votre choix.
+      ${t("Vous pouvez réserver jusqu'à {max} moutons en une seule commande, chacun au nom de la personne de votre choix.", { max: MAX_QUANTITY_PER_ORDER })}
     </p>
 
-    ${goldButton("Réserver mon sacrifice", orderUrl)}
+    ${goldButton(t("Réserver mon sacrifice"), orderUrl)}
 
     <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
-      Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.
+      ${t("Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.")}
     </p>
   `,
     email,
+    locale,
     footerNote
   );
 
@@ -1114,8 +1165,10 @@ export async function sendWaitlistConfirmation(params: {
   year: number;
   /** Vrai si cette édition est celle en cours, pas encore ouverte. */
   upcoming: boolean;
+  locale?: Locale;
 }) {
-  const { email, prenom, year, upcoming } = params;
+  const { email, prenom, year, upcoming, locale = "fr" } = params;
+  const t = getEmailT(locale);
   if (await isUnsubscribed(email)) return null;
 
   const name = safeFirstName(prenom);
@@ -1128,41 +1181,38 @@ export async function sendWaitlistConfirmation(params: {
   const html = emailLayout(
     `
     <h1 style="margin:0 0 20px;color:#1A1A18;font-size:24px;font-family:Georgia,serif;line-height:1.3;">
-      Votre inscription est enregistrée
+      ${t("Votre inscription est enregistrée")}
     </h1>
-    <p style="margin:0 0 14px;color:#1A1A18;">Salam alaykoum${name ? ` ${esc(name)}` : ""},</p>
+    <p style="margin:0 0 14px;color:#1A1A18;">${name ? t("Salam alaykoum {name},", { name: esc(name) }) : t("Salam alaykoum,")}</p>
     <p style="margin:0 0 24px;color:#1A1A18;">
-      Vous êtes sur la liste d'attente pour l'Aïd al-Adha ${year}. Nous vous écrirons
-      à cette adresse dès que vous pourrez réserver. L'inscription est gratuite et ne
-      vous engage à rien.
+      ${t("Vous êtes sur la liste d'attente pour l'Aïd al-Adha {year}. Nous vous écrirons à cette adresse dès que vous pourrez réserver. L'inscription est gratuite et ne vous engage à rien.", { year })}
     </p>
     ${
       upcoming
         ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border-radius:12px;margin:0 0 24px;">
       <tr><td style="padding:18px 22px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-          ${row("Ouverture des réservations", BOOKING_START_LABEL)}
-          ${row("Aïd al-Adha, date à confirmer", AID_DATE_LONG)}
-          ${row("Prix par mouton", `${PRICE_DISPLAY} tout inclus`)}
+          ${row(t("Ouverture des réservations"), bookingStartLabel(locale))}
+          ${row(t("Aïd al-Adha, date à confirmer"), aidLabel(locale, "long"))}
+          ${row(t("Prix par mouton"), t("{price}€ tout inclus", { price: PRICE_AMOUNT }))}
         </table>
       </td></tr>
     </table>`
         : ""
     }
     <p style="margin:0 0 14px;color:#5C5347;font-size:14px;line-height:1.7;">
-      Pour être sûr de recevoir notre message, ajoutez noreply@qurbaniya.fr à vos contacts.
-      Une question ? Répondez simplement à cet email.
+      ${t("Pour être sûr de recevoir notre message, ajoutez noreply@qurbaniya.fr à vos contacts. Une question ? Répondez simplement à cet email.")}
     </p>
     <p style="margin:0 0 24px;color:#5C5347;font-size:14px;line-height:1.7;">
-      Vous n'êtes pas à l'origine de cette inscription ? Utilisez le lien de désinscription
-      ci-dessous, nous ne vous écrirons plus.
+      ${t("Vous n'êtes pas à l'origine de cette inscription ? Utilisez le lien de désinscription ci-dessous, nous ne vous écrirons plus.")}
     </p>
     <p style="margin:0;color:#5C5347;font-size:13px;text-align:center;line-height:1.7;font-style:italic;font-family:Georgia,serif;">
-      Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.
+      ${t("Qu'Allah accepte de vous et de nous — L'équipe Qurbaniya.")}
     </p>
   `,
     email,
-    "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr"
+    locale,
+    t("Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr")
   );
 
   const result = await sendEmail({
@@ -1170,7 +1220,7 @@ export async function sendWaitlistConfirmation(params: {
     to: email,
     replyTo: SUPPORT_EMAIL,
     headers: unsubscribeHeaders(email),
-    subject: `Liste d'attente Aïd al-Adha ${year} : votre inscription est enregistrée`,
+    subject: t("Liste d'attente Aïd al-Adha {year} : votre inscription est enregistrée", { year }),
     html,
   });
 
@@ -1208,6 +1258,7 @@ export async function sendAdminAlert(
     html: emailLayout(
       `${blocks}${goldButton("Ouvrir le tableau de bord", `${getBaseUrl()}/admin`)}`,
       undefined,
+      "fr",
       "Alerte automatique réservée aux administrateurs de qurbaniya.fr. Chaque problème n'est signalé qu'une fois."
     ),
   });

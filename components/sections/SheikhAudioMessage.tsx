@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 
 // Section "Message audio du cheikh" — version sobre, audio-only.
 //
@@ -24,6 +25,8 @@ import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 // (iOS / Android / desktop). Pas besoin de polyfill.
 
 export default function SheikhAudioMessage() {
+  const t = useT();
+  const locale = useLocale();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -118,13 +121,13 @@ export default function SheikhAudioMessage() {
       <div className="max-w-3xl mx-auto px-4">
         <div className="text-center mb-8">
           <span className="text-gold text-xs font-bold uppercase tracking-[0.2em] mb-3 block">
-            Message audio
+            {t("Message audio")}
           </span>
           <h2 className="text-2xl md:text-3xl font-black uppercase text-text-primary mb-3">
-            Écoutez <span className="text-gold">Cheikh Chamsouddin</span>
+            {t("Écoutez")} <span className="text-gold">{t("Cheikh Chamsouddin")}</span>
           </h2>
           <p className="text-text-muted text-sm md:text-base">
-            1 minute 42 — notre ambassadeur explique le service en quelques mots
+            {t("1 minute 42 — notre ambassadeur explique le service en quelques mots")}
           </p>
         </div>
 
@@ -137,7 +140,7 @@ export default function SheikhAudioMessage() {
             >
               <Image
                 src="/cheikhChamsouddin.jpg"
-                alt="Cheikh Chamsouddin"
+                alt={t("Cheikh Chamsouddin")}
                 fill
                 sizes="(max-width: 768px) 100vw, 200px"
                 className="object-cover"
@@ -147,7 +150,7 @@ export default function SheikhAudioMessage() {
               {/* Badge ambassadeur */}
               <div className="absolute bottom-3 left-3 right-3">
                 <span className="inline-flex items-center gap-1.5 bg-emerald/90 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                  Ambassadeur Qurbaniya
+                  {t("Ambassadeur Qurbaniya")}
                 </span>
               </div>
             </div>
@@ -156,10 +159,10 @@ export default function SheikhAudioMessage() {
             <div className="p-5 md:p-6 flex flex-col gap-4">
               <div>
                 <p className="font-bold text-text-primary text-base">
-                  Cheikh Chamsouddin
+                  {t("Cheikh Chamsouddin")}
                 </p>
                 <p className="text-text-muted-light text-xs font-inter">
-                  Ambassadeur · Conformité Sounnah
+                  {t("Ambassadeur · Conformité Sounnah")}
                 </p>
               </div>
 
@@ -170,7 +173,9 @@ export default function SheikhAudioMessage() {
               >
                 <p className="text-text-primary text-sm italic leading-relaxed">
                   {currentCue ||
-                    "« Je m'assure personnellement que chaque sacrifice est accompli avec votre intention, dans le respect total de la Sounnah… »"}
+                    t(
+                      "« Je m'assure personnellement que chaque sacrifice est accompli avec votre intention, dans le respect total de la Sounnah… »"
+                    )}
                 </p>
               </div>
 
@@ -179,7 +184,7 @@ export default function SheikhAudioMessage() {
                 <button
                   type="button"
                   onClick={togglePlay}
-                  aria-label={playing ? "Pause" : "Lecture"}
+                  aria-label={playing ? t("Pause") : t("Lecture")}
                   className="flex-shrink-0 w-11 h-11 rounded-full bg-gold hover:bg-gold-light text-white flex items-center justify-center transition-colors shadow-soft"
                 >
                   {playing ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
@@ -190,7 +195,7 @@ export default function SheikhAudioMessage() {
                     className="h-1.5 bg-gray-200 rounded-full overflow-hidden cursor-pointer relative"
                     onClick={seek}
                     role="slider"
-                    aria-label="Progression audio"
+                    aria-label={t("Progression audio")}
                     aria-valuemin={0}
                     aria-valuemax={duration}
                     aria-valuenow={progress}
@@ -210,7 +215,7 @@ export default function SheikhAudioMessage() {
                 <button
                   type="button"
                   onClick={toggleMute}
-                  aria-label={muted ? "Activer le son" : "Couper le son"}
+                  aria-label={muted ? t("Activer le son") : t("Couper le son")}
                   className="flex-shrink-0 w-9 h-9 rounded-full text-text-muted hover:text-gold transition-colors flex items-center justify-center"
                 >
                   {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -226,9 +231,9 @@ export default function SheikhAudioMessage() {
               >
                 <track
                   kind="subtitles"
-                  src="/audio/cheikh-chamsouddin.vtt"
-                  srcLang="fr"
-                  label="Français"
+                  src={`/audio/cheikh-chamsouddin${locale === "en" ? ".en" : ""}.vtt`}
+                  srcLang={locale === "en" ? "en" : "fr"}
+                  label={locale === "en" ? "English" : "Français"}
                   default
                 />
               </audio>
@@ -237,7 +242,7 @@ export default function SheikhAudioMessage() {
         </div>
 
         <p className="text-center text-xs text-text-muted-light mt-4 font-inter">
-          Message enregistré pour la communauté musulmane francophone
+          {t("Message enregistré pour la communauté musulmane francophone")}
         </p>
       </div>
     </section>

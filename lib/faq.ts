@@ -11,7 +11,10 @@ import {
 
 // Source unique de la FAQ : affichage (sections/FAQ) et données structurées
 // (FAQPageJsonLd). Google exige que les deux soient identiques.
-export const FAQS: { q: string; a: string }[] = [
+// Version anglaise : lib/faq-en.ts, à modifier en même temps.
+export type Faq = { q: string; a: string };
+
+export const FAQS: Faq[] = [
   {
     q: "Le sacrifice est-il vraiment conforme à la Sunnah ?",
     a: "Oui. Le sacrifice est effectué par un cheikh diplômé, selon les règles islamiques strictes : animal éligible, orientation vers la Qibla, mention du nom d'Allah, et respect de l'animal.",

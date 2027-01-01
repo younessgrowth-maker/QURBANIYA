@@ -26,15 +26,20 @@ import * as ar from "./ar";
 import * as en from "./en";
 import * as es from "./es";
 import * as tr from "./tr";
-import type { Block, Guide, Landing } from "./types";
+import type { Block, Guide, Landing, LandingMeta } from "./types";
 
 export type TranslatedLocale = Exclude<Locale, "fr">;
 // Fonctions, et non constantes : le compte à rebours suit la régénération.
-const CONTENT: Record<TranslatedLocale, { guides: () => Guide[]; landing: () => Landing }> = {
+const CONTENT: Record<TranslatedLocale, { guides: () => Guide[]; landing: () => LandingMeta }> = {
   en,
   es,
   ar,
   tr,
+};
+const LANDINGS: Record<Exclude<TranslatedLocale, "en">, () => Landing> = {
+  es: es.landing,
+  ar: ar.landing,
+  tr: tr.landing,
 };
 
 const CTA_CLASS =
@@ -200,8 +205,8 @@ export function landingMetadata(locale: TranslatedLocale): Metadata {
   };
 }
 
-export function LandingPage({ locale }: { locale: TranslatedLocale }) {
-  const l = CONTENT[locale].landing();
+export function LandingPage({ locale }: { locale: keyof typeof LANDINGS }) {
+  const l = LANDINGS[locale]();
   const ui = UI[locale];
   const faqSchema = {
     "@context": "https://schema.org",
