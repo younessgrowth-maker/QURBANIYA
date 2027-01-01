@@ -19,7 +19,7 @@ export const DEFAULT_LOCALE: Locale = "fr";
 export interface LocaleConfig {
   code: Locale;
   label: string;          // Nom natif de la langue
-  flag: string;           // Emoji drapeau pour le switcher
+  flag: string;           // Emoji du switcher (plusieurs pays possibles)
   dir: "ltr" | "rtl";     // Direction d'écriture
   htmlLang: string;       // Attribut lang HTML standard
   baseUrl: string;        // Préfixe d'URL pour cette langue (sans trailing slash)
@@ -27,7 +27,7 @@ export interface LocaleConfig {
 
 export const LOCALE_CONFIG: Record<Locale, LocaleConfig> = {
   fr: { code: "fr", label: "Français",  flag: "🇫🇷", dir: "ltr", htmlLang: "fr-FR", baseUrl: ""    },
-  en: { code: "en", label: "English",   flag: "🇬🇧", dir: "ltr", htmlLang: "en",    baseUrl: "/en" },
+  en: { code: "en", label: "English",   flag: "🇬🇧 🇺🇸", dir: "ltr", htmlLang: "en",    baseUrl: "/en" },
   ar: { code: "ar", label: "العربية",   flag: "🇸🇦", dir: "rtl", htmlLang: "ar",    baseUrl: "/ar" },
   tr: { code: "tr", label: "Türkçe",    flag: "🇹🇷", dir: "ltr", htmlLang: "tr",    baseUrl: "/tr" },
   es: { code: "es", label: "Español",   flag: "🇪🇸", dir: "ltr", htmlLang: "es",    baseUrl: "/es" },
