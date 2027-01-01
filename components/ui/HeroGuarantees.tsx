@@ -1,16 +1,17 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Shield, Video, GraduationCap, Star } from "lucide-react";
-import { useLocale, useT } from "@/components/providers/LocaleProvider";
-import { STATS } from "@/lib/constants";
-import { getTotalReviews, ratingLabel } from "@/lib/google-reviews";
-import type { Locale } from "@/lib/i18n";
+import { Shield, Video, GraduationCap, Star, Clock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useT } from "@/components/providers/LocaleProvider";
+import { AID_DATE, STATS } from "@/lib/constants";
+import { getAverageRating, getTotalReviews } from "@/lib/google-reviews";
 import type { Translate } from "@/lib/translate";
 
 // Trust strip horizontal compact remplaçant l'ancienne carte 3-garanties
 // trop verticale et vide. Inspiré du pattern "trust bar" des leaders du
 // secteur (Stripe, Vercel, Apple Pay) :
+//   - Mini-header urgence (countdown live)
 //   - 4 colonnes égales : 3 garanties + 1 trust micro-stats
 //   - Dividers fins (gap-px sur fond gris), look pro et premium
 //   - Responsive : 4 cols desktop → 2x2 mobile
@@ -22,10 +23,10 @@ type Col = {
   accent?: "gold" | "emerald";
 };
 
-const columns = (t: Translate, locale: Locale): Col[] => [
+const columns = (t: Translate): Col[] => [
   {
     icon: Shield,
-    title: t("Paiement sécurisé"),
+    title: t("Paiement 100% sécurisé"),
     subtitle: t("Stripe · Données protégées"),
     accent: "emerald",
   },
@@ -48,18 +49,51 @@ const columns = (t: Translate, locale: Locale): Col[] => [
     }),
     // Dérivé de la vraie source (lib/google-reviews) pour ne jamais diverger.
     subtitle: t("{rating}/5 sur Google ({count} avis)", {
-      rating: ratingLabel(locale),
+      rating: getAverageRating().toFixed(1),
       count: getTotalReviews(),
     }),
     accent: "gold",
   },
 ];
 
+function formatCountdown(target: Date, t: Translate): string {
+  const diff = target.getTime() - Date.now();
+  if (diff <= 0) return t("Aïd aujourd'hui");
+  const totalHours = Math.floor(diff / 3_600_000);
+  if (totalHours < 24) return t("Aïd dans {hours}h", { hours: totalHours });
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return t("Aïd dans {days}j {hours}h", { days, hours });
+}
+
 export default function HeroGuarantees() {
   const t = useT();
-  const locale = useLocale();
+  const [countdown, setCountdown] = useState(() => formatCountdown(AID_DATE, t));
+
+  useEffect(() => {
+    const timer = setInterval(() => setCountdown(formatCountdown(AID_DATE, t)), 60_000);
+    return () => clearInterval(timer);
+  }, [t]);
+
   return (
     <div className="max-w-5xl mx-auto">
+      {/* Mini header urgence */}
+      <motion.div
+        initial={{ opacity: 0, y: -6 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4 }}
+        className="flex items-center justify-center gap-2 mb-5"
+      >
+        <Clock size={13} className="text-text-muted flex-shrink-0" />
+        <span className="text-[11px] md:text-xs uppercase tracking-[0.12em] font-bold text-text-muted leading-none">
+          {countdown}
+        </span>
+        <span className="text-text-muted-light text-xs leading-none hidden sm:inline">
+          · {t("Sécurisez votre sacrifice")}
+        </span>
+      </motion.div>
+
       {/* Trust strip — 4 colonnes avec dividers fins */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -69,7 +103,7 @@ export default function HeroGuarantees() {
         className="rounded-2xl bg-gray-200 overflow-hidden shadow-soft"
       >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px">
-          {columns(t, locale).map((col) => {
+          {columns(t).map((col) => {
             const Icon = col.icon;
             const iconColor =
               col.accent === "gold" ? "text-gold" : "text-emerald";

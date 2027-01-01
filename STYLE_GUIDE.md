@@ -38,7 +38,7 @@
 |-------|-----|-------|
 | `text-primary` | `#1A1A18` | Titres, texte principal |
 | `text-muted` | `#5C5347` | Sous-titres, descriptions |
-| `text-muted-light` | `#6F665D` | Placeholders, dates, micro-copy |
+| `text-muted-light` | `#8C8279` | Placeholders, dates, micro-copy |
 
 ### Statuts
 | Token | Hex | Usage |
@@ -79,7 +79,7 @@
 ## Bordures & Formes
 
 - **Cards :** `border-radius: 16px`
-- **Boutons :** `border-radius: 10px`. Bouton doré : texte `primary-dark` sur `gold-light`, jamais de blanc sur doré (illisible). Hauteur tactile : 44 px au moins
+- **Boutons :** `border-radius: 10px`
 - **Inputs :** `border-radius: 10px`
 - **Badges :** `border-radius: 999px` (pill)
 - **Bordures :** `1px solid rgba(26,26,24,0.08)` — invisibles presque, pas de gris dur

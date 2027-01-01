@@ -73,7 +73,7 @@ export default function Footer() {
                 href="https://instagram.com/qurbaniya"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 transition-all duration-250"
+                className="w-9 h-9 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 hover:rotate-3 transition-all duration-250"
                 aria-label="Instagram"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
@@ -82,7 +82,7 @@ export default function Footer() {
                 href="https://tiktok.com/@qurbaniya"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 transition-all duration-250"
+                className="w-9 h-9 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 hover:rotate-3 transition-all duration-250"
                 aria-label="TikTok"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -157,7 +157,7 @@ export default function Footer() {
               href="https://instagram.com/qurbaniya"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-11 h-11 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 transition-all duration-250"
+              className="w-9 h-9 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 hover:rotate-3 transition-all duration-250"
               aria-label="Instagram"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
@@ -166,7 +166,7 @@ export default function Footer() {
               href="https://tiktok.com/@qurbaniya"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-11 h-11 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 transition-all duration-250"
+              className="w-9 h-9 rounded-full bg-gold/10 border border-gold/20 flex items-center justify-center text-gold hover:bg-gold/20 hover:scale-110 hover:rotate-3 transition-all duration-250"
               aria-label="TikTok"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -205,10 +205,10 @@ export default function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-gold/10">
         <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-white/75 text-xs">
+          <p className="text-gray-500 text-xs">
             © {new Date().getFullYear()} Qurbaniya — {ui.footer.rights}
           </p>
-          <div className="flex items-center gap-4 text-white/75">
+          <div className="flex items-center gap-4 text-gray-500">
             <div className="flex items-center gap-1.5 text-xs">
               <Shield size={12} className="text-emerald" />
               <span>{ui.footer.securePayment}</span>

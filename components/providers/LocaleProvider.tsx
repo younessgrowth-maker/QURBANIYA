@@ -1,7 +1,6 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
 import { whatsappUrl } from "@/lib/constants";
 import { localeHref, type Locale } from "@/lib/i18n";
 import { makeTranslate, type Messages, type Translate } from "@/lib/translate";
@@ -26,10 +25,7 @@ export function LocaleProvider({
   const t = useMemo(() => makeTranslate(messages), [messages]);
   return (
     <LocaleContext.Provider value={locale}>
-      <TranslateContext.Provider value={t}>
-        {/* Respecte « réduire les animations » de l'appareil. */}
-        <MotionConfig reducedMotion="user">{children}</MotionConfig>
-      </TranslateContext.Provider>
+      <TranslateContext.Provider value={t}>{children}</TranslateContext.Provider>
     </LocaleContext.Provider>
   );
 }

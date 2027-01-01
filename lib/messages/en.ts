@@ -62,6 +62,9 @@ export const EN = {
   "AUJOURD'HUI": "TODAY",
   "Avant l'Aïd": "Until Eid",
   "{days}j {hours}h": "{days}d {hours}h",
+  "Aïd aujourd'hui": "Eid is today",
+  "Aïd dans {hours}h": "Eid in {hours}h",
+  "Aïd dans {days}j {hours}h": "Eid in {days}d {hours}h",
   "Aïd dans {days} jours": "Eid in {days} days",
   "Aïd dans {days} jour": "Eid in {days} day",
   "j": "d",
@@ -70,6 +73,9 @@ export const EN = {
   "heures": "hours",
   "min": "min",
   "sec": "sec",
+  "Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd":
+    "Limited number of sheep · orders open until Eid day",
+  "Temps restant avant l'Aïd al-Adha": "Time left until Eid al-Adha",
 
   // ─── Accueil : accroche ──────────────────────────────────────────────
   "Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026":
@@ -78,17 +84,23 @@ export const EN = {
   "Déléguez votre": "Entrust your",
   "sacrifice": "qurbani",
   "en toute confiance": "with complete trust",
+  "Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {price}\u00a0€ tout compris, viande distribuée aux familles.":
+    "Wherever you live, our qualified sheikh performs your qurbani in Madagascar, in line with the Sunnah. It is filmed and the video is emailed to you. €{price} all included, meat given to families in need.",
   "Conforme à la Sunnah": "In line with the Sunnah",
   "Preuve vidéo par email": "Video proof by email",
   "Cheikh diplômé": "Qualified sheikh",
+  "LISTE D'ATTENTE {year}": "{year} WAITING LIST",
+  "RÉSERVER MON SACRIFICE — {price}€": "ORDER MY QURBANI — €{price}",
   "Comment ça marche": "How it works",
   "Distribution de l'Aïd 2026, Madagascar": "Eid 2026 distribution, Madagascar",
+  "Paiement 100% sécurisé": "100% secure payment",
   "Stripe · Données protégées": "Stripe · Protected data",
   "Vidéo nominative": "Video with your name",
   "Reçue par email, à votre nom": "Sent by email, in your name",
   "Cheikh Chamsouddin · Sunnah": "Sheikh Chamsouddin · Sunnah",
   "+{count} sacrifices par notre équipe": "{count}+ sacrifices by our team",
   "{rating}/5 sur Google ({count} avis)": "{rating}/5 on Google ({count} reviews)",
+  "Sécurisez votre sacrifice": "Secure your sacrifice",
 
   // ─── Accueil : étapes ────────────────────────────────────────────────
   "VOUS COMMANDEZ": "YOU ORDER",
@@ -115,8 +127,8 @@ export const EN = {
   "Preuve terrain": "On the ground",
   "Nos moutons,": "Our sheep,",
   "à Madagascar": "in Madagascar",
-  "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque mouton est associé au nom que vous indiquez.":
-    "Our colleague on site, among the flock prepared for Eid 2026. Each sheep is assigned to the name you give us.",
+  "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque animal est nominatif — votre commande = votre mouton.":
+    "Our colleague on site, among the flock prepared for Eid 2026. Each animal is assigned to one name: your order is your sheep.",
   "Tananarive, Madagascar": "Antananarivo, Madagascar",
   "Lancer la vidéo : nos moutons à Madagascar": "Play the video: our sheep in Madagascar",
   "Notre collaborateur au milieu du troupeau de moutons à Madagascar":
@@ -146,6 +158,8 @@ export const EN = {
   "Par mouton · Tout inclus · TVA incluse": "Per sheep · All included · VAT included",
   "Jusqu'à {max} moutons par commande, chacun à son nom et avec sa vidéo":
     "Up to {max} sheep per order, each with its own name and its own video",
+  "S'INSCRIRE À LA LISTE D'ATTENTE {year}": "JOIN THE {year} WAITING LIST",
+  "RÉSERVER MON SACRIFICE MAINTENANT": "ORDER MY QURBANI NOW",
 
   // ─── Accueil : cheikh ────────────────────────────────────────────────
   "Cheikh Chamsouddin, ambassadeur Qurbaniya": "Sheikh Chamsouddin, Qurbaniya ambassador",
@@ -195,6 +209,8 @@ export const EN = {
   "Bientôt ouvert": "Opening soon",
   "Dernières places": "Last places",
   "Sacrifice à": "Qurbani for",
+  "M'inscrire →": "Join →",
+  "Réserver →": "Order →",
   "Une question ?": "Any questions?",
   "blog": "blog",
   "FAQ": "FAQ",
@@ -223,6 +239,8 @@ export const EN = {
     "All places are taken. One may become free: join the waiting list below.",
   "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
     "Eid is expected on <b>{date}</b>. Video with your name by email, meat given to families in need. <b>€{price} all included.</b>",
+  "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>":
+    "Orders open on {date}. <b>€{price} all included.</b>",
   "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>":
     "Orders open soon. <b>€{price} all included.</b>",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'édition {next} ouvriront en début d'année prochaine.":
@@ -248,8 +266,11 @@ export const EN = {
   "Salam, je suis sur la liste d'attente Aïd {year}, prévenez-moi en priorité si une place se libère 🙏":
     "Salam, I am on the Eid {year} waiting list. Please let me know first if a place becomes free 🙏",
   "Me prévenir sur WhatsApp": "Tell me on WhatsApp",
+  "Soyez prévenu(e) de l’ouverture Aïd {year}": "Hear when Eid {year} orders open",
   "Les réservations Aïd {year} sont closes": "Orders for Eid {year} are closed",
   "Réservations complètes pour l’Aïd {year}": "Sold out for Eid {year}",
+  "Laissez-nous votre email : nous vous écrivons <b>dès l'ouverture</b>, avant l'annonce aux clients des éditions précédentes. L'inscription est gratuite et ne vous engage à rien.":
+    "Leave us your email and we will write to you <b>as soon as orders open</b>, before we tell customers from past editions. It is free and you are not committing to anything.",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'<b>édition {next}</b> ouvriront en début d'année prochaine. Inscrivez-vous ci-dessous pour être prévenu(e) en priorité dès l'ouverture.":
     "Eid al-Adha {year} is over. Orders for <b>{next}</b> will open early next year. Sign up below to be among the first to know.",
   "Tous les moutons disponibles ont été réservés. <b>Une place peut se libérer</b> (annulation, stock supplémentaire débloqué par notre fournisseur). Inscrivez-vous sur la liste d'attente, nous vous écrivons dès qu'une réservation est de nouveau possible.":
@@ -359,6 +380,7 @@ export const EN = {
     "Reload the page to join the waiting list. We will write to you as soon as a place becomes free.",
   "Redirection en cours...": "Taking you to payment...",
   "FINALISER MA COMMANDE — {price}€": "COMPLETE MY ORDER — €{price}",
+  "Paiement 100% sécurisé · Données chiffrées SSL": "100% secure payment · SSL encrypted",
   "En validant votre commande, vous acceptez nos": "By placing your order, you accept our",
   "conditions générales de vente": "terms of sale (in French)",
   "et notre": "and our",
@@ -557,25 +579,4 @@ export const EN = {
   "Pour votre proche": "For your loved one",
   "Pour mon proche": "For my loved one",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "Your video is not available yet. Message us and we will check your order.",
-  "Paiement sécurisé par Stripe": "Secure payment with Stripe",
-  "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "Full refund as long as the sacrifice has not taken place.",
-  "Vous recevez par email la vidéo de chaque sacrifice, à son nom.": "We email you the video of each sacrifice, done in its own name.",
-  "Aïd prévu le {date} : la date sera confirmée une dizaine de jours avant.": "Eid is expected on {date}. The date will be confirmed about ten days before.",
-  "Me prévenir de l'ouverture": "Notify me when orders open",
-  "Me prévenir": "Notify me",
-  "M'inscrire": "Sign up",
-  "Réserver mon sacrifice, {price} €": "Order my sacrifice, €{price}",
-  "Lire {n} autres avis": "Read {n} more reviews",
-  "Complet pour l'Aïd {year}.": "Fully booked for Eid {year}.",
-  "Ouverture le {date}, inscription gratuite.": "Orders open on {date}. Signing up is free.",
-  "Inscription gratuite et sans engagement.": "Free to sign up, no commitment.",
-  "Votre mouton de l'Aïd, sacrifié en votre nom à Madagascar": "Your Eid sheep, sacrificed in your name in Madagascar",
-  "<b>{price} € tout compris.</b> Vous recevez la vidéo à votre nom. La viande est donnée aux familles sur place, vous n'en recevez pas.": "<b>€{price} all included.</b> You receive the video with your name. The meat is given to families there; you do not receive any.",
-  "Mouton de l'Aïd {year} : soyez prévenu de l'ouverture": "Eid {year} sheep: be told when orders open",
-  "Réservations dès le {date}, <b>{price} € tout compris.</b> Inscription gratuite, sans engagement.": "Orders open on {date}, <b>€{price} all included.</b> Free to sign up, no commitment.",
-  "Vidéo à votre nom": "Video with your name",
-  "Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.": "Eid is expected on {date}, subject to confirmation by moon sighting.",
-  "Inscription gratuite et sans engagement. Aucun mouton n'est réservé à cette étape.": "Free, no commitment. No sheep is booked at this stage.",
-  "Utilisation de vos données": "How we use your data",
-  "Sacrifice à Madagascar, vidéo à votre nom par email. La viande est distribuée sur place, vous ne la recevez pas. <b>{price} € par mouton, réservations dès le {date}.</b>": "Sacrifice in Madagascar, video with your name by email. The meat is given out there; you do not receive it. <b>€{price} per sheep, orders open on {date}.</b>",
 } as const;

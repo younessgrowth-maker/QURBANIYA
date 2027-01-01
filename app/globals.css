@@ -188,9 +188,20 @@
     pointer-events: none;
   }
 
+  /* ── Animated gradient background ── */
+  .animated-gradient-bg {
+    background-size: 200% 200%;
+    animation: gradient-shift 20s ease infinite;
+  }
+
   /* ── Input focus glow ── */
   .input-glow:focus {
     box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.12);
+  }
+
+  /* ── Glow pulse for CTA ── */
+  .glow-pulse {
+    animation: glow-pulse-anim 3s ease-in-out infinite;
   }
 
   /* ── Safe area for mobile floating CTA ── */
@@ -239,6 +250,11 @@ html {
   100% { background-position: 0% 50%; }
 }
 
+@keyframes glow-pulse-anim {
+  0%, 100% { box-shadow: 0 4px 20px rgba(184, 134, 11, 0.15); }
+  50% { box-shadow: 0 4px 30px rgba(184, 134, 11, 0.3); }
+}
+
 @keyframes shine-sweep {
   0% { left: -100%; }
   100% { left: 100%; }
@@ -259,13 +275,6 @@ html {
   }
 }
 
-/* ── Focus visible sur fond vert ── */
-.on-dark a:focus-visible,
-.on-dark button:focus-visible {
-  outline: 2px solid #D4A843;
-  outline-offset: 3px;
-}
-
 /* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -280,4 +289,11 @@ html {
     scroll-behavior: auto;
   }
 
+  .animated-gradient-bg {
+    animation: none;
+  }
+
+  .glow-pulse {
+    animation: none;
+  }
 }

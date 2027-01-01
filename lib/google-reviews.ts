@@ -312,9 +312,3 @@ export function getReviewsWithText(): GoogleReview[] {
 export function getProofReviews(): GoogleReview[] {
   return GOOGLE_REVIEWS.filter((r) => r.proof);
 }
-
-/** Note moyenne affichée : virgule décimale en français. */
-export function ratingLabel(locale: string): string {
-  const rating = getAverageRating().toFixed(1);
-  return locale === "fr" ? rating.replace(".", ",") : rating;
-}
