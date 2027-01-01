@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:test": "sh scripts/dev-test.sh",
+    "test:cloud": "sh scripts/cloud-test.sh",
     "stripe:test-forward": "sh scripts/dev-test.sh --run node scripts/stripe-test-forward.mjs",
     "build": "next build",
     "start": "next start",

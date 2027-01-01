@@ -22,7 +22,11 @@ if (!secret) {
 }
 
 const TYPES = ["checkout.session.completed", "checkout.session.expired", "charge.refunded"];
-const stripe = new Stripe(key);
+// Derrière le proxy d'une session cloud, seul le client fondé sur fetch fonctionne.
+const stripe = new Stripe(
+  key,
+  process.env.NODE_USE_ENV_PROXY === "1" ? { httpClient: Stripe.createFetchHttpClient() } : {},
+);
 const seen = new Set();
 // Petite marge en arrière pour ne pas rater un événement créé juste avant.
 let since = Math.floor(Date.now() / 1000) - Number(process.env.SINCE_SECONDS ?? 5);
