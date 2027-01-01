@@ -363,7 +363,7 @@ export const EN = {
   "Paiement": "Payment",
   "Carte bancaire": "Bank card",
   "Visa, Mastercard, Apple Pay ou Google Pay, via Stripe":
-    "Visa, Mastercard, Apple Pay or Google Pay, through Stripe. You pay in euros.",
+    "Visa, Mastercard, Apple Pay or Google Pay, through Stripe. You pay in euros, or in your own currency where available.",
   "Total · {n} moutons à {price}€": "Total · {n} sheep at €{price}",
   "Total": "Total",
   "avoir de {price}€": "€{price} credit",

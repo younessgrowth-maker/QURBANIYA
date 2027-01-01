@@ -75,6 +75,13 @@ export default function CGVPage() {
         et l&apos;ensemble de la logistique associée.
       </p>
       <p>
+        Hors zone euro, un équivalent dans la monnaie locale peut être affiché
+        à titre indicatif. Au moment du paiement, le client choisit de régler
+        en euros ou dans sa monnaie. S&apos;il choisit sa monnaie, le montant
+        exact, le taux et les frais de conversion, à sa charge, sont indiqués
+        par Stripe avant la validation.
+      </p>
+      <p>
         Le paiement est effectué en ligne au moment de la commande, par carte
         bancaire (Visa, Mastercard) via Stripe. La commande n&apos;est
         confirmée qu&apos;après réception du paiement intégral.

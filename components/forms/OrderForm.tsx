@@ -14,6 +14,7 @@ import { ordinal } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
 import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
@@ -896,6 +897,13 @@ export default function OrderForm({
             </span>
           </span>
         </div>
+        <LocalPrice
+          euros={
+            quantity * PRICE_AMOUNT -
+            (referralState.status === "valid" ? referralState.discountEur : 0)
+          }
+          className="mt-2 text-end text-text-muted-light text-xs"
+        />
       </div>
 
       {/* ── Erreur serveur (inventaire plein, aid_closed, etc.) ── */}

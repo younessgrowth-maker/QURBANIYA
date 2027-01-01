@@ -355,7 +355,7 @@ export const AR: Record<MessageKey, string> = {
   "Paiement": "الدفع",
   "Carte bancaire": "بطاقة بنكية",
   "Visa, Mastercard, Apple Pay ou Google Pay, via Stripe":
-    "فيزا أو ماستركارد أو Apple Pay أو Google Pay عبر Stripe. الدفع باليورو. صفحة الدفع غير متوفرة بالعربية.",
+    "فيزا أو ماستركارد أو Apple Pay أو Google Pay عبر Stripe. الدفع باليورو، أو بعملتك حيثما توفّر ذلك. صفحة الدفع غير متوفرة بالعربية.",
   "Total · {n} moutons à {price}€": "المجموع · عدد الخراف: {n}، سعر الواحد {price}\u00a0€",
   "Total": "المجموع",
   "avoir de {price}€": "رصيد {price}\u00a0€",
