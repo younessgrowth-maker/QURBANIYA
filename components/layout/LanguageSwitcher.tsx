@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Check } from "lucide-react";
 import { useLocale, useUi } from "@/components/providers/LocaleProvider";
 import { LOCALES, LOCALE_CONFIG, translatePath } from "@/lib/i18n";
+import { crossSiteHref } from "@/lib/site";
 
 // Switcher de langue dans le Header. Préserve la page courante quand
 // une traduction existe (article blog mappé via BLOG_ARTICLES_I18N),
@@ -49,7 +50,7 @@ export default function LanguageSwitcher() {
         <div className="absolute end-0 top-full mt-2 w-44 bg-bg-primary border border-gray-200 rounded-xl shadow-lg py-2 z-50">
           {LOCALES.map((loc) => {
             const cfg = LOCALE_CONFIG[loc];
-            const href = translatePath(pathname, loc);
+            const href = crossSiteHref(translatePath(pathname, loc), loc, effective);
             const isCurrent = loc === effective;
             return (
               <Link

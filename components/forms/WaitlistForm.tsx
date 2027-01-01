@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import ShareWithFriend from "@/components/ui/ShareWithFriend";
-import { useLocale, useT, useUi } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useT, useUi } from "@/components/providers/LocaleProvider";
 import { hasFullJourney } from "@/lib/i18n";
 import { track } from "@/lib/track";
 import { joinWaitlist } from "@/lib/waitlist-client";
@@ -14,6 +14,7 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
   const id = useId();
   const locale = useLocale();
   const t = useT();
+  const path = usePath();
   const { form } = useUi();
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
@@ -101,7 +102,7 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
       </button>
       <p className="mt-3 text-xs text-white/80 text-center">
         {form.free}{" "}
-        <Link href="/confidentialite" className="underline underline-offset-2">
+        <Link href={path("/confidentialite")} className="underline underline-offset-2">
           {form.data}
         </Link>
       </p>

@@ -18,6 +18,8 @@ const HOSTS: [RegExp, string][] = [
   [/(^|\.)(whatsapp\.com|wa\.me)$/, "whatsapp"],
 ];
 
+const INTERNAL = /(^|\.)(stripe\.com|qurbaniya\.(fr|com))$/;
+
 /** Ne garde que des caractères simples : la valeur vient du navigateur. */
 export function cleanSourceValue(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -49,8 +51,8 @@ export function resolveTrafficSource(
 
   try {
     const host = new URL(referrer).hostname;
-    // Un retour depuis la page de paiement n'est pas une nouvelle visite.
-    if (host && host !== ownHost && !/(^|\.)stripe\.com$/.test(host)) {
+    // Un retour de la page de paiement ou de notre autre domaine n'est pas une nouvelle visite.
+    if (host && host !== ownHost && !INTERNAL.test(host)) {
       return { source: cleanSourceValue(fromHost(host)) ?? "direct", campaign };
     }
   } catch {

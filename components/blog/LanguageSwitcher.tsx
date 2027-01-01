@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { LOCALE_CONFIG, LOCALES, blogArticleUrl, isBlogArticlePublished, type Locale } from "@/lib/i18n";
+import { LOCALE_CONFIG, LOCALES, blogArticlePath, isBlogArticlePublished, type Locale } from "@/lib/i18n";
+import { crossSiteHref } from "@/lib/site";
 
 // Affiche un sélecteur de langue compact en haut/bas des articles blog
 // pour que les utilisateurs (et Google) sachent que des versions traduites
@@ -37,7 +38,7 @@ export default function LanguageSwitcher({
       {locales.map((locale) => {
         const cfg = LOCALE_CONFIG[locale];
         const isCurrent = locale === currentLocale;
-        const href = blogArticleUrl(canonicalSlug, locale);
+        const href = crossSiteHref(blogArticlePath(canonicalSlug, locale), locale, currentLocale);
         const display = `${cfg.flag} ${cfg.label}`;
 
         if (isCurrent) {
@@ -56,7 +57,7 @@ export default function LanguageSwitcher({
         return (
           <Link
             key={locale}
-            href={href.replace("https://qurbaniya.fr", "")}
+            href={href}
             hrefLang={cfg.htmlLang}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-gray-200 text-text-muted hover:text-text-primary hover:border-gold/40 transition-colors"
             dir={cfg.dir}

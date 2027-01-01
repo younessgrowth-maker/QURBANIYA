@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { getInventory } from "@/lib/supabase/queries";
 import { CURRENT_YEAR, AID_YEAR } from "@/lib/constants";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 import { orderCutoffLabel } from "@/lib/locale-dates";
 import { getT } from "@/lib/messages";
 import { getStockStatus } from "@/lib/stock";
@@ -74,7 +74,7 @@ export default async function InventoryStatus({
         </div>
         {showCta && (
           <Link
-            href={localePath("/commander", locale)}
+            href={localeHref("/commander", locale)}
             className="inline-flex items-center gap-1.5 text-white font-bold uppercase text-xs md:text-sm px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex-shrink-0 bg-urgency"
           >
             {t("Liste d'attente")} <ArrowRight size={14} className="rtl:rotate-180" />
@@ -136,7 +136,7 @@ export default async function InventoryStatus({
       </div>
       {showCta && (
         <Link
-          href={localePath("/commander", locale)}
+          href={localeHref("/commander", locale)}
           className={cn(
             "inline-flex items-center gap-1.5 text-white font-bold uppercase text-xs md:text-sm px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex-shrink-0",
             ctaBg

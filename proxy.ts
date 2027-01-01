@@ -1,11 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminEmail } from "@/lib/admin";
+import { siteRedirect } from "@/lib/site";
 
 const PROTECTED_ROUTES = ["/mes-commandes", "/admin"];
 
 export async function proxy(request: NextRequest) {
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname, searchParams, search } = request.nextUrl;
+
+  // Français sur le .fr, autres langues sur le domaine international.
+  const otherSite = siteRedirect(request.headers.get("host"), pathname);
+  if (otherSite) return NextResponse.redirect(`${otherSite}${search}`, 301);
 
   // If a Supabase magic-link code ends up anywhere other than /auth/callback
   // (e.g. because Supabase Site URL overrode emailRedirectTo), funnel it through

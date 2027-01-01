@@ -8,7 +8,7 @@
 
 - **Stack :** Next.js 16 (App Router, Turbopack) · React 19 · TypeScript strict · Tailwind CSS 3.4 · Framer Motion
 - **Services :** Supabase (Postgres, Auth, Storage) · Stripe Checkout · Resend (emails) · Whapi.Cloud (WhatsApp) · Vercel (hébergement, crons, analytics)
-- **Domaine :** `https://qurbaniya.fr`
+- **Domaines :** `https://qurbaniya.fr` (français, admin, emails) et `https://qurbaniya.com` (autres langues), une fois `NEXT_PUBLIC_INTL_URL` renseignée dans Vercel. Un seul projet, une seule base.
 - **Langue :** français, vouvoiement obligatoire dans tout le site. Parcours complet aussi en anglais (`/en`) et en arabe (`/ar`, de droite à gauche) : accueil, commande, suivi, emails. Landings et blog traduits en `es`, `tr`.
 - **Dépôt GitHub public** : ne jamais pousser un correctif de sécurité qui dépend de la base avant d'avoir appliqué la migration en production.
 
@@ -77,6 +77,7 @@ lib/
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
+  site.ts             Les deux domaines : adresse de chaque langue et redirections (appelées par proxy.ts)
   i18n.ts             Langues, slugs de blog traduits, articles réellement publiés, adresses du parcours (localePath)
   translate.tsx, messages/   Traduction du parcours : la clé est le texte français (en.ts, ar.ts pour les pages, emails-en.ts, emails-ar.ts pour les emails)
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
@@ -94,7 +95,7 @@ STRIPE_SECRET_KEY  STRIPE_WEBHOOK_SECRET
 RESEND_API_KEY  WHAPI_TOKEN  ALERT_WHATSAPP_TO (facultatif : secours des alertes)
 CRON_SECRET  UNSUBSCRIBE_SECRET
 ADMIN_EMAILS  ANALYTICS_TEST_EMAILS
-NEXT_PUBLIC_BASE_URL
+NEXT_PUBLIC_BASE_URL  NEXT_PUBLIC_INTL_URL (production seulement : domaine des langues étrangères)
 ```
 
 Le fichier `.env.local` de développement pointe sur la **base de production** : ne pas déclencher en local les crons, le webhook, les envois d'emails ou une vraie commande.
@@ -129,6 +130,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).
+- **Deux domaines** : ne jamais écrire `https://qurbaniya.fr` devant une page qui peut être traduite. Lien : `usePath()` ou `localeHref`. Adresse complète (email, balise) : `localeUrl` ou `siteUrl`. Les pages en français pour la Belgique, la Suisse ou le Québec restent sur le .fr. Vider `NEXT_PUBLIC_INTL_URL` et redéployer ramène tout sur le .fr.
 - **Langue de la commande** : `orders.locale` (fr par défaut, en, ar). Elle décide de la langue de tous les emails et WhatsApp de la commande. Pour la liste d'attente, c'est le préfixe de `source` (`en_…`, `ar_…`).
 - **Textes du parcours** : accueil, commande, suivi et emails partagent les mêmes composants en français, en anglais et en arabe. Changer un texte français, c'est changer la clé : modifier aussi `lib/messages/` (`en.ts` et `ar.ts`, ou `emails-en.ts` et `emails-ar.ts`), sinon la compilation échoue. Les messages passés par `t.loose` (validation, erreurs d'API) ne sont pas vérifiés. Les FAQ traduites sont dans `lib/faq-en.ts` et `lib/faq-ar.ts` : modifier les trois ensemble.
 - **Arabe** : dans les composants partagés, utiliser les classes logiques (`ms-`, `pe-`, `start-`, `text-start`), jamais `ml-` ou `left-`. Dans les emails, `mirrorStyles` (`lib/resend.ts`) inverse gauche et droite. Chiffres latins, et tournures sans accord du nombre (« العدد: 3 »). La page de paiement Stripe n'existe pas en arabe : elle suit la langue du navigateur.

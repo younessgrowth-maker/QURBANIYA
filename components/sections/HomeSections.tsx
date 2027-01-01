@@ -10,7 +10,7 @@ import FAQ from "@/components/sections/FAQ";
 import CTAFinal from "@/components/sections/CTAFinal";
 import { AID_YEAR } from "@/lib/constants";
 import { FAQS, type Faq } from "@/lib/faq";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localeUrl, type Locale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
 import { UI } from "@/lib/ui-strings";
 
@@ -26,7 +26,7 @@ export default function HomeSections({
   locale?: Locale;
   faqs?: Faq[];
 }) {
-  const url = (path: string) => `https://qurbaniya.fr${localePath(path, locale).replace(/\/$/, "")}`;
+  const url = (path: string) => localeUrl(path, locale);
   return (
     <>
       <ProductJsonLd locale={locale} />

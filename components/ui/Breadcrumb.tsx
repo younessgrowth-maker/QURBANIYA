@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 import { UI } from "@/lib/ui-strings";
 
 interface BreadcrumbItem {
@@ -20,7 +20,7 @@ export default function Breadcrumb({
       aria-label={UI[locale].guide.breadcrumb}
       className="flex items-center gap-1.5 text-sm text-text-muted-light font-inter mb-6 flex-wrap"
     >
-      <Link href={localePath("/", locale)} className="flex items-center gap-1 hover:text-gold transition-colors">
+      <Link href={localeHref("/", locale)} className="flex items-center gap-1 hover:text-gold transition-colors">
         <Home size={14} />
         <span className="sr-only">{UI[locale].home}</span>
       </Link>

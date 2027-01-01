@@ -1,3 +1,4 @@
+import { crossSiteHref } from "@/lib/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
@@ -113,7 +114,7 @@ export default async function UnsubscribePage(props: {
 
         <div className="mt-8 pt-6 border-t border-gray-100">
           <Link
-            href={localePath("/", locale)}
+            href={crossSiteHref(localePath("/", locale), locale, "fr")}
             className="text-sm text-text-muted-light hover:text-gold transition-colors"
           >
             {text.back}

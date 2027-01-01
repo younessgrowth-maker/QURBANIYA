@@ -1,4 +1,4 @@
-import LegalPage from "@/components/layout/LegalPage";
+import LegalPage, { SiteName } from "@/components/layout/LegalPage";
 import type { Metadata } from "next";
 import { LEGAL } from "@/lib/legal";
 
@@ -18,7 +18,7 @@ export default function ConfidentialitePage() {
       <p>
         La présente politique de confidentialité décrit la manière dont
         Qurbaniya collecte, utilise et protège les données personnelles des
-        utilisateurs du site <strong>qurbaniya.fr</strong>, conformément au
+        utilisateurs du site <SiteName />, conformément au
         Règlement Général sur la Protection des Données (RGPD) et à la loi
         Informatique et Libertés.
       </p>

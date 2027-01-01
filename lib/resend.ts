@@ -3,7 +3,7 @@ import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
-import { hasFullJourney, LOCALE_CONFIG, localePath, ordinal, parseLocale, type Locale } from "@/lib/i18n";
+import { hasFullJourney, LOCALE_CONFIG, localeUrl, ordinal, parseLocale, type Locale } from "@/lib/i18n";
 import { aidLabel, bookingStartLabel, orderCutoffLabel } from "@/lib/locale-dates";
 import { getEmailT } from "@/lib/messages/emails";
 import { euroLabel, minusSign } from "@/lib/money";
@@ -381,7 +381,7 @@ export async function sendOrderConfirmation(order: Order) {
       </td></tr>
     </table>
 
-    ${goldButton(t("SUIVRE MON SACRIFICE"), `https://qurbaniya.fr${localePath(`/ma-commande/${order.id}`, locale)}`)}
+    ${goldButton(t("SUIVRE MON SACRIFICE"), localeUrl(`/ma-commande/${order.id}`, locale))}
 
     <p style="margin:0 0 16px;color:#5C5347;font-size:13px;text-align:center;line-height:1.6;">
       ${t("Conservez ce lien : il permet de suivre l'avancement de votre sacrifice (paiement, sourcing, jour de l'Aïd, vidéo) à tout moment.")}
@@ -1087,7 +1087,7 @@ export function announcementEmail(params: AnnouncementParams): {
   const t = getEmailT(locale);
   const { subject, title, intro, dateToConfirm } = announcementCopy(kind, audience, locale);
   // Lien suivi : la commande garde l'email d'où elle vient (lib/traffic-source).
-  const orderUrl = `https://qurbaniya.fr${localePath("/commander", locale)}?utm_source=email&amp;utm_campaign=${campaignKey(kind)}`;
+  const orderUrl = `${localeUrl("/commander", locale)}?utm_source=email&amp;utm_campaign=${campaignKey(kind)}`;
 
   const greeting = prenom.trim()
     ? t("Salam alaykoum {name},", { name: esc(prenom.trim()) })

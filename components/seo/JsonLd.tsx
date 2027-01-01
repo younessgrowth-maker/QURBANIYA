@@ -7,9 +7,10 @@ import {
   WHATSAPP_NUMBER,
 } from "@/lib/constants";
 import { FAQS, type Faq } from "@/lib/faq";
-import { localePath, type Locale } from "@/lib/i18n";
+import { localeUrl, type Locale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
 import { LEGAL } from "@/lib/legal";
+import { HAS_INTL_SITE, siteUrl } from "@/lib/site";
 
 export function OrganizationJsonLd() {
   const schema = {
@@ -100,14 +101,14 @@ export async function ProductJsonLd({ locale = "fr" }: { locale?: Locale }) {
         "Mouton sacrifié en votre nom lors de l'Aïd al-Adha {year}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.",
         { year: AID_YEAR }
       ),
-    image: "https://qurbaniya.fr/opengraph-image",
+    image: `${siteUrl(locale)}/opengraph-image`,
     brand: {
       "@type": "Brand",
       name: "Qurbaniya",
     },
     offers: {
       "@type": "Offer",
-      url: `https://qurbaniya.fr${localePath("/commander", locale)}`,
+      url: localeUrl("/commander", locale),
       priceCurrency: "EUR",
       price: String(PRICE_AMOUNT),
       availability: "https://schema.org/LimitedAvailability",
@@ -170,7 +171,7 @@ export function EventJsonLd({ locale = "fr" }: { locale?: Locale }) {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     location: {
       "@type": "VirtualLocation",
-      url: locale === "fr" ? "https://qurbaniya.fr" : `https://qurbaniya.fr${localePath("/", locale)}`,
+      url: localeUrl("/", locale),
     },
     description:
       t(
@@ -184,7 +185,7 @@ export function EventJsonLd({ locale = "fr" }: { locale?: Locale }) {
     },
     offers: {
       "@type": "Offer",
-      url: `https://qurbaniya.fr${localePath("/commander", locale)}`,
+      url: localeUrl("/commander", locale),
       price: String(PRICE_AMOUNT),
       priceCurrency: "EUR",
       // Aligné sur ProductJsonLd (LimitedAvailability) — évite des données
@@ -221,14 +222,18 @@ export function BreadcrumbJsonLd({ items }: { items: { name: string; url: string
   );
 }
 
-export function WebSiteJsonLd() {
+export function WebSiteJsonLd({ locale = "fr" }: { locale?: Locale }) {
+  // Le domaine international sert plusieurs langues : il se présente en anglais.
+  const intl = HAS_INTL_SITE && locale !== "fr";
   const schema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Qurbaniya",
-    url: "https://qurbaniya.fr",
-    description: "Service de sacrifice de l'Aïd al-Adha en ligne avec vidéo nominative",
-    inLanguage: "fr-FR",
+    url: siteUrl(locale),
+    description: intl
+      ? "Online qurbani service for Eid al-Adha, with a video in your name"
+      : "Service de sacrifice de l'Aïd al-Adha en ligne avec vidéo nominative",
+    inLanguage: intl ? "en" : "fr-FR",
   };
 
   return (

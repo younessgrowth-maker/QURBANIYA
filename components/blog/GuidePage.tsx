@@ -5,6 +5,7 @@ import { ArrowRight, Calendar } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import LanguageSwitcher from "@/components/blog/LanguageSwitcher";
 import { blogArticleUrl, blogHreflangAlternates, LOCALE_CONFIG, type Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import { UI } from "@/lib/ui-strings";
 
 /**
@@ -107,7 +108,7 @@ export default function GuidePage({
       author: { "@type": "Organization", name: "Qurbaniya", url: "https://qurbaniya.fr" },
       datePublished: guide.publishedIso,
       dateModified: guide.updatedIso,
-      image: "https://qurbaniya.fr/opengraph-image",
+      image: `${siteUrl(locale)}/opengraph-image`,
       publisher: {
         "@type": "Organization",
         name: "Qurbaniya",
@@ -130,8 +131,8 @@ export default function GuidePage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }} />
       <BreadcrumbJsonLd
         items={[
-          { name: ui.home, url: `https://qurbaniya.fr${base}` },
-          { name: ui.footer.blog, url: `https://qurbaniya.fr${base}/blog` },
+          { name: ui.home, url: `${siteUrl(locale)}${base}` },
+          { name: ui.footer.blog, url: `${siteUrl(locale)}${base}/blog` },
           { name: guide.breadcrumb, url },
         ]}
       />

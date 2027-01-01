@@ -1,4 +1,4 @@
-import LegalPage from "@/components/layout/LegalPage";
+import LegalPage, { SiteName } from "@/components/layout/LegalPage";
 import type { Metadata } from "next";
 import { LEGAL } from "@/lib/legal";
 
@@ -13,7 +13,7 @@ export default function MentionsLegalesPage() {
     <LegalPage title="Mentions légales" updatedAt="28 mai 2026">
       <h2>1. Éditeur du site</h2>
       <p>
-        Le site <strong>qurbaniya.fr</strong> est édité par la société{" "}
+        Le site <SiteName /> est édité par la société{" "}
         <strong>{LEGAL.raisonSociale}</strong>, exploitant la marque
         commerciale <strong>{LEGAL.nomCommercial}</strong> :
       </p>

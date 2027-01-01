@@ -9,6 +9,8 @@
 // Chaque article a un slug SEO-optimisé par langue (pas une transliteration
 // littérale, mais ce que les locuteurs natifs taperaient sur Google).
 
+import { crossSiteHref, HAS_INTL_SITE, siteUrl } from "@/lib/site";
+
 export const LOCALES = ["fr", "en", "ar", "tr", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -75,15 +77,40 @@ export function localePath(path: string, locale: Locale): string {
   return target ? `${target}${tail}` : path;
 }
 
+/** Langue de la page que `localePath` désigne : le français si elle n'est pas traduite. */
+function pathLocale(path: string, locale: Locale): Locale {
+  const translated = localePath(path, locale);
+  return translated.startsWith(`/${locale}`) ? locale : "fr";
+}
+
+/** Comme `localePath`, pour un lien : adresse complète si la page est sur l'autre domaine. */
+export function localeHref(path: string, locale: Locale): string {
+  return crossSiteHref(localePath(path, locale), pathLocale(path, locale), locale);
+}
+
+/** Adresse complète d'une page du parcours, avec son domaine (emails, balises). */
+export function localeUrl(path: string, locale: Locale): string {
+  return `${siteUrl(pathLocale(path, locale))}${localePath(path, locale)}`.replace(/\/$/, "");
+}
+
+/**
+ * Balises hreflang d'une page. `fr` sans pays : la Belgique, la Suisse et le
+ * Québec sont concernés aussi. Visiteur d'une autre langue (x-default) :
+ * l'anglais dès que le domaine international existe.
+ */
+export function hreflang(locales: readonly Locale[], url: (l: Locale) => string): Record<string, string> {
+  const fallback = HAS_INTL_SITE && locales.includes("en") ? "en" : locales.includes("fr") ? "fr" : "en";
+  return {
+    ...Object.fromEntries(locales.map((l) => [l, url(l)])),
+    "x-default": url(fallback),
+  };
+}
+
 /** Adresse d'une page du parcours dans chaque langue où elle existe (sitemap, hreflang). */
 export function journeyAlternates(path: string, locale: Locale) {
-  const url = (l: Locale) => `https://qurbaniya.fr${localePath(path, l)}`;
   return {
-    canonical: url(locale),
-    languages: {
-      ...Object.fromEntries(FULL_LOCALES.map((l) => [l === "fr" ? "fr-FR" : l, url(l)])),
-      "x-default": url("fr"),
-    },
+    canonical: localeUrl(path, locale),
+    languages: hreflang(FULL_LOCALES, (l) => localeUrl(path, l)),
   };
 }
 
@@ -190,11 +217,11 @@ export function isBlogArticlePublished(canonicalSlug: string, locale: Locale): b
 // ─── Helper : URL absolue d'un article dans une langue donnée ─────────────
 // Si la traduction n'existe pas, renvoie l'index du blog de cette langue.
 export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
-  const base = "https://qurbaniya.fr";
+  const base = siteUrl(locale);
   const slugs = BLOG_ARTICLES_I18N[canonicalSlug];
   if (!slugs) {
     // Article sans traduction encore : fallback sur FR
-    return `${base}/blog/${canonicalSlug}`;
+    return `${siteUrl("fr")}/blog/${canonicalSlug}`;
   }
   const config = LOCALE_CONFIG[locale];
   if (!isBlogArticlePublished(canonicalSlug, locale)) {
@@ -206,7 +233,7 @@ export function blogArticleUrl(canonicalSlug: string, locale: Locale): string {
 
 /** Même chose, sans le domaine : pour les liens internes. */
 export function blogArticlePath(canonicalSlug: string, locale: Locale): string {
-  return blogArticleUrl(canonicalSlug, locale).replace("https://qurbaniya.fr", "");
+  return blogArticleUrl(canonicalSlug, locale).replace(siteUrl(locale), "");
 }
 
 // ─── Helper : objet `alternates.languages` pour Next Metadata ─────────────
@@ -215,16 +242,10 @@ export function blogHreflangAlternates(canonicalSlug: string): Record<string, st
   const slugs = BLOG_ARTICLES_I18N[canonicalSlug];
   if (!slugs) return {};
   // Une balise hreflang ne doit viser que des traductions qui existent.
-  const out: Record<string, string> = {};
-  for (const locale of LOCALES) {
-    if (!isBlogArticlePublished(canonicalSlug, locale)) continue;
-    out[locale === "fr" ? "fr-FR" : locale] = blogArticleUrl(canonicalSlug, locale);
-  }
-  out["x-default"] = blogArticleUrl(
-    canonicalSlug,
-    isBlogArticlePublished(canonicalSlug, "fr") ? "fr" : "en"
+  return hreflang(
+    LOCALES.filter((l) => isBlogArticlePublished(canonicalSlug, l)),
+    (l) => blogArticleUrl(canonicalSlug, l)
   );
-  return out;
 }
 
 // ─── Mapping inverse : slug traduit → slug FR canonique ───────────────────

@@ -1,6 +1,6 @@
-import RootShell, { rootMetadata } from "@/components/layout/RootShell";
+import RootShell, { intlMetadata } from "@/components/layout/RootShell";
 
-export const metadata = rootMetadata;
+export const metadata = intlMetadata;
 
 // Les pages sont pré-rendues puis régénérées au plus toutes les 5 minutes :
 // les textes qui dépendent de la date (compte à rebours, ouverture des

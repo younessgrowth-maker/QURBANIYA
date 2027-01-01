@@ -11,6 +11,7 @@ import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { SITE_FR, SITE_INTL } from "@/lib/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -36,7 +37,7 @@ const OG_IMAGE = {
 };
 
 export const rootMetadata: Metadata = {
-  metadataBase: new URL("https://qurbaniya.fr"),
+  metadataBase: new URL(SITE_FR),
   title: {
     default: `Sacrifice mouton Aïd al-Adha ${AID_YEAR} — Vidéo nominative | Qurbaniya`,
     template: "%s | Qurbaniya",
@@ -72,7 +73,7 @@ export const rootMetadata: Metadata = {
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
       `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par email, à partir de ${PRICE_AMOUNT}€.`,
-    url: "https://qurbaniya.fr",
+    url: SITE_FR,
     siteName: "Qurbaniya",
     locale: "fr_FR",
     type: "website",
@@ -104,6 +105,13 @@ export const rootMetadata: Metadata = {
   },
 };
 
+/** Mêmes valeurs par défaut, sur le domaine des langues étrangères. */
+export const intlMetadata: Metadata = {
+  ...rootMetadata,
+  metadataBase: new URL(SITE_INTL),
+  openGraph: { ...rootMetadata.openGraph, url: SITE_INTL },
+};
+
 // Coquille <html> commune à tous les layouts racine. La langue est fixée
 // par le layout qui l'appelle (app/(fr), app/en, app/ar, app/es, app/tr) :
 // plus besoin de lire les en-têtes de la requête, donc les pages peuvent
@@ -133,7 +141,7 @@ export default function RootShell({
       </head>
       <body className="antialiased">
         <OrganizationJsonLd />
-        <WebSiteJsonLd />
+        <WebSiteJsonLd locale={lang} />
         <Suspense fallback={null}>
           <Tracker />
         </Suspense>

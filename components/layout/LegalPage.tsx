@@ -1,3 +1,4 @@
+import { HAS_INTL_SITE, SITE_INTL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
@@ -33,5 +34,15 @@ export default function LegalPage({ title, updatedAt, children }: LegalPageProps
         </div>
       </div>
     </article>
+  );
+}
+
+/** Le nom du site, avec le domaine international quand il est en service. */
+export function SiteName() {
+  return (
+    <>
+      <strong>qurbaniya.fr</strong>
+      {HAS_INTL_SITE && <> (et sa version internationale <strong>{new URL(SITE_INTL).host}</strong>)</>}
+    </>
   );
 }

@@ -6,7 +6,7 @@ export const EMAILS_EN = {
   "Sacrifice de l'Aïd al-Adha": "Eid al-Adha qurbani",
   "Votre sacrifice conforme à la Sunnah": "Your qurbani, in line with the Sunnah",
   "Vous recevez cet email suite à votre commande sur qurbaniya.fr":
-    "You are receiving this email because of your order on qurbaniya.fr",
+    "You are receiving this email because of your order on Qurbaniya",
   "Se désinscrire des emails promotionnels": "Unsubscribe from promotional emails",
   "L'équipe Qurbaniya": "The Qurbaniya team",
   "L'équipe Qurbaniya.": "The Qurbaniya team.",
@@ -85,7 +85,7 @@ export const EMAILS_EN = {
   "Ce lien reste valable 90 jours : pensez à télécharger la vidéo pour la conserver.":
     "This link works for 90 days. Download the video to keep it.",
   "Vous recevez cet email car {name} vous a offert un sacrifice sur qurbaniya.fr":
-    "You are receiving this email because {name} gave you a qurbani on qurbaniya.fr",
+    "You are receiving this email because {name} gave you a qurbani on Qurbaniya",
   "📹 Les vidéos des sacrifices offerts par {name} sont prêtes": "📹 The videos of the sacrifices {name} gave you are ready",
   "📹 La vidéo du sacrifice offert par {name} est prête": "📹 The video of the sacrifice {name} gave you is ready",
 
@@ -225,9 +225,9 @@ export const EMAILS_EN = {
   "Les réservations se terminent {cutoff}, dans la limite des moutons disponibles. Ceci est notre dernier rappel pour cette édition.":
     "Orders close on {cutoff}, or earlier if no sheep are left. This is our last reminder for this year.",
   "Vous recevez cet email car vous vous êtes inscrit(e) sur la liste d'attente de qurbaniya.fr":
-    "You are receiving this email because you joined the waiting list on qurbaniya.fr",
+    "You are receiving this email because you joined the waiting list on Qurbaniya",
   "Vous recevez cet email car vous avez commandé sur qurbaniya.fr":
-    "You are receiving this email because you ordered on qurbaniya.fr",
+    "You are receiving this email because you ordered on Qurbaniya",
   "Date prévue, à confirmer": "Expected date, to be confirmed",
   "Date du sacrifice": "Date of the sacrifice",
   "Prix par mouton": "Price per sheep",
@@ -252,5 +252,5 @@ export const EMAILS_EN = {
   "Vous n'êtes pas à l'origine de cette inscription ? Utilisez le lien de désinscription ci-dessous, nous ne vous écrirons plus.":
     "Didn't sign up yourself? Use the unsubscribe link below and we won't write to you again.",
   "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr":
-    "You are receiving this email because this address was added to the waiting list on qurbaniya.fr",
+    "You are receiving this email because this address was added to the waiting list on Qurbaniya",
 } as const;
