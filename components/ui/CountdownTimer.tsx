@@ -108,11 +108,11 @@ export default function CountdownTimer({ className = "", variant = "hero" }: Cou
         <Separator />
         <FlipDigit value={timeLeft.hours} label={t("heures")} />
         <Separator />
-        <FlipDigit value={timeLeft.minutes} label="min" />
+        <FlipDigit value={timeLeft.minutes} label={t("min")} />
         <Separator />
-        <FlipDigit value={timeLeft.seconds} label="sec" />
+        <FlipDigit value={timeLeft.seconds} label={t("sec")} />
       </div>
-      <p className="text-white/40 text-xs md:text-sm font-inter mt-3 text-center md:text-left">
+      <p className="text-white/40 text-xs md:text-sm font-inter mt-3 text-center md:text-start">
         {phase === "open"
           ? t("Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd")
           : t("Temps restant avant l'Aïd al-Adha")}

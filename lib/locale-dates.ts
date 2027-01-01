@@ -52,7 +52,9 @@ export function monthYearLabel(locale: Locale, d: Date): string {
 
 /** Clôture des commandes. L'heure est un texte : voir ORDER_CUTOFF_HOUR_LABEL. */
 export function orderCutoffLabel(locale: Locale): string {
-  return locale === "fr" ? ORDER_CUTOFF_LABEL : `${aidLabel(locale)}, 3 am (Paris time)`;
+  if (locale === "fr") return ORDER_CUTOFF_LABEL;
+  if (locale === "ar") return `${aidLabel(locale)}، الساعة 3 صباحًا بتوقيت باريس`;
+  return `${aidLabel(locale)}, 3 am (Paris time)`;
 }
 
 /** Date d'ouverture des réservations : « 15 mars 2027 », « 15 de marzo de 2027 »… */

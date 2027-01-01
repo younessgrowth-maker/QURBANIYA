@@ -110,9 +110,9 @@ export default async function OrderPage({
                   {t("Une question ?")}{" "}
                   <a href={`mailto:support@qurbaniya.fr?subject=A%C3%AFd%20${isUpcoming ? AID_YEAR : NEXT_AID_YEAR}`} className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
                   {" · "}
-                  <Link href={`${LOCALE_CONFIG[locale].baseUrl}/blog`} className="text-gold hover:underline font-semibold">blog</Link>
+                  <Link href={`${LOCALE_CONFIG[locale].baseUrl}/blog`} className="text-gold hover:underline font-semibold">{t("blog")}</Link>
                   {" · "}
-                  <Link href={href("/faq")} className="text-gold hover:underline font-semibold">FAQ</Link>
+                  <Link href={href("/faq")} className="text-gold hover:underline font-semibold">{t("FAQ")}</Link>
                 </p>
               </div>
             </>

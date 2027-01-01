@@ -14,9 +14,18 @@ const STEP_ICONS: Record<OrderStepId, typeof Check> = {
   refunded: Undo2,
 };
 
+// Chiffres latins en arabe, comme dans le reste du site.
+const DATE_LOCALES: Record<Locale, string> = {
+  fr: "fr-FR",
+  en: "en-GB",
+  ar: "ar-u-ca-gregory-nu-latn",
+  tr: "tr-TR",
+  es: "es-ES",
+};
+
 function formatDate(iso: string | null | undefined, locale: Locale): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleString(locale === "en" ? "en-GB" : "fr-FR", {
+  return new Date(iso).toLocaleString(DATE_LOCALES[locale], {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -50,7 +59,7 @@ export default function OrderTimeline({
               {!isLast && (
                 <div
                   className={cn(
-                    "absolute left-[19px] top-10 w-0.5 h-full -z-0",
+                    "absolute start-[19px] top-10 w-0.5 h-full -z-0",
                     step.status === "done" ? "bg-emerald" : "bg-gray-200"
                   )}
                   aria-hidden="true"

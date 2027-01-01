@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 import { useLocale, useT } from "@/components/providers/LocaleProvider";
+import { LOCALE_CONFIG, type Locale } from "@/lib/i18n";
+
+type Subtitles = { lang: Locale; src: string };
 
 // Section "Message audio du cheikh" — version sobre, audio-only.
 //
@@ -24,9 +27,16 @@ import { useLocale, useT } from "@/components/providers/LocaleProvider";
 // Mobile : le HTML <audio> avec un src mp3 est universellement supporté
 // (iOS / Android / desktop). Pas besoin de polyfill.
 
+const SUBTITLES: { fr: Subtitles } & Partial<Record<Locale, Subtitles>> = {
+  fr: { lang: "fr", src: "/audio/cheikh-chamsouddin.vtt" },
+  en: { lang: "en", src: "/audio/cheikh-chamsouddin.en.vtt" },
+  ar: { lang: "ar", src: "/audio/cheikh-chamsouddin.ar.vtt" },
+};
+
 export default function SheikhAudioMessage() {
   const t = useT();
   const locale = useLocale();
+  const subtitles = SUBTITLES[locale] ?? SUBTITLES.fr;
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -180,7 +190,7 @@ export default function SheikhAudioMessage() {
               </div>
 
               {/* Lecteur custom */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3" dir="ltr">
                 <button
                   type="button"
                   onClick={togglePlay}
@@ -231,9 +241,9 @@ export default function SheikhAudioMessage() {
               >
                 <track
                   kind="subtitles"
-                  src={`/audio/cheikh-chamsouddin${locale === "en" ? ".en" : ""}.vtt`}
-                  srcLang={locale === "en" ? "en" : "fr"}
-                  label={locale === "en" ? "English" : "Français"}
+                  src={subtitles.src}
+                  srcLang={subtitles.lang}
+                  label={LOCALE_CONFIG[subtitles.lang].label}
                   default
                 />
               </audio>

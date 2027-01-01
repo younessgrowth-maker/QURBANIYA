@@ -20,7 +20,7 @@ import Header from "@/components/layout/Header";
 import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
 import Button from "@/components/ui/Button";
 import { ordinal } from "@/lib/i18n";
-import { euroLabel } from "@/lib/money";
+import { euroLabel, minusSign } from "@/lib/money";
 import { orderRef } from "@/lib/utils";
 import { clearOrderDraft } from "@/lib/order-draft";
 import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
@@ -202,7 +202,7 @@ function StripeConfirmationView({
           </AnimatePresence>
 
           {fetchError === "not_found" && !order && (
-            <div className="bg-bg-secondary border border-red-500/30 rounded-xl p-6 text-left mb-8 print:hidden">
+            <div className="bg-bg-secondary border border-red-500/30 rounded-xl p-6 text-start mb-8 print:hidden">
               <p className="text-red-400 text-sm">
                 {t("Nous n'avons pas retrouvé cette commande. Si votre paiement a été débité, contactez-nous à")}{" "}
                 <a href="mailto:support@qurbaniya.fr" className="text-gold underline">
@@ -250,7 +250,7 @@ function StripeConfirmationView({
             href={path("/")}
             className="inline-block text-text-muted-light text-sm mt-4 hover:text-gold transition-colors print:hidden"
           >
-            ← {t("Retour à l'accueil")}
+            <span className="inline-block rtl:rotate-180" aria-hidden="true">←</span> {t("Retour à l'accueil")}
           </Link>
         </div>
       </main>
@@ -291,7 +291,7 @@ function VirementView({ orderId }: { orderId: string | null }) {
           </p>
 
           {order && (
-            <div className="bg-bg-secondary border border-gold/20 rounded-xl p-6 text-left mb-6">
+            <div className="bg-bg-secondary border border-gold/20 rounded-xl p-6 text-start mb-6">
               <div className="flex items-center justify-between pb-4 border-b border-gold/10">
                 <span className="text-text-primary font-semibold">Virement en attente</span>
                 <span className="text-gold font-bold">
@@ -308,7 +308,7 @@ function VirementView({ orderId }: { orderId: string | null }) {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-text-muted">Envoyé à</span>
-                  <span className="text-text-primary truncate ml-2">{order.email}</span>
+                  <span className="text-text-primary truncate ms-2">{order.email}</span>
                 </div>
               </div>
               <div className="mt-4 pt-4 border-t border-gold/10">
@@ -504,6 +504,7 @@ function HeroIcon({ isPaid, timedOut }: { isPaid: boolean; timedOut: boolean }) 
 
 function PaidHeading({ prenom, quantity }: { prenom: string; quantity: number }) {
   const t = useT();
+  const locale = useLocale();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -514,7 +515,7 @@ function PaidHeading({ prenom, quantity }: { prenom: string; quantity: number })
         {t.rich("BARAKALLAH <b>FIKOUM</b>", { b: (c) => <span className="text-gold">{c}</span> })}
       </h1>
       <p className="text-text-muted text-lg leading-relaxed mb-8">
-        {prenom},{" "}
+        {prenom}{locale === "ar" ? "،" : ","}{" "}
         {quantity > 1
           ? t("vos {n} sacrifices ont bien été enregistrés.", { n: quantity })
           : t("votre sacrifice a bien été enregistré.")}
@@ -582,7 +583,7 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.5, duration: 0.4 }}
-      className="bg-bg-secondary border border-gold/20 rounded-xl p-6 text-left mb-8 print:bg-white print:border-gray-300"
+      className="bg-bg-secondary border border-gold/20 rounded-xl p-6 text-start mb-8 print:bg-white print:border-gray-300"
     >
       <div className="flex items-center justify-between pb-4 border-b border-gold/10 print:border-gray-200">
         <span className="text-text-primary font-semibold print:text-black">
@@ -620,7 +621,7 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
         {discount > 0 && (
           <RecapRow
             label={t("Avoir")}
-            value={`−${formatAmount(discount)}`}
+            value={`${minusSign(locale)}${formatAmount(discount)}`}
             color="text-emerald"
           />
         )}
@@ -743,7 +744,7 @@ function EmailBanner({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.7, duration: 0.4 }}
-      className={`rounded-xl p-5 text-left mb-8 print:hidden border ${
+      className={`rounded-xl p-5 text-start mb-8 print:hidden border ${
         failed ? "bg-gold/5 border-gold/40" : "bg-emerald/5 border-emerald/30"
       }`}
     >
@@ -828,7 +829,7 @@ function NextStepsCard() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.8, duration: 0.4 }}
-      className="bg-bg-secondary border border-gold/10 rounded-xl p-6 text-left mb-8 print:hidden"
+      className="bg-bg-secondary border border-gold/10 rounded-xl p-6 text-start mb-8 print:hidden"
     >
       <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-4">
         {t("Prochaines étapes")}
@@ -858,7 +859,7 @@ function WhatsAppFallback({ orderId }: { orderId?: string }) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.4, duration: 0.4 }}
-      className="bg-yellow-500/5 border border-yellow-500/30 rounded-xl p-5 text-left mb-8"
+      className="bg-yellow-500/5 border border-yellow-500/30 rounded-xl p-5 text-start mb-8"
     >
       <p className="text-text-primary text-sm font-semibold mb-2">
         {t("Que faire maintenant ?")}
@@ -898,7 +899,7 @@ function ActionButtons({ orderId, onPrint }: { orderId?: string; onPrint: () => 
     >
       <Link href={trackingHref} className="block">
         <Button size="lg" variant="secondary" className="w-full">
-          {t("SUIVRE MA COMMANDE")} <ArrowRight size={16} className="ml-1" />
+          {t("SUIVRE MA COMMANDE")} <ArrowRight size={16} className="ms-1 rtl:rotate-180" />
         </Button>
       </Link>
       <button

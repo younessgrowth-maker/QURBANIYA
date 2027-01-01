@@ -66,7 +66,7 @@ function Field({ label, error, optional, hint, children, htmlFor }: {
     <div>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-text-primary mb-1.5">
         {label}
-        {optional && <span className="text-text-muted-light ml-1 font-normal">{t("(optionnel)")}</span>}
+        {optional && <span className="text-text-muted-light ms-1 font-normal">{t("(optionnel)")}</span>}
       </label>
       {hint && <p className="text-text-muted-light text-xs mb-1.5">{hint}</p>}
       {children}
@@ -430,7 +430,7 @@ export default function OrderForm({
                 id="form-prenom"
                 autoComplete="given-name"
                 className={inputClass}
-                placeholder="Mohamed"
+                placeholder={t("Mohamed")}
               />
             </Field>
             <Field label={t("Nom")} error={errors.nom?.message} htmlFor="form-nom">
@@ -439,11 +439,11 @@ export default function OrderForm({
                 id="form-nom"
                 autoComplete="family-name"
                 className={inputClass}
-                placeholder="Ben Ali"
+                placeholder={t("Ben Ali")}
               />
             </Field>
           </div>
-          <Field label="Email" error={errors.email?.message} hint={t("Votre vidéo sera envoyée à cette adresse")} htmlFor="form-email">
+          <Field label={t("Email")} error={errors.email?.message} hint={t("Votre vidéo sera envoyée à cette adresse")} htmlFor="form-email">
             <input
               {...register("email")}
               id="form-email"
@@ -497,7 +497,7 @@ export default function OrderForm({
                 key={pack.qty}
                 type="button"
                 onClick={() => setQuantity(pack.qty)}
-                className={`relative text-left rounded-xl p-3.5 transition-all duration-200 ${
+                className={`relative text-start rounded-xl p-3.5 transition-all duration-200 ${
                   selected
                     ? "bg-primary text-white shadow-glow-primary scale-[1.02] border-2 border-primary"
                     : pack.popular
@@ -533,7 +533,7 @@ export default function OrderForm({
                   </span>
                   {pack.qty > 1 && (
                     <span
-                      className={`text-[10px] ml-1.5 ${
+                      className={`text-[10px] ms-1.5 [unicode-bidi:isolate] ${
                         selected ? "text-white/70" : "text-text-muted-light"
                       }`}
                     >
@@ -603,7 +603,7 @@ export default function OrderForm({
         return (
           <div
             key={idx}
-            className="border-l-2 border-gold/40 pl-5 ml-1 space-y-5"
+            className="border-s-2 border-gold/40 ps-5 ms-1 space-y-5"
           >
             <h3 className="text-lg font-bold text-text-primary uppercase tracking-wide">
               {quantity > 1
@@ -772,7 +772,7 @@ export default function OrderForm({
                 )}
                 htmlFor="form-referral-code"
               >
-                <div className="relative">
+                <div className="relative" dir="ltr">
                   <input
                     {...register("referred_by_code", {
                       onChange: (e) => {
@@ -856,7 +856,7 @@ export default function OrderForm({
           </span>
           <span className="font-bold text-text-primary text-lg tabular-nums">
             {referralState.status === "valid" && (
-              <span className="text-text-muted-light line-through mr-2 font-normal text-sm">
+              <span className="text-text-muted-light line-through me-2 font-normal text-sm">
                 {euros(quantity * PRICE_AMOUNT)}
               </span>
             )}

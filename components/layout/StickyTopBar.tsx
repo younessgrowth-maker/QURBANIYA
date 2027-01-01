@@ -198,7 +198,7 @@ export default function StickyTopBar() {
               className={`flex-shrink-0 bg-white ${isUpcoming ? "text-primary" : "text-urgency"} font-bold text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-full hover:bg-amber-50 hover:shadow-md transition-all whitespace-nowrap`}
             >
               {isWaitlist ? t("Liste d'attente") : t("Réserver")}
-              <span className="ml-1" aria-hidden>
+              <span className="inline-block ms-1 rtl:rotate-180" aria-hidden>
                 →
               </span>
             </Link>

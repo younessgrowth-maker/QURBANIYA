@@ -122,7 +122,7 @@ function ReviewCard({ review, locale }: { review: GoogleReview; locale: Locale }
         <span className="text-text-muted-light text-xs">{formatReviewMonth(review.postedAt, locale)}</span>
       </div>
       {/* Avis reproduits tels quels : ils sont en français. */}
-      <p lang={locale === "fr" ? undefined : "fr"} className="text-text-primary text-sm leading-relaxed flex-1">
+      <p lang={locale === "fr" ? undefined : "fr"} dir="ltr" className="text-text-primary text-sm leading-relaxed flex-1">
         {review.text}
       </p>
     </div>
@@ -148,7 +148,7 @@ export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
         <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-8 shadow-soft">
           <div className="flex flex-col md:flex-row items-center md:items-stretch gap-6 md:gap-10">
             {/* Bloc note moyenne */}
-            <div className="flex flex-col items-center md:items-start md:border-r md:border-gray-200 md:pr-10">
+            <div className="flex flex-col items-center md:items-start md:border-e md:border-gray-200 md:pe-10">
               <div className="flex items-end gap-2 mb-1">
                 <span className="text-5xl md:text-6xl font-black text-text-primary leading-none">
                   {avg.toFixed(1)}
@@ -162,7 +162,7 @@ export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
             </div>
 
             {/* Bloc badge Google + tagline */}
-            <div className="flex-1 flex flex-col items-center md:items-start justify-center text-center md:text-left">
+            <div className="flex-1 flex flex-col items-center md:items-start justify-center text-center md:text-start">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-bg-tertiary border border-gray-200 mb-3">
                 <GoogleLogo size={16} />
                 <span className="text-xs font-semibold text-text-primary uppercase tracking-wide">
@@ -204,7 +204,7 @@ export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
             className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold px-5 py-3 rounded-xl transition-colors"
           >
             {t("Laisser un avis")}
-            <ArrowRight size={16} />
+            <ArrowRight size={16} className="rtl:rotate-180" />
           </a>
         </div>
       </div>

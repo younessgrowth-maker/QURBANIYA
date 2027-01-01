@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { parseLocale } from "@/lib/i18n";
 import { verifyEmailToken } from "@/lib/unsubscribe";
 
 // GET  /api/unsubscribe?email=...&t=... → redirige vers /unsubscribe (UI)
@@ -44,7 +45,8 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   // Langue de l'email d'où vient le clic.
-  const lang = req.nextUrl.searchParams.get("l") === "en" ? "&l=en" : "";
+  const locale = parseLocale(req.nextUrl.searchParams.get("l"));
+  const lang = locale === "fr" ? "" : `&l=${locale}`;
   const email = req.nextUrl.searchParams.get("email")?.toLowerCase();
   const token = req.nextUrl.searchParams.get("t");
 

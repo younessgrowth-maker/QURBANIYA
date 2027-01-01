@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { latinDigits } from "@/lib/utils";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { CURRENT_YEAR } from "@/lib/constants";
 import { getBookingPhase, waitlistYear } from "@/lib/booking";
@@ -31,6 +32,7 @@ const schema = z.object({
     .string()
     .trim()
     .max(40)
+    .overwrite(latinDigits)
     .optional()
     .or(z.literal("").transform(() => undefined)),
   source: z.string().trim().max(40).optional(),

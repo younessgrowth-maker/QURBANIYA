@@ -11,6 +11,7 @@ import CTAFinal from "@/components/sections/CTAFinal";
 import { AID_YEAR } from "@/lib/constants";
 import { FAQS, type Faq } from "@/lib/faq";
 import { localePath, type Locale } from "@/lib/i18n";
+import { getT } from "@/lib/messages";
 import { UI } from "@/lib/ui-strings";
 
 function Divider() {
@@ -33,7 +34,7 @@ export default function HomeSections({
       <BreadcrumbJsonLd items={[
         { name: UI[locale].home, url: url("/") },
         {
-          name: locale === "en" ? `Eid ${AID_YEAR} qurbani` : `Sacrifice Aïd ${AID_YEAR}`,
+          name: getT(locale)("Sacrifice Aïd {year}", { year: AID_YEAR }),
           url: url("/commander"),
         },
       ]} />

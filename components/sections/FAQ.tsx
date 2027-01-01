@@ -42,9 +42,9 @@ export default function FAQ({ faqs = FAQS }: { faqs?: Faq[] }) {
               aria-expanded={openIndex === i}
               aria-controls={`faq-${i}`}
               onClick={() => setOpenIndex(openIndex === i ? null : i)}
-              className="w-full flex items-center justify-between px-6 py-5 text-left hover:bg-bg-tertiary/30 transition-colors"
+              className="w-full flex items-center justify-between px-6 py-5 text-start hover:bg-bg-tertiary/30 transition-colors"
             >
-              <span className="font-semibold text-text-primary pr-4">{faq.q}</span>
+              <span className="font-semibold text-text-primary pe-4">{faq.q}</span>
               <div className={cn(
                 "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300",
                 openIndex === i ? "bg-gold text-white rotate-180" : "bg-bg-tertiary text-text-muted-light"

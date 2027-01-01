@@ -38,7 +38,7 @@ export default function Footer() {
     { label: ui.footer.order, href: path("/commander") },
     { label: ui.account, href: ui.accountHref },
     ...(locale === "fr" ? [{ label: "Qui sommes-nous", href: "/qui-sommes-nous" }] : []),
-    { label: "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
+    { label: locale === "ar" ? ui.guide.faq : "FAQ", href: locale === "fr" ? "/faq" : `${homeHref}#faq` },
     { label: ui.footer.blog, href: locale === "fr" ? "/blog" : `${homeHref}/blog` },
     { label: ui.footer.contact, href: "mailto:support@qurbaniya.fr" },
     { label: ui.footer.legal, href: "/mentions-legales" },

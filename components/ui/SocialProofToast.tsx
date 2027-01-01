@@ -97,14 +97,14 @@ export default function SocialProofToast({
         >
           <button
             onClick={() => setVisible(false)}
-            className="absolute top-2 right-2 text-gray-300 hover:text-gray-500 transition-colors"
+            className="absolute top-2 end-2 text-gray-300 hover:text-gray-500 transition-colors"
             aria-label={t("Fermer")}
           >
             <X size={14} />
           </button>
 
           {notif.kind === "live" ? (
-            <div className="flex items-start gap-3 pr-4">
+            <div className="flex items-start gap-3 pe-4">
               <div className="w-9 h-9 rounded-full bg-emerald/15 flex items-center justify-center flex-shrink-0">
                 <CheckCircle2 size={18} className="text-emerald" />
               </div>
@@ -119,7 +119,7 @@ export default function SocialProofToast({
               </div>
             </div>
           ) : (
-            <div className="flex items-start gap-3 pr-4">
+            <div className="flex items-start gap-3 pe-4">
               <span className="text-xl flex-shrink-0" aria-hidden>
                 {notif.emoji}
               </span>

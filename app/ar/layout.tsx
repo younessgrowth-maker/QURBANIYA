@@ -1,6 +1,4 @@
 import RootShell, { rootMetadata } from "@/components/layout/RootShell";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 
 export const metadata = rootMetadata;
 
@@ -9,14 +7,8 @@ export const metadata = rootMetadata;
 // commandes) et du stock ne restent pas figés à la date du déploiement.
 export const revalidate = 300;
 
+// En-tête et pied de page sont posés par chaque groupe : (home) et (blog) dans
+// leur layout, (shop) dans chaque page, comme en français.
 export default function ArLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <RootShell lang="ar" dir="rtl">
-      <div>
-        <Header />
-        <main className="min-h-screen bg-bg-primary pt-24 pb-16">{children}</main>
-        <Footer />
-      </div>
-    </RootShell>
-  );
+  return <RootShell lang="ar" dir="rtl">{children}</RootShell>;
 }

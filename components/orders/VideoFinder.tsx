@@ -78,8 +78,9 @@ export default function VideoFinder() {
             required
             value={reference}
             onChange={(e) => setReference(e.target.value)}
+            dir="ltr"
             placeholder={`QRB-${AID_YEAR}-XXXXXXXX`}
-            className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 font-mono uppercase text-text-primary focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-colors placeholder:font-mono placeholder:normal-case"
+            className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 font-mono uppercase rtl:text-right text-text-primary focus:border-gold focus:ring-1 focus:ring-gold outline-none transition-colors placeholder:font-mono placeholder:normal-case"
           />
           <p className="text-xs text-text-muted-light mt-1.5">
             {t("Indiqué sur votre confirmation de commande et dans l'email reçu après paiement.")}
@@ -103,7 +104,7 @@ export default function VideoFinder() {
         <div className="space-y-5">
           <div className="text-center">
             <p className="text-text-primary font-bold text-lg">
-              As-salâmu ʿalaykum {result.prenom},
+              {t("As-salâmu ʿalaykum {name},", { name: result.prenom })}
             </p>
             <p className="text-text-muted text-sm">
               {t("Voici votre vidéo nominative")} · {result.reference}
@@ -145,7 +146,7 @@ export default function VideoFinder() {
         <div className="space-y-4">
           <div className="text-center">
             <p className="text-text-primary font-bold text-lg">
-              As-salâmu ʿalaykum {result.prenom},
+              {t("As-salâmu ʿalaykum {name},", { name: result.prenom })}
             </p>
             <p className="text-text-muted text-sm">
               {t("Votre vidéo n'est pas encore disponible. Voici où en est votre commande")} · {result.reference}

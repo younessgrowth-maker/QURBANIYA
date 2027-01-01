@@ -100,9 +100,9 @@ export default function HowItWorks() {
         </div>
 
         {/* Mobile: vertical timeline */}
-        <div className="md:hidden relative pl-8">
+        <div className="md:hidden relative ps-8">
           {/* Vertical line */}
-          <div className="absolute left-[15px] top-4 bottom-4 w-px border-l-2 border-dashed border-gold/30" aria-hidden="true" />
+          <div className="absolute start-[15px] top-4 bottom-4 w-px border-s-2 border-dashed border-gold/30" aria-hidden="true" />
 
           <div className="space-y-7 md:space-y-10">
             {steps.map((step, i) => (
@@ -115,7 +115,7 @@ export default function HowItWorks() {
                 className="relative"
               >
                 {/* Dot on timeline */}
-                <div className="absolute -left-8 top-1 w-[14px] h-[14px] rounded-full bg-gold border-2 border-bg-secondary" />
+                <div className="absolute -start-8 top-1 w-[14px] h-[14px] rounded-full bg-gold border-2 border-bg-secondary" />
 
                 <div className="flex items-baseline gap-3 mb-2">
                   <span className="text-4xl font-black text-gold/15 leading-none">{step.num}</span>

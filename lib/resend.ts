@@ -3,9 +3,10 @@ import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
-import { hasFullJourney, localePath, ordinal, parseLocale, type Locale } from "@/lib/i18n";
+import { hasFullJourney, LOCALE_CONFIG, localePath, ordinal, parseLocale, type Locale } from "@/lib/i18n";
 import { aidLabel, bookingStartLabel, orderCutoffLabel } from "@/lib/locale-dates";
 import { getEmailT } from "@/lib/messages/emails";
+import { euroLabel, minusSign } from "@/lib/money";
 import { campaignKey, type AnnouncementKind } from "@/lib/announcements";
 import { getBaseUrl, orderRef as formatOrderRef } from "@/lib/utils";
 
@@ -96,9 +97,10 @@ function emailLayout(
 ): string {
   const t = getEmailT(locale);
   const unsubLink = recipientEmail ? unsubscribeUrl(recipientEmail, locale) : null;
-  return `
+  const { dir } = LOCALE_CONFIG[locale];
+  const html = `
 <!DOCTYPE html>
-<html lang="${locale}">
+<html lang="${locale}"${dir === "rtl" ? ' dir="rtl"' : ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -108,7 +110,7 @@ function emailLayout(
 <body style="margin:0;padding:0;background:#F7F3ED;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;">
 <tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FEFCF8;border-radius:16px;box-shadow:0 4px 24px rgba(26,26,24,0.06);overflow:hidden;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0"${dir === "rtl" ? ' dir="rtl"' : ""} style="max-width:600px;width:100%;background:#FEFCF8;border-radius:16px;box-shadow:0 4px 24px rgba(26,26,24,0.06);overflow:hidden;">
 
   <!-- Header vert foncé -->
   <tr><td style="background:#1B4332;padding:28px 24px;text-align:center;">
@@ -145,6 +147,22 @@ function emailLayout(
 </table>
 </body>
 </html>`;
+  return dir === "rtl" ? mirrorStyles(html) : html;
+}
+
+/**
+ * Styles d'un email lu de droite à gauche. Les messageries ignorent les
+ * propriétés logiques (margin-inline…) : on inverse gauche et droite ici.
+ * L'espacement des lettres et l'italique déforment l'écriture arabe.
+ */
+function mirrorStyles(html: string): string {
+  return html
+    .replaceAll("text-align:right", "text-align:left")
+    .replaceAll("border-left:4px", "border-right:4px")
+    .replaceAll("border-radius:0 8px 8px 0", "border-radius:8px 0 0 8px")
+    .replaceAll("padding-right:16px", "padding-left:16px")
+    .replaceAll("padding:12px 14px 12px 0", "padding:12px 0 12px 14px")
+    .replace(/font-style:italic;?|letter-spacing:[\d.]+px;?/g, "");
 }
 
 /* ── Helper: bouton or principal ── */
@@ -181,11 +199,11 @@ function orderLocale(order: Order): Locale {
   return hasFullJourney(locale) ? locale : "fr";
 }
 
-/** « 140,00 € » dans les emails français, « €140.00 » en anglais. */
+/** « 140,00 € » dans les emails français, sinon comme sur le site. */
 function money(amount: number, locale: Locale): string {
   return locale === "fr"
     ? `${amount.toFixed(2).replace(".", ",")} €`
-    : `€${amount.toFixed(2)}`;
+    : euroLabel(amount, locale);
 }
 
 const INTENTIONS = {
@@ -272,7 +290,7 @@ export async function sendOrderConfirmation(order: Order) {
           </tr>
           <tr>
             <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Avoir")}</td>
-            <td style="color:#2D6A4F;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">−${fmt(discount)}</td>
+            <td style="color:#2D6A4F;font-size:14px;padding:6px 0;text-align:right;font-weight:bold;">${minusSign(locale)}${fmt(discount)}</td>
           </tr>
           ` : ""}
           <tr>
@@ -421,7 +439,7 @@ export async function sendGiftAnnouncement(order: Order & { recipient_email: str
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF6E3;border-left:4px solid #D4A843;border-radius:0 8px 8px 0;margin:0 0 24px;">
       <tr><td style="padding:16px 20px;">
         <p style="margin:0 0 6px;color:#8B6508;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;">${t("Mot personnel")}</p>
-        <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">${locale === "fr" ? `« ${esc(personalMessage)} »` : `“${esc(personalMessage)}”`}</p>
+        <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.6;font-style:italic;font-family:Georgia,serif;">${locale === "en" ? `“${esc(personalMessage)}”` : `« ${esc(personalMessage)} »`}</p>
       </td></tr>
     </table>` : ""}
     <p style="margin:0 0 18px;color:#5C5347;font-size:14px;line-height:1.7;">
@@ -509,7 +527,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
           </tr>
           <tr>
             <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("Avoir")}</td>
-            <td style="color:#2D6A4F;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">−${fmt(discount)}</td>
+            <td style="color:#2D6A4F;font-size:14px;padding:5px 0;text-align:right;font-weight:bold;">${minusSign(locale)}${fmt(discount)}</td>
           </tr>
           ` : ""}
           <tr>
@@ -953,7 +971,7 @@ export async function sendAidReminder(order: Order) {
           ${t("Quand c'est possible, nous l'envoyons aussi sur WhatsApp à ce numéro&nbsp;:")}
         </p>
         <p style="margin:8px 0 0;color:#1A1A18;font-size:15px;font-weight:bold;font-family:monospace;">
-          ${order.telephone || "—"}
+          <span dir="ltr">${order.telephone || "—"}</span>
         </p>
         <p style="margin:8px 0 0;color:#1B4332;font-size:12px;line-height:1.6;">
           ${t("Si ce numéro est incorrect ou si vous préférez un autre, répondez simplement à cet email avec le bon numéro.")}
