@@ -108,7 +108,7 @@ export default function SacrificeEtrangerPage() {
           <li>On ne sait pas si l&apos;animal a été sacrifié au bon moment et dans les règles.</li>
         </ul>
         <p className={guideP}>
-          Si cet avis est le vôtre, réservez plutôt un mouton en France, dans un abattoir agréé : <Link href="/blog/reserver-mouton-aid" className={link}>voici comment faire</Link>. En Belgique, <Link href="/mouton-aid-belgique" className={link}>les règles dépendent de la région</Link>.
+          Si cet avis est le vôtre, réservez plutôt un mouton en France, dans un abattoir agréé : <Link href="/blog/reserver-mouton-aid" className={link}>voici comment faire</Link>. En Belgique, <Link href="/mouton-aid-belgique" className={link}>les règles dépendent de la région</Link>. Voyez aussi les règles <Link href="/mouton-aid-suisse" className={link}>en Suisse</Link> et <Link href="/mouton-aid-quebec" className={link}>au Québec</Link>.
         </p>
       </section>
 

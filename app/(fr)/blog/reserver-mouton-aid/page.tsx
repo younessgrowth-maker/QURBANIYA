@@ -118,7 +118,9 @@ export default function ReserverMoutonAidPage() {
         </p>
         <p className={guideP}>
           Vous vivez en Belgique ? Les règles y changent selon la région :{" "}
-          <Link href="/mouton-aid-belgique" className="text-gold underline underline-offset-2">voir Bruxelles, la Wallonie et la Flandre</Link>.
+          <Link href="/mouton-aid-belgique" className="text-gold underline underline-offset-2">voir Bruxelles, la Wallonie et la Flandre</Link>. Nous avons aussi résumé les règles{" "}
+          <Link href="/mouton-aid-suisse" className="text-gold underline underline-offset-2">en Suisse</Link> et{" "}
+          <Link href="/mouton-aid-quebec" className="text-gold underline underline-offset-2">au Québec</Link>.
         </p>
       </section>
 
