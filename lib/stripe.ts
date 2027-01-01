@@ -8,6 +8,11 @@ export function getStripe(): Stripe {
     _stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
       apiVersion: "2026-02-25.clover",
       typescript: true,
+      // Session cloud de test uniquement (scripts/cloud-test.sh) : le client HTTP
+      // par défaut de Stripe ignore le proxy, celui fondé sur fetch le respecte.
+      ...(process.env.NODE_USE_ENV_PROXY === "1"
+        ? { httpClient: Stripe.createFetchHttpClient() }
+        : {}),
     });
   }
   return _stripe;
