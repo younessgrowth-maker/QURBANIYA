@@ -14,11 +14,11 @@ import { ordinal } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
 import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
 import type { Intention } from "@/types";
-import LocalPrice from "@/components/ui/LocalPrice";
 import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import {
   REFERRER_CREDIT_EUR,
