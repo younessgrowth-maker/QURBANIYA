@@ -151,8 +151,16 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
 // components/blog/guides/.
 const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
 export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
-  // « reserver-mouton-aid » n'existe qu'en français : pas d'entrée dans BLOG_ARTICLES_I18N.
-  fr: new Set([...ALL_ARTICLES, "reserver-mouton-aid"]),
+  // Articles en français seulement : pas d'entrée dans BLOG_ARTICLES_I18N.
+  fr: new Set([
+    ...ALL_ARTICLES,
+    "reserver-mouton-aid",
+    "sacrifice-aid-etranger",
+    "un-mouton-par-famille",
+    "sacrifice-aid-defunt",
+    "cheveux-ongles-aid",
+    "age-mouton-aid",
+  ]),
   en: new Set(ALL_ARTICLES),
   ar: new Set(ALL_ARTICLES),
   es: new Set(ALL_ARTICLES),

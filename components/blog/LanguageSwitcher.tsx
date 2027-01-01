@@ -23,6 +23,8 @@ export default function LanguageSwitcher({
   className = "",
 }: LanguageSwitcherProps) {
   const locales = LOCALES.filter((l) => l === currentLocale || isBlogArticlePublished(canonicalSlug, l));
+  // Article sans traduction : rien à choisir.
+  if (locales.length < 2) return null;
   return (
     <div
       className={`flex flex-wrap items-center gap-2 text-xs font-inter ${className}`}
