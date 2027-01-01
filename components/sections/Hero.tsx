@@ -1,98 +1,179 @@
 "use client";
 
+import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
+import { Lock, ArrowDown, Shield } from "lucide-react";
+import Button from "@/components/ui/Button";
+import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
 import LocalPrice from "@/components/ui/LocalPrice";
-import { AID_YEAR, isBeforeOpening, PRICE_AMOUNT } from "@/lib/constants";
-import { bookingStartLabel } from "@/lib/locale-dates";
-import { ratingLabel, getTotalReviews } from "@/lib/google-reviews";
+import { PRICE_AMOUNT } from "@/lib/constants";
+import { aidMonthYear } from "@/lib/locale-dates";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
+import { useLocale, usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
+
+const easeOutExpo = [0.16, 1, 0.3, 1] as const;
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: easeOutExpo } },
+};
 
 // Photo prise par l'équipe : distribution de la viande, Aïd 2026.
-const HERO_IMAGE = "/images/distribution-familles-2026-accueil.jpg";
+const HERO_IMAGE = "/images/distribution-familles-2026.jpg";
 
-/**
- * Premier écran : ce que l'on achète, où, à quel prix, et le fait que le client
- * ne reçoit pas la viande. Le bouton doit rester visible sur un écran 360 × 640.
- */
 export default function Hero() {
-  const { phase } = useInventory();
+  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const urgency = useUrgency(phase === "upcoming");
   const t = useT();
   const path = usePath();
-  const locale = useLocale();
-
-  const action =
-    phase === "open"
-      ? t("Réserver mon sacrifice, {price} €", { price: PRICE_AMOUNT })
-      : phase === "soldout"
-        ? t("M'inscrire sur la liste d'attente")
-        : t("Me prévenir de l'ouverture");
-  const note =
-    phase === "open"
-      ? t("Remboursement intégral tant que le sacrifice n'a pas eu lieu.")
-      : phase === "soldout"
-        ? t("Complet pour l'Aïd {year}.", { year: AID_YEAR })
-        : phase === "upcoming" && isBeforeOpening()
-          ? t("Ouverture le {date}, inscription gratuite.", { date: bookingStartLabel(locale) })
-          : t("Inscription gratuite et sans engagement.");
-
+  const aidDate = aidMonthYear(useLocale());
   return (
     <>
-      <section className="on-dark bg-primary text-white pt-[72px] md:grid md:grid-cols-[1.05fr_1fr] md:min-h-[620px]">
-        <figure className="relative h-[23svh] min-h-[130px] max-h-[240px] md:order-2 md:h-auto md:max-h-none">
-          <Image
-            src={HERO_IMAGE}
-            alt={t("Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026")}
-            fill
-            className="object-cover object-[50%_72%]"
-            priority
-            sizes="(min-width: 768px) 50vw, 100vw"
-          />
-          <figcaption className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 to-transparent px-5 pt-6 pb-2 text-xs text-white">
-            {t("Distribution de l'Aïd 2026, Madagascar")}
-          </figcaption>
-        </figure>
+      {/* Fullscreen Hero */}
+      <section className="relative min-h-[92vh] flex items-center overflow-hidden">
+        <Image
+          src={HERO_IMAGE}
+          alt={t("Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026")}
+          fill
+          className="object-cover object-[72%_60%] md:object-[50%_62%]"
+          priority
+          sizes="100vw"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r rtl:md:bg-gradient-to-l from-black/80 via-black/55 to-black/35 md:from-black/90 md:via-black/50 md:to-transparent"
+          aria-hidden="true"
+        />
 
-        <div className="px-5 pt-5 pb-6 md:py-20 md:ps-[max(2rem,calc((100vw-80rem)/2+1rem))] md:pe-14 md:flex md:flex-col md:justify-center">
-          <h1 className="font-playfair font-bold leading-[1.12] text-balance text-[clamp(1.7rem,7.4vw,2.1rem)] md:text-[clamp(2.25rem,3.9vw,3.5rem)] mb-3 md:mb-6">
-            {t("Votre mouton de l'Aïd, sacrifié en votre nom à Madagascar")}
-          </h1>
-          <p className="text-base md:text-lg leading-relaxed text-white/90 max-w-[34rem] mb-5 md:mb-8">
-            {t.rich(
-              "<b>{price} € tout compris.</b> Vous recevez la vidéo à votre nom. La viande est donnée aux familles sur place, vous n'en recevez pas.",
-              { b: (c) => <strong className="text-gold-light font-bold">{c}</strong> },
-              { price: PRICE_AMOUNT }
-            )}
-          </p>
-          <div className="md:max-w-sm">
-            <Link
-              href={path("/commander")}
-              className="flex min-h-[52px] items-center justify-center rounded-button bg-gold-light hover:bg-[#E0BA5F] px-6 py-3 text-center text-base font-bold text-primary-dark transition-colors"
+        <div className="relative z-10 max-w-7xl mx-auto px-5 pt-36 pb-16 md:pt-36 md:pb-20 w-full">
+          {/* BUG FIX 26/05 — Hero invisible J-1 :
+              le `initial="hidden"` + `staggerChildren: 0.12` laissait parfois
+              les enfants stuck à opacity:0 (vu via Chrome MCP + report user
+              "Stock épuisé" screenshot avec Hero quasi-blanc). Le risque
+              d'un Hero invisible aux visiteurs J-1 ne vaut pas le bénéfice
+              cosmétique de l'animation. On démarre directement à "visible".
+              Les enfants `motion.X` restent en motion pour permettre une
+              future ré-activation simple via `initial="hidden"`. */}
+          <motion.div variants={stagger} initial="visible" animate="visible" className="max-w-2xl">
+
+            <motion.div variants={fadeUp}>
+              <span
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 text-white text-[11px] font-inter font-semibold uppercase tracking-widest mb-6 border border-white/25 backdrop-blur-md"
+                style={{ textShadow: "0 1px 3px rgba(0,0,0,0.3)" }}
+              >
+                {t("Aïd el-Kébir {date}", { date: aidDate })}
+              </span>
+            </motion.div>
+
+            <motion.h1
+              variants={fadeUp}
+              className="font-playfair font-bold text-white mb-6"
+              style={{
+                fontSize: "clamp(2.5rem, 6vw, 4.2rem)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.02em",
+                textShadow: "0 2px 24px rgba(0,0,0,0.6), 0 1px 4px rgba(0,0,0,0.45)",
+              }}
             >
-              {action}
-            </Link>
-            <p className="mt-2 text-sm text-center text-white/85">{note}</p>
-            <LocalPrice className="mt-1 text-sm text-center text-white/85" />
-          </div>
-          <div className="mt-4 md:mt-10 pt-2 border-t border-white/15 flex flex-wrap items-center justify-between md:justify-start gap-x-8 text-sm">
-            <a href="#avis-google" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-white/40 hover:decoration-white">
-              {t("{rating}/5 sur Google ({count} avis)", {
-                rating: ratingLabel(locale),
-                count: getTotalReviews(),
-              })}
-            </a>
-            <a href="#comment-ca-marche" className="inline-flex min-h-11 items-center underline underline-offset-4 decoration-white/40 hover:decoration-white">
-              {t("Comment ça marche")}
-            </a>
-          </div>
+              {t("Déléguez votre")}
+              <br />
+              <span className="text-gold-light">{t("sacrifice")}</span>
+              <br />
+              <span
+                className="font-light text-white"
+                style={{
+                  fontSize: "clamp(1.5rem, 3.5vw, 2.2rem)",
+                  textShadow: "0 2px 20px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.5)",
+                }}
+              >
+                {t("en toute confiance")}
+              </span>
+            </motion.h1>
+
+            <motion.p
+              variants={fadeUp}
+              className="text-white text-lg md:text-xl font-light leading-relaxed max-w-lg mb-8"
+              style={{ textShadow: "0 2px 18px rgba(0,0,0,0.65), 0 1px 3px rgba(0,0,0,0.45)" }}
+            >
+              {t(
+                "Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {price}\u00a0€ tout compris, viande distribuée aux familles.",
+                { price: PRICE_AMOUNT }
+              )}
+            </motion.p>
+
+            <motion.div variants={fadeUp} className="flex flex-wrap gap-3 mb-8">
+              {[t("Conforme à la Sunnah"), t("Preuve vidéo par email"), t("Cheikh diplômé")].map((label) => (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/25 text-white text-[11px] font-inter font-medium border border-white/25 backdrop-blur-md"
+                  style={{ textShadow: "0 1px 3px rgba(0,0,0,0.4)" }}
+                >
+                  {`✓ ${label}`}
+                </span>
+              ))}
+            </motion.div>
+
+            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 mb-5">
+              <Link href={path("/commander")}>
+                <Button size="lg" variant="secondary" className="w-full sm:w-auto uppercase glow-pulse">
+                  {isWaitlist
+                    ? t("LISTE D'ATTENTE {year}", { year: waitlistYear })
+                    : t("RÉSERVER MON SACRIFICE — {price}€", { price: PRICE_AMOUNT })}
+                </Button>
+              </Link>
+              <Link href="#comment-ca-marche">
+                <Button size="lg" variant="ghost" className="w-full sm:w-auto text-white/70 hover:text-white hover:bg-white/8">
+                  {t("Comment ça marche")}
+                </Button>
+              </Link>
+            </motion.div>
+
+            <motion.div
+              variants={fadeUp}
+              className="flex flex-wrap items-center gap-4 text-sm"
+              style={{ textShadow: "0 1px 8px rgba(0,0,0,0.6), 0 1px 2px rgba(0,0,0,0.4)" }}
+            >
+              <span className="flex items-center gap-1.5 text-white/85">
+                <Shield size={13} />
+                {t("Paiement sécurisé")}
+              </span>
+              <span className="flex items-center gap-1.5 text-white/85">
+                <Lock size={13} />
+                {t("Vidéo garantie")}
+              </span>
+              <LocalPrice className="order-first w-full text-white/85" />
+              <span className="flex items-center gap-2 text-gold-light font-semibold font-inter">
+                {urgency.short}
+              </span>
+            </motion.div>
+
+            {/* Countdown Timer */}
+            <motion.div variants={fadeUp} className="mt-8">
+              <CountdownTimer />
+            </motion.div>
+          </motion.div>
         </div>
+
+        <p className="absolute bottom-3 end-4 z-10 text-white/75 text-[11px]">
+          {t("Distribution de l'Aïd 2026, Madagascar")}
+        </p>
+        <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2.5, repeat: Infinity }} className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/30">
+          <ArrowDown size={20} />
+        </motion.div>
       </section>
 
-      <div className="bg-bg-primary py-10 md:py-14 px-5">
+      {/* Trust strip horizontal — countdown + 3 garanties + trust stats.
+          Padding réduit pour rester collé au Hero (continuité visuelle),
+          max-width plus large pour les 4 colonnes égales. */}
+      <section className="bg-bg-primary py-8 md:py-10 px-4">
         <HeroGuarantees />
-      </div>
+      </section>
     </>
   );
 }
