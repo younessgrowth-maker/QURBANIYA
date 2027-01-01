@@ -128,7 +128,7 @@ export default function ExitIntentPopup() {
                 dismiss();
               }}
             >
-              <Button size="lg" variant="secondary" className="w-full uppercase">
+              <Button size="lg" variant="secondary" className="w-full uppercase glow-pulse">
                 {t("Réserver maintenant →")}
               </Button>
             </Link>

@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import Link from "next/link";
-import { Package, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
-import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
+import { useState } from "react";
+import { Package, CalendarClock, CalendarX, CheckCircle2, MessageCircle, Mail, Loader2 } from "lucide-react";
+import { useLocale, useT } from "@/components/providers/LocaleProvider";
 import ShareWithFriend from "@/components/ui/ShareWithFriend";
 import { whatsappUrl, AID_YEAR, NEXT_AID_YEAR } from "@/lib/constants";
 import { track } from "@/lib/track";
@@ -31,9 +30,7 @@ interface Props {
 }
 
 export default function SoldOutPanel({ variant = "soldout" }: Props) {
-  const id = useId();
   const t = useT();
-  const path = usePath();
   const locale = useLocale();
   // « en_… » : la langue de l'inscrit se déduit de la source (lib/i18n, sourceLocale).
   const source = locale === "fr" ? `commander_${variant}` : `${locale}_commander_${variant}`;
@@ -121,21 +118,29 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-white border border-gray-100/80 rounded-card p-5 md:p-8 shadow-soft">
-      {/* Avant l'ouverture, le titre de la page dit déjà tout : le formulaire vient d'abord. */}
-      {!isUpcoming && <div className="text-center mb-6">
-        {isClosed ? (
+    <div className="max-w-2xl mx-auto bg-white border border-gray-100/80 rounded-card p-8 md:p-10 shadow-soft">
+      <div className="text-center mb-6">
+        {isUpcoming ? (
+          <CalendarClock className="text-gold mx-auto mb-4" size={44} />
+        ) : isClosed ? (
           <CalendarX className="text-gold mx-auto mb-4" size={44} />
         ) : (
           <Package className="text-urgency mx-auto mb-4" size={44} />
         )}
         <h2 className="text-xl md:text-2xl font-bold text-text-primary mb-2">
-          {isClosed
+          {isUpcoming
+            ? t("Soyez prévenu(e) de l’ouverture Aïd {year}", { year: AID_YEAR })
+            : isClosed
             ? t("Les réservations Aïd {year} sont closes", { year: AID_YEAR })
             : t("Réservations complètes pour l’Aïd {year}", { year: AID_YEAR })}
         </h2>
         <p className="text-text-muted leading-relaxed">
-          {isClosed
+          {isUpcoming
+            ? t.rich(
+                "Laissez-nous votre email : nous vous écrivons <b>dès l'ouverture</b>, avant l'annonce aux clients des éditions précédentes. L'inscription est gratuite et ne vous engage à rien.",
+                bold
+              )
+            : isClosed
             ? t.rich(
                 "L'Aïd al-Adha {year} est passé. Les commandes pour l'<b>édition {next}</b> ouvriront en début d'année prochaine. Inscrivez-vous ci-dessous pour être prévenu(e) en priorité dès l'ouverture.",
                 bold,
@@ -146,20 +151,19 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
                 bold
               )}
         </p>
-      </div>}
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor={`${id}-prenom`} className="block text-sm font-semibold text-text-primary mb-1.5">
+            <label className="block text-sm font-semibold text-text-primary mb-1.5">
               {t("Prénom")}
             </label>
             <input
               type="text"
-              id={`${id}-prenom`}
               value={prenom}
               onChange={(e) => setPrenom(e.target.value)}
-              className="w-full px-3 py-3 text-base border border-[#8C8279] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
               placeholder={t("Mohamed")}
               autoComplete="given-name"
               required
@@ -167,15 +171,14 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
             />
           </div>
           <div>
-            <label htmlFor={`${id}-email`} className="block text-sm font-semibold text-text-primary mb-1.5">
+            <label className="block text-sm font-semibold text-text-primary mb-1.5">
               {t("Email")}
             </label>
             <input
               type="email"
-              id={`${id}-email`}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-3 text-base border border-[#8C8279] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+              className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
               placeholder={t("vous@email.com")}
               autoComplete="email"
               required
@@ -183,22 +186,20 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
             />
           </div>
         </div>
-        {/* Aucun message n'est envoyé par téléphone à l'ouverture : on ne le demande pas. */}
-        {isSoldout && <div>
-          <label htmlFor={`${id}-telephone`} className="block text-sm font-semibold text-text-primary mb-1.5">
-            {t("Téléphone")} <span className="text-text-muted-light font-normal">{t("(optionnel — WhatsApp pour priorité)")}</span>
+        <div>
+          <label className="block text-sm font-semibold text-text-primary mb-1.5">
+            {t("Téléphone")} <span className="text-text-muted-light font-normal">{isSoldout ? t("(optionnel — WhatsApp pour priorité)") : t("(optionnel)")}</span>
           </label>
           <input
             type="tel"
-            id={`${id}-telephone`}
             value={telephone}
             onChange={(e) => setTelephone(e.target.value)}
-            className="w-full px-3 py-3 text-base border border-[#8C8279] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            className="w-full px-3 py-2.5 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold"
             placeholder={t("06 12 34 56 78")}
             autoComplete="tel"
             disabled={submitting}
           />
-        </div>}
+        </div>
 
         {error && (
           <p className="text-urgency text-sm" role="alert">
@@ -207,20 +208,13 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         )}
 
         <button
-          data-main-action
           type="submit"
           disabled={submitting}
-          className="w-full bg-primary hover:bg-primary-light disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-base min-h-[52px] py-3 rounded-xl transition-colors font-inter inline-flex items-center justify-center gap-2"
+          className="w-full bg-gold hover:bg-gold-light disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold uppercase text-sm py-3 rounded-xl transition-colors font-inter inline-flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 size={16} className="animate-spin" />}
-          {submitting ? t("Inscription…") : isSoldout ? t("M'inscrire sur la liste d'attente") : t("Me prévenir de l'ouverture")}
+          {submitting ? t("Inscription…") : t("M'inscrire sur la liste d'attente")}
         </button>
-        <p className="text-center text-sm text-text-muted">
-          {isUpcoming && t("Inscription gratuite et sans engagement. Aucun mouton n'est réservé à cette étape.")}{" "}
-          <Link href={path("/confidentialite")} className="underline underline-offset-2">
-            {t("Utilisation de vos données")}
-          </Link>
-        </p>
       </form>
 
       <div className="mt-6 pt-6 border-t border-gray-100 text-center">
@@ -229,17 +223,16 @@ export default function SoldOutPanel({ variant = "soldout" }: Props) {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            data-main-action
             href={whatsappUrl(t("Salam, je voudrais des nouvelles concernant la liste d'attente Aïd {year}", { year: AID_YEAR }))}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 border-2 border-emerald text-emerald hover:bg-emerald/5 font-bold text-sm min-h-11 px-4 py-2 rounded-xl transition-colors font-inter"
+            className="inline-flex items-center justify-center gap-2 border-2 border-emerald text-emerald hover:bg-emerald/5 font-bold uppercase text-xs px-4 py-2 rounded-xl transition-colors font-inter"
           >
             <MessageCircle size={14} /> WhatsApp
           </a>
           <a
             href={`mailto:support@qurbaniya.fr?subject=Liste%20d'attente%20A%C3%AFd%20${AID_YEAR}`}
-            className="inline-flex items-center justify-center gap-2 border-2 border-gold text-gold-dark hover:bg-gold/5 font-bold text-sm min-h-11 px-4 py-2 rounded-xl transition-colors font-inter"
+            className="inline-flex items-center justify-center gap-2 border-2 border-gold text-gold hover:bg-gold/5 font-bold uppercase text-xs px-4 py-2 rounded-xl transition-colors font-inter"
           >
             <Mail size={14} /> support@qurbaniya.fr
           </a>

@@ -66,8 +66,7 @@ function truncate(text: string, max: number) {
 
 export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: Locale }) {
   const t = getT(locale);
-  // Les avis sont un plus : leur absence ne doit jamais bloquer la page.
-  const reviews = await fetchTopReviews().catch(() => []);
+  const reviews = await fetchTopReviews();
   if (reviews.length < TRUST_STRIP_COUNT) return null;
 
   return (

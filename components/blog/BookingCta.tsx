@@ -36,7 +36,7 @@ export default function BookingCta({ source }: { source: string }) {
       ) : (
         <Link
           href={path("/commander")}
-          className="inline-flex items-center gap-2 bg-gold-light hover:bg-[#E0BA5F] text-primary-dark font-bold text-base px-6 py-3 rounded-xl transition-colors font-inter"
+          className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter"
         >
           {cta.order} <ArrowRight size={14} className="rtl:rotate-180" />
         </Link>

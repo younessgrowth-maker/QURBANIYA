@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import WaitlistForm from "@/components/forms/WaitlistForm";
+import { Zap } from "lucide-react";
 import { useInventory } from "@/components/providers/InventoryProvider";
 import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
 import { PRICE_AMOUNT } from "@/lib/constants";
@@ -15,8 +16,8 @@ export default function CTAFinal() {
   const path = usePath();
   const locale = useLocale();
   return (
-    <section id="cta-final" className="on-dark relative overflow-hidden py-12 md:py-16 lg:py-20 px-5">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-primary-light" />
+    <section className="relative overflow-hidden py-12 md:py-16 lg:py-20 px-5">
+      <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary-dark to-primary-light animated-gradient-bg" style={{ backgroundSize: "200% 200%" }} />
       <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/8 rounded-full blur-[100px]" />
       <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-gold/10 rounded-full blur-[80px]" />
 
@@ -27,6 +28,16 @@ export default function CTAFinal() {
         variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}
         className="relative z-10 max-w-3xl mx-auto text-center"
       >
+        <motion.div
+          variants={{
+            hidden: { opacity: 0, scale: 0 },
+            visible: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 200 } },
+          }}
+          className="w-14 h-14 rounded-full bg-white/15 flex items-center justify-center mx-auto mb-6"
+        >
+          <Zap size={22} className="text-white fill-current" />
+        </motion.div>
+
         <motion.h2
           variants={{
             hidden: { opacity: 0, y: 20 },
@@ -44,7 +55,7 @@ export default function CTAFinal() {
             hidden: { opacity: 0, y: 16 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
           }}
-          className="text-white/85 text-lg mb-10 max-w-xl mx-auto font-light"
+          className="text-white/70 text-lg mb-10 max-w-xl mx-auto font-light"
         >
           {phase === "upcoming"
             ? t(
@@ -65,8 +76,8 @@ export default function CTAFinal() {
             <WaitlistForm source={locale === "fr" ? "accueil" : `${locale}_accueil`} year={waitlistYear} />
           ) : (
             <Link href={path("/commander")}>
-              <Button size="lg" variant="secondary" className="text-lg px-10 py-5">
-                {t("Réserver mon sacrifice, {price} €", { price: PRICE_AMOUNT })}
+              <Button size="lg" variant="secondary" className="text-lg px-10 py-5 uppercase glow-pulse">
+                {t("Réserver mon sacrifice — {price}€", { price: PRICE_AMOUNT })}
               </Button>
             </Link>
           )}

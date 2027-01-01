@@ -18,12 +18,10 @@ export default function InlineCTA({
   subtitle,
   variant = "subtle",
 }: InlineCTAProps) {
-  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const { isWaitlist, waitlistYear } = useInventory();
   const t = useT();
   const orderPath = usePath()("/commander");
-  const label = phase !== "soldout" && isWaitlist
-    ? t("Me prévenir de l'ouverture")
-    : isWaitlist
+  const label = isWaitlist
     ? t("Liste d'attente Aïd {year}", { year: waitlistYear })
     : (text ?? t("Réserver mon sacrifice — {price}€", { price: PRICE_AMOUNT }));
   if (variant === "primary") {

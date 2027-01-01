@@ -6,7 +6,6 @@ import {
   getAverageRating,
   getFeaturedReviews,
   getTotalReviews,
-  ratingLabel,
 } from "@/lib/google-reviews";
 import type { GoogleReview } from "@/lib/google-reviews";
 import type { Locale } from "@/lib/i18n";
@@ -32,12 +31,9 @@ function formatReviewMonth(iso: string, locale: Locale): string {
 //
 // Hiérarchie visuelle :
 //   - Header : score moyen XXL + badge Google + nombre d'avis
-//   - 3 avis, les autres repliés
+//   - Grille de 6 avis featured (mosquée, longs, émotionnels)
 //   - 2 CTAs : "Voir tous nos avis Google" (out-link) + "Laisser un avis"
 //     (out-link review form Google)
-
-/** Avis affichés d'emblée ; les autres restent dans la page, repliés. */
-const SHOWN = 3;
 
 function GoogleLogo({ size = 18 }: { size?: number }) {
   // Logo Google officiel multicolore (SVG inline pour pas devoir embarquer
@@ -65,10 +61,22 @@ function GoogleLogo({ size = 18 }: { size?: number }) {
 }
 
 function Avatar({ author }: { author: string }) {
+  // Avatar avec initiale + couleur déterministe basée sur le nom.
+  // Reproduit le style Google par défaut.
   const initial = author.trim().charAt(0).toUpperCase();
+  const colors = [
+    "bg-emerald-100 text-emerald-700",
+    "bg-amber-100 text-amber-700",
+    "bg-rose-100 text-rose-700",
+    "bg-sky-100 text-sky-700",
+    "bg-violet-100 text-violet-700",
+    "bg-orange-100 text-orange-700",
+  ];
+  const hash = author.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const colorClass = colors[hash % colors.length];
   return (
     <div
-      className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 bg-primary/10 text-primary"
+      className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0 ${colorClass}`}
       aria-hidden="true"
     >
       {initial}
@@ -143,7 +151,7 @@ export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
             <div className="flex flex-col items-center md:items-start md:border-e md:border-gray-200 md:pe-10">
               <div className="flex items-end gap-2 mb-1">
                 <span className="text-5xl md:text-6xl font-black text-text-primary leading-none">
-                  {ratingLabel(locale)}
+                  {avg.toFixed(1)}
                 </span>
                 <span className="text-text-muted-light text-lg pb-1">/ 5</span>
               </div>
@@ -172,22 +180,10 @@ export default function GoogleReviews({ locale = "fr" }: { locale?: Locale }) {
 
         {/* Grille des avis featured */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {featured.slice(0, SHOWN).map((r) => (
-            <ReviewCard key={r.author} review={r} locale={locale} />
+          {featured.map((r, i) => (
+            <ReviewCard key={`${r.author}-${i}`} review={r} locale={locale} />
           ))}
         </div>
-        {featured.length > SHOWN && (
-          <details className="group mt-5">
-            <summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center px-4 font-semibold text-primary underline underline-offset-4 group-open:hidden">
-              {t("Lire {n} autres avis", { n: featured.length - SHOWN })}
-            </summary>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-              {featured.slice(SHOWN).map((r) => (
-                <ReviewCard key={r.author} review={r} locale={locale} />
-              ))}
-            </div>
-          </details>
-        )}
 
         {/* CTAs : voir tous + laisser un avis */}
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4">

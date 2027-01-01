@@ -8,7 +8,6 @@ import { orderSchema, type OrderFormValues } from "@/lib/validations";
 import { User, Users, Heart, CreditCard, Check, X, Loader2, Gift } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocale, usePath, useT } from "@/components/providers/LocaleProvider";
-import { aidLabel } from "@/lib/locale-dates";
 import Button from "@/components/ui/Button";
 import { ordinal } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
@@ -939,7 +938,7 @@ export default function OrderForm({
               {t("Redirection en cours...")}
             </motion.div>
           ) : (
-            <Button data-main-action type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
+            <Button id="order-submit" type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
               {(() => {
                 const baseTotal = quantity * PRICE_AMOUNT;
                 const finalTotal =
@@ -954,13 +953,8 @@ export default function OrderForm({
         </AnimatePresence>
         <p className="flex items-center justify-center gap-1.5 text-text-muted-light text-xs mt-3">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          {t("Paiement sécurisé par Stripe")}
+          {t("Paiement 100% sécurisé · Données chiffrées SSL")}
         </p>
-        <ul className="mt-4 space-y-2 rounded-lg bg-bg-secondary p-4 text-sm text-text-primary">
-          <li>{t("Remboursement intégral tant que le sacrifice n'a pas eu lieu.")}</li>
-          <li>{t("Vous recevez par email la vidéo de chaque sacrifice, à son nom.")}</li>
-          <li>{t("Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.", { date: aidLabel(locale, "long") })}</li>
-        </ul>
         <p className="text-text-muted-light text-xs mt-2 text-center leading-relaxed">
           {t("En validant votre commande, vous acceptez nos")}{" "}
           <Link href={path("/cgv")} target="_blank" className="underline hover:text-text-primary">
