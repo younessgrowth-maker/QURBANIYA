@@ -5,13 +5,14 @@ import { Check, Lock, CreditCard } from "lucide-react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
 import { getStockStatus } from "@/lib/stock";
 import { useInventory } from "@/components/providers/InventoryProvider";
 import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 
 const inclusions = [
-  "Mouton sélectionné conforme aux critères islamiques",
+  "Mouton de plus d'un an, conforme aux critères islamiques",
   "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd",
   "Preuve vidéo nominative envoyée par email",
   "Distribution de la viande aux familles dans le besoin",
@@ -62,6 +63,7 @@ export default function Offer() {
                 <div className="text-[72px] md:text-[80px] font-black leading-none text-gradient-gold">
                   {t("{price}€", { price: PRICE_AMOUNT })}
                 </div>
+                <LocalPrice className="text-text-muted text-sm mt-2" />
                 <p className="text-text-muted text-sm mt-2">
                   {t("Par mouton · Tout inclus · TVA incluse")}
                 </p>
@@ -105,7 +107,7 @@ export default function Offer() {
                   {t("Paiement sécurisé")}
                 </span>
                 <span>&middot;</span>
-                <span>{t("Vidéo garantie")}</span>
+                <span>{t("Vidéo reçue ou commande remboursée")}</span>
                 <span>&middot;</span>
                 <span className="flex items-center gap-1 text-gold font-semibold">
                                     {urgency.short}

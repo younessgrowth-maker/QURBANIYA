@@ -14,11 +14,12 @@ import { ordinal } from "@/lib/i18n";
 import type { Translate } from "@/lib/translate";
 import { cn } from "@/lib/utils";
 import { track } from "@/lib/track";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
 import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
 import type { Intention } from "@/types";
-import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { CURRENT_YEAR, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 import {
   REFERRER_CREDIT_EUR,
   REFERRAL_PROGRAM_SEASON,
@@ -896,6 +897,13 @@ export default function OrderForm({
             </span>
           </span>
         </div>
+        <LocalPrice
+          euros={
+            quantity * PRICE_AMOUNT -
+            (referralState.status === "valid" ? referralState.discountEur : 0)
+          }
+          className="mt-2 text-end text-text-muted-light text-xs"
+        />
       </div>
 
       {/* ── Erreur serveur (inventaire plein, aid_closed, etc.) ── */}
@@ -933,6 +941,12 @@ export default function OrderForm({
             </li>
           ))}
         </ul>
+        <div className="mb-5 rounded-card border-2 border-emerald bg-emerald/5 p-4 text-sm leading-snug">
+          <p className="mb-1 text-base font-bold text-emerald">{t("Garantie vidéo")}</p>
+          <p className="text-text-primary">
+            {t("Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.", { days: VIDEO_GUARANTEE_DAYS })}
+          </p>
+        </div>
         <AnimatePresence mode="wait">
           {submitSuccess ? (
             <motion.div

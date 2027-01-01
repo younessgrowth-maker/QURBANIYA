@@ -55,7 +55,7 @@ function CommanderFaqJsonLd() {
         name: "Le sacrifice est-il conforme à la Sounnah ?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Oui. L'animal respecte tous les critères islamiques (âge minimum, bonne santé, sans défauts disqualifiants). L'abattage est effectué par un cheikh diplômé selon le rite islamique, avec invocation au nom du commanditaire.",
+          text: "Oui. L'animal respecte tous les critères islamiques (plus d'un an, bonne santé, sans défauts disqualifiants). L'abattage est effectué par un cheikh diplômé selon le rite islamique, avec invocation au nom du commanditaire.",
         },
       },
       {
@@ -130,7 +130,7 @@ export default function CommanderPage() {
               <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
             </summary>
             <p className="mt-3 text-text-muted leading-relaxed text-sm">
-              Oui. L&apos;animal respecte tous les critères islamiques : âge minimum, bonne santé, sans défauts disqualifiants. L&apos;abattage est effectué par un cheikh diplômé selon le rite islamique, avec invocation au nom du commanditaire (la <em>tasmiyah</em> mentionnant votre nom).
+              Oui. L&apos;animal respecte tous les critères islamiques : plus d&apos;un an, bonne santé, sans défauts disqualifiants. L&apos;abattage est effectué par un cheikh diplômé selon le rite islamique, avec invocation au nom du commanditaire (la <em>tasmiyah</em> mentionnant votre nom).
             </p>
           </details>
 

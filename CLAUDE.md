@@ -34,7 +34,7 @@
 2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente), même après la date d'ouverture. Avec elle, il ouvre seul à la date prévue.
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Blog : les pages à adresse permanente (`/blog/prix-mouton-aid`, `/blog/reserver-mouton-aid` en français seulement) se mettent à jour sur place, sans créer de nouvelle URL. Relever de nouveaux prix sourcés, changer la date de mise à jour et la fourchette de `lib/market-prices.ts`. Pages de dates (`/blog/date-aid-al-adha`, `/blog/tabaski`, `/blog/jour-arafat`) : elles suivent `lib/constants.ts` ; relire les passages propres à l'année, et remplacer « prévu » par « confirmé » quand la date officielle est annoncée. Guides religieux et calendaires (Ramadan, dix premiers jours, jours du sacrifice, prière, étranger, famille, défunt, cheveux et ongles, âge, don ou sacrifice) : dans les cinq langues, `components/blog/guides/more/<langue>.ts` ; cinq d'entre eux ont leur version française dans `app/(fr)/blog/<slug>/page.tsx`. Modifier toutes les langues ensemble. Sources dans `lib/fiqh-sources.ts`, toute affirmation religieuse est vérifiée dans la source citée avant publication, et les divergences entre écoles sont signalées. Chaque année : `RAMADAN_START_ISO` et `EID_FITR_ISO` (`lib/aid-dates.ts`), `RAMADAN_SUNSETS` et `EID_SUNRISES` (`components/blog/guides/shared.ts`), les tableaux de plusieurs années, et la date de mise à jour des cartes dans `lib/blog-fr.ts`. Dans `don-association-sacrifice-aid`, relire aussi les taux et plafonds fiscaux sur la fiche F426 de Service-Public. Les autres versions traduites (en, es, ar, tr) reprennent les mêmes faits dans `components/blog/guides/<langue>.ts` : modifier les deux ensemble. Les textes du menu, du pied de page et des formulaires sont dans `lib/ui-strings.ts`.
-5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer le bloc.
+5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer le bloc. Page Belgique (`app/(fr)/mouton-aid-belgique`) : relire les règles des trois régions et leurs sources, surtout Bruxelles (fin de l'abattage à Anderlecht annoncée pour fin 2028) et la Wallonie (interdiction à domicile annoncée).
 6. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes), puis les rappels J-30, J-10 et J-3 depuis le même écran. L'envoi est bloqué tant que les réservations sont fermées, et chaque rappel hors de sa période (`lib/announcements.ts`).
 
 Tout le reste en est dérivé : libellés de dates, année affichée, emails, WhatsApp, référence de commande, JSON-LD, pages villes, landings traduites.
@@ -53,7 +53,7 @@ app/
   avis/  faq/  unsubscribe/  blog/
   en/ ar/           Parcours complets : (home), (shop) order, confirmation, my-order, my-video, (blog)
   es/ ar/ tr/       Landings et blog traduits, chacun avec son layout racine (langue de <html>)
-  mouton-aid-<ville>/   18 pages villes (SEO local)
+  mouton-aid-<ville>/   18 pages villes (SEO local), plus /mouton-aid-belgique
   api/
     orders/            Création de commande + session Stripe, by-session, video, resend-confirmation
     stripe/webhook/    Paiement confirmé ou expiré (idempotent, rejoué par Stripe en cas d'échec)
@@ -130,10 +130,12 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Suivi** : « Sacrifice effectué » n'est jamais déduit de la date ni du paiement : il faut la vidéo de chaque mouton (`lib/order-status.ts`).
 - **Cadeau** : le nom de l'acheteur n'est jamais proposé comme nom à prononcer ; le client l'indique lui-même.
 - **Urgence** : rouge, triangle et mentions de rareté seulement quand `lib/stock.ts` les justifie, réservations ouvertes.
+- **Monnaie** : le prix de référence est en euros, partout (base, webhook, remboursements). Hors zone euro, `components/ui/LocalPrice.tsx` affiche un équivalent indicatif selon le pays (`lib/local-currency.ts`, taux BCE puis jeu de données libre) et Stripe propose de payer dans la monnaie locale (`adaptive_pricing`), frais de change à la charge du client. N'ajouter un pays à la liste qu'après l'avoir vu sur une page de paiement de test.
 - **Bulle WhatsApp** : sur mobile, elle s'efface devant tout bouton marqué `data-main-action` (`lib/use-submit-in-view.ts`). Marquer ainsi chaque nouveau bouton d'envoi.
 - **Accueil** : le propriétaire tient au design actuel (essai d'un autre premier écran retiré, #228 et #230). Ne pas le refondre sans lui montrer d'abord l'avant et l'après.
 - **Choix du propriétaire** : à la fin de chaque lot visible, lui montrer plusieurs versions en images. Il choisit, et rien n'est mis en ligne avant.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
+- **Garantie vidéo** : sans vidéo `VIDEO_GUARANTEE_DAYS` jours après l'Aïd, remboursement intégral, mouton par mouton (FAQ fr/en/ar, formulaire, CGV article 7). C'est un engagement : vérifier dans `/admin` les vidéos manquantes avant cette date.
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).

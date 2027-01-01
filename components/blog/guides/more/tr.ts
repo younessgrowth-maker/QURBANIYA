@@ -746,7 +746,7 @@ export function guides(): Guide[] {
               ],
             },
             "Bu sorular çiftlik, kasap ve vekâletle kurban hizmetleri için geçerlidir; bizim hizmetimiz de buna dahildir.",
-            "Qurbaniya'da koyunlar en az bir yaşındadır. Böylece dört mezhebin yaş şartını da karşılarlar. Başka bir sorunuz varsa sipariş vermeden önce bize yazın.",
+            "Qurbaniya'da koyunlar bir yaşından büyüktür. Böylece dört mezhebin yaş şartını da karşılarlar. Başka bir sorunuz varsa sipariş vermeden önce bize yazın.",
           ],
         },
         {

@@ -746,7 +746,7 @@ export function guides(): Guide[] {
               ],
             },
             "Estas preguntas valen para una granja, una carnicería o un servicio de sacrificio delegado, incluido el nuestro.",
-            "En Qurbaniya, los corderos tienen un año o más. Cumplen así la condición de edad de las cuatro escuelas. Para cualquier otra pregunta, escríbanos antes de hacer el pedido.",
+            "En Qurbaniya, los corderos tienen más de un año. Cumplen así la condición de edad de las cuatro escuelas. Para cualquier otra pregunta, escríbanos antes de hacer el pedido.",
           ],
         },
         {

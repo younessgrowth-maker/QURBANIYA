@@ -13,6 +13,7 @@ export const AR: Record<MessageKey, string> = {
   "Aïd al-Adha {year}": "عيد الأضحى {year}",
   "Paiement sécurisé": "دفع آمن",
   "Vidéo garantie": "فيديو مضمون",
+  "Vidéo reçue ou commande remboursée": "يصلك الفيديو أو نعيد إليك المبلغ",
   "Liste d'attente": "قائمة الانتظار",
   "Liste d'attente {year}": "قائمة انتظار {year}",
   "Liste d'attente Aïd {year}": "قائمة انتظار عيد {year}",
@@ -146,7 +147,7 @@ export const AR: Record<MessageKey, string> = {
   "Laisser un avis": "اكتب تقييمًا",
 
   // ─── Accueil : offre ─────────────────────────────────────────────────
-  "Mouton sélectionné conforme aux critères islamiques": "خروف تتوفر فيه شروط الأضحية",
+  "Mouton de plus d'un an, conforme aux critères islamiques": "خروف تجاوز عمره السنة وتتوفر فيه شروط الأضحية",
   "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd": "يذبحه شيخنا في أيام العيد",
   "Preuve vidéo nominative envoyée par email": "فيديو باسمك يصلك عبر البريد الإلكتروني",
   "Distribution de la viande aux familles dans le besoin": "توزيع اللحم على العائلات المحتاجة",
@@ -355,7 +356,7 @@ export const AR: Record<MessageKey, string> = {
   "Paiement": "الدفع",
   "Carte bancaire": "بطاقة بنكية",
   "Visa, Mastercard, Apple Pay ou Google Pay, via Stripe":
-    "فيزا أو ماستركارد أو Apple Pay أو Google Pay عبر Stripe. الدفع باليورو. صفحة الدفع غير متوفرة بالعربية.",
+    "فيزا أو ماستركارد أو Apple Pay أو Google Pay عبر Stripe. الدفع باليورو، أو بعملتك حيثما توفّر ذلك. صفحة الدفع غير متوفرة بالعربية.",
   "Total · {n} moutons à {price}€": "المجموع · عدد الخراف: {n}، سعر الواحد {price}\u00a0€",
   "Total": "المجموع",
   "avoir de {price}€": "رصيد {price}\u00a0€",
@@ -559,6 +560,9 @@ export const AR: Record<MessageKey, string> = {
   "Pour mon proche": "عن قريبي",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "الفيديو غير متوفر بعد. راسلنا وسنتحقق من حجزك.",
   "Paiement sécurisé par Stripe": "دفع آمن عبر Stripe",
+  "Garantie vidéo": "ضمان الفيديو",
+  "Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.":
+    "إذا لم يتوفر الفيديو بعد العيد بـ {days} يومًا، نعيد إليك المبلغ كاملًا.",
   "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "استرداد كامل للمبلغ ما دامت الأضحية لم تُذبح.",
   "Me prévenir de l'ouverture": "أعلموني عند فتح الحجز",
   "Me prévenir": "أعلموني",

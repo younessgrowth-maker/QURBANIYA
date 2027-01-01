@@ -121,7 +121,7 @@ export default function AgeMoutonPage() {
           Ces questions valent pour une ferme, une boucherie ou un service de sacrifice délégué, le nôtre compris.
         </p>
         <p className={guideP}>
-          Chez Qurbaniya, les moutons ont un an ou plus. Ils remplissent donc la condition d&apos;âge des quatre écoles. Pour toute autre question, <Link href="/faq" className={link}>écrivez-nous</Link> avant de commander.
+          Chez Qurbaniya, les moutons ont plus d&apos;un an. Ils remplissent donc la condition d&apos;âge des quatre écoles. Pour toute autre question, <Link href="/faq" className={link}>écrivez-nous</Link> avant de commander.
         </p>
       </section>
 

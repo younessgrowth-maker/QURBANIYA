@@ -7,6 +7,7 @@ import { Lock, ArrowDown, Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { PRICE_AMOUNT } from "@/lib/constants";
 import { aidMonthYear } from "@/lib/locale-dates";
 import { useInventory } from "@/components/providers/InventoryProvider";
@@ -144,8 +145,9 @@ export default function Hero() {
               </span>
               <span className="flex items-center gap-1.5 text-white/85">
                 <Lock size={13} />
-                {t("Vidéo garantie")}
+                {t("Vidéo reçue ou commande remboursée")}
               </span>
+              <LocalPrice className="order-first w-full text-white/85" />
               <span className="flex items-center gap-2 text-gold-light font-semibold font-inter">
                 {urgency.short}
               </span>
