@@ -925,7 +925,6 @@ export default function OrderForm({
           {[
             t("Remboursement intégral tant que le sacrifice n'a pas eu lieu."),
             t("Vidéo de chaque sacrifice par email, à son nom."),
-            t("Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.", { days: VIDEO_GUARANTEE_DAYS }),
             t("Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.", { date: aidLabel(locale, "long") }),
           ].map((line) => (
             <li key={line} className="flex items-start gap-2.5">
@@ -934,6 +933,12 @@ export default function OrderForm({
             </li>
           ))}
         </ul>
+        <div className="mb-5 rounded-card border-2 border-emerald bg-emerald/5 p-4 text-sm leading-snug">
+          <p className="mb-1 text-base font-bold text-emerald">{t("Garantie vidéo")}</p>
+          <p className="text-text-primary">
+            {t("Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.", { days: VIDEO_GUARANTEE_DAYS })}
+          </p>
+        </div>
         <AnimatePresence mode="wait">
           {submitSuccess ? (
             <motion.div

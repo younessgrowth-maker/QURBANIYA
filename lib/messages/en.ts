@@ -573,6 +573,7 @@ export const EN = {
   "Pour mon proche": "For my loved one",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "Your video is not available yet. Message us and we will check your order.",
   "Paiement sécurisé par Stripe": "Secure payment with Stripe",
+  "Garantie vidéo": "Video guarantee",
   "Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.":
     "No video {days} days after Eid? We refund you in full.",
   "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "Full refund as long as the sacrifice has not taken place.",

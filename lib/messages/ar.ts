@@ -560,6 +560,7 @@ export const AR: Record<MessageKey, string> = {
   "Pour mon proche": "عن قريبي",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "الفيديو غير متوفر بعد. راسلنا وسنتحقق من حجزك.",
   "Paiement sécurisé par Stripe": "دفع آمن عبر Stripe",
+  "Garantie vidéo": "ضمان الفيديو",
   "Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.":
     "إذا لم يتوفر الفيديو بعد العيد بـ {days} يومًا، نعيد إليك المبلغ كاملًا.",
   "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "استرداد كامل للمبلغ ما دامت الأضحية لم تُذبح.",
