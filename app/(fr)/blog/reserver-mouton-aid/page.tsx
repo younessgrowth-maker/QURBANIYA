@@ -27,7 +27,7 @@ import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
 const guide: GuideMeta = {
   slug: "reserver-mouton-aid",
   title: `Réserver un mouton pour l'Aïd ${AID_YEAR} : où et quand`,
-  description: `Réserver son mouton pour l'Aïd ${AID_YEAR} : ferme, abattoir, boucherie ou sacrifice délégué à Madagascar (${PRICE_AMOUNT} €). Ce qu'il faut vérifier avant de payer.`,
+  description: `Réserver ou commander son mouton pour l'Aïd ${AID_YEAR} : ferme, abattoir, boucherie ou sacrifice délégué à Madagascar (${PRICE_AMOUNT} €). Ce qu'il faut vérifier avant de payer.`,
   breadcrumb: "Réserver son mouton",
   publishedIso: "2027-01-01",
   updatedIso: "2027-01-01",
@@ -76,7 +76,7 @@ export default function ReserverMoutonAidPage() {
       action={<BookingLink className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />}
       faq={FAQ}
       related={[
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France : relevés et prix au kilo" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
         { href: "/blog/sacrifice-aid-en-ligne-comment-ca-marche", label: "Sacrifice en ligne : comment ça marche ?" },
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR}` },
         { href: "/impact", label: "Où va la viande de votre sacrifice" },
@@ -125,7 +125,7 @@ export default function ReserverMoutonAidPage() {
       </section>
 
       <section>
-        <h2 id="deleguer" className={guideH2}>Réserver un sacrifice délégué avec Qurbaniya</h2>
+        <h2 id="deleguer" className={guideH2}>Commander un sacrifice délégué en ligne avec Qurbaniya</h2>
         <ul className={guideList}>
           <li>Vous choisissez de 1 à {MAX_QUANTITY_PER_ORDER} moutons et indiquez un nom pour chaque sacrifice.</li>
           <li>Vous réglez {PRICE_AMOUNT} € par mouton, par carte bancaire. Tout est compris.</li>

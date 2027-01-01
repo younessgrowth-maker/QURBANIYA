@@ -242,7 +242,7 @@ export function guides(): Guide[] {
         },
       ],
       faq: [
-        { q: `What will a sheep cost for Eid ${AID_YEAR}?`, a: `We have found no prices published in France for Eid ${AID_YEAR} so far. The only guide is the abattoir price: €9.80 per kilo in November 2026, 7% more than a year earlier.` },
+        { q: `What will a sheep cost for Eid ${AID_YEAR}?`, a: `The first two sellers we found in January 2027 advertise €280 to €420 per animal, sometimes with slaughter on top. Another guide is the abattoir price: €9.80 per kilo in November 2026, 7% more than a year earlier.` },
         { q: "Why does a delegated sacrifice cost less?", a: `The animal is raised and sacrificed in Madagascar, and the meat is given out there. The price of €${PRICE_AMOUNT} covers the sheep, the sacrifice, the video and the distribution.` },
         { q: "Can I sacrifice at home in France?", a: "No. You must use an approved abattoir." },
       ],

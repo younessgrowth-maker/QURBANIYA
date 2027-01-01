@@ -60,7 +60,7 @@ export default function AgeMoutonPage() {
       action={<BookingLink className="inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter" />}
       faq={FAQ}
       related={[
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
         { href: "/blog/reserver-mouton-aid", label: `Réserver son mouton pour l'Aïd ${AID_YEAR}` },
         { href: "/blog/sacrifice-aid-etranger", label: "Faire son sacrifice à l'étranger : est-ce permis ?" },
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR}` },

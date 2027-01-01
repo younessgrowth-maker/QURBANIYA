@@ -257,7 +257,7 @@ export function guides(): Guide[] {
         },
       ],
       faq: [
-        { q: `¿Cuánto costará un cordero para el Eid ${AID_YEAR}?`, a: `Por ahora no hemos encontrado precios publicados en Francia para el Eid ${AID_YEAR}. La única referencia es el precio en matadero: 9,80 € por kilo en noviembre de 2026, un 7 % más que un año antes.` },
+        { q: `¿Cuánto costará un cordero para el Eid ${AID_YEAR}?`, a: `Los dos primeros vendedores que encontramos en enero de 2027 anuncian entre 280 y 420 € por animal, a veces con el sacrificio aparte. Otra referencia es el precio en matadero: 9,80 € por kilo en noviembre de 2026, un 7 % más que un año antes.` },
         { q: "¿Por qué cuesta menos un sacrificio delegado?", a: `El animal se cría y se sacrifica en Madagascar, y la carne se reparte allí. Los ${PRICE_AMOUNT} € incluyen el cordero, el sacrificio, el vídeo y el reparto.` },
         { q: "¿Puedo sacrificar en casa en Francia?", a: "No. Hay que acudir a un matadero autorizado." },
       ],

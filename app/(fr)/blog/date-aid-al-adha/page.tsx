@@ -78,7 +78,7 @@ export default function DateAidPage() {
         { href: "/blog/premiers-jours-dhoul-hijja", label: `Les dix premiers jours de Dhoul Hijja ${AID_YEAR}` },
         { href: "/blog/date-ramadan", label: `Ramadan ${AID_YEAR} : dates de début et de l'Aïd el-Fitr` },
         { href: "/blog/tabaski", label: `Tabaski ${AID_YEAR} : la date en France et en Afrique de l'Ouest` },
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
         { href: "/blog/sacrifice-aid-en-ligne-comment-ca-marche", label: "Sacrifice en ligne : comment ça marche ?" },
       ]}
     >
