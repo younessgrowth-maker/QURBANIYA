@@ -108,6 +108,7 @@ npm run dev:test              # site sur http://localhost:3100, base « Qurbaniy
 npm run stripe:test-forward   # dans un second terminal : relaie les événements Stripe de test vers le webhook local
 ```
 
+- **Session cloud** : `npm run test:cloud` crée une base locale à partir de `supabase/migrations` et écrit `.env.test.local`, sans clé Supabase ; puis `npm run dev:test`. La clé Stripe de test s'enregistre comme « network secret » sur `api.stripe.com`, jamais dans un fichier. Les emails de connexion arrivent sur `http://127.0.0.1:54324`. Limite : les vidéos ne se lisent pas dans la page, la CSP n'autorise que le stockage de production.
 - Les valeurs sont dans `.env.test.local` (ignoré par git, modèle : `.env.test.example`).
 - `scripts/dev-test.sh` refuse de démarrer si la base est celle de production ou si la clé Stripe n'est pas une clé de test, et empêche `.env.local` de fournir la moindre valeur.
 - Le projet Supabase de test (`nirhoyjqjmrtdqenqlcp`) doit recevoir chaque nouvelle migration en même temps que la production. Sur l'offre gratuite, il se met en pause après une semaine sans activité : le réactiver depuis le dashboard.
