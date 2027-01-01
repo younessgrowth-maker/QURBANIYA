@@ -4,13 +4,14 @@
 //   1) Places API limite à 5 avis affichés (vs. tous ici)
 //   2) Pas besoin d'API key ni quota
 //   3) Texte indexable par Google = bonus SEO
-//   4) On peut mettre en avant les "trophées" (Cheikh Massy, Sonia, etc.)
+//   4) On peut mettre en avant les avis les plus parlants
 //   5) Pas de risque de breaking API
 //
 // Mise à jour manuelle quand un nouvel avis arrive sur GBP (= 30 sec via PR).
 //
 // Source URL : https://g.page/r/CQT3MFQZ9CcfEBM/review
-// Note moyenne actuelle : 5.0 / 5 sur 33 avis (au 6 juin 2026).
+// Avis de clients uniquement : ne pas reprendre ceux de l'équipe ou de ses proches.
+// Le total affiché est donc celui de cette liste (31), pas celui de la fiche Google.
 
 export interface GoogleReview {
   author: string;
@@ -29,6 +30,8 @@ export interface GoogleReview {
    * les badges d'autorité (Mosquée, Local Guide).
    */
   featured?: boolean;
+  /** Cité dans le bloc de preuve des pages villes et blog : avis de client, court, qui parle de la vidéo. */
+  proof?: boolean;
 }
 
 /** Fiche Google, pour lire les avis (GOOGLE_REVIEWS_URL ouvre la rédaction d'un avis). */
@@ -51,6 +54,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     relativeDate: "il y a 3 jours",
     postedAt: "2026-06-03T14:40:00Z",
     featured: true,
+    proof: true,
   },
   {
     author: "Juba kabir",
@@ -196,6 +200,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     relativeDate: "il y a une semaine",
     postedAt: "2026-05-28T16:00:00Z",
     featured: true,
+    proof: true,
   },
   {
     author: "Sayed",
@@ -265,29 +270,11 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     postedAt: "2026-05-27T12:00:00Z",
   },
   {
-    author: "Chamouini CHAMSOUDDIN",
-    authorMeta: "Mosquée de Massy",
-    rating: 5,
-    text: "Votre sacrifice avec toute confiance en respectant les rites islamiques. 5 ans d'expérience. Masha Allah.",
-    relativeDate: "il y a 4 semaines",
-    postedAt: "2026-05-09T00:00:00Z",
-    featured: true,
-  },
-  {
     author: "FID FAR",
     authorMeta: "1 avis",
     rating: 5,
     text: "L'Aïd de l'année 2025, c'était ma première expérience avec Qurbaniya. Ça s'est bien passé : j'ai reçu la vidéo la matinée du jour de la fête. Mon nom et prénom ont été bien prononcés lors de l'égorgement du mouton.",
     relativeDate: "il y a 4 semaines",
-    postedAt: "2026-05-09T00:00:00Z",
-    featured: true,
-  },
-  {
-    author: "Youssef M.",
-    authorMeta: "5 avis · 1 photo",
-    rating: 5,
-    text: "J'ai sollicité ce service l'an dernier et rien à dire : c'est efficace, sérieux et rassurant. J'ai reçu ma preuve dans un délai irréprochable, ce qui m'a vraiment mis en confiance. Je recommande Qurbaniya à ceux qui souhaitent déléguer leur sacrifice de l'Aïd simplement et sereinement.",
-    relativeDate: "il y a un mois",
     postedAt: "2026-05-09T00:00:00Z",
     featured: true,
   },
@@ -319,4 +306,9 @@ export function getFeaturedReviews(): GoogleReview[] {
 
 export function getReviewsWithText(): GoogleReview[] {
   return GOOGLE_REVIEWS.filter((r) => r.text.trim() !== "");
+}
+
+/** Avis cités dans le bloc de preuve (components/sections/ProofBlock.tsx). */
+export function getProofReviews(): GoogleReview[] {
+  return GOOGLE_REVIEWS.filter((r) => r.proof);
 }
