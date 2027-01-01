@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Building2, ExternalLink, MessageCircle, RotateCcw, Star, Tag, Video } from "lucide-react";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
-import { PRICE_AMOUNT, whatsappUrl } from "@/lib/constants";
+import { PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS, whatsappUrl } from "@/lib/constants";
 import { GOOGLE_PROFILE_URL, getAverageRating, getTotalReviews } from "@/lib/google-reviews";
 import { LEGAL } from "@/lib/legal";
 
@@ -41,7 +41,7 @@ const STEPS = [
   {
     icon: RotateCcw,
     title: "Un remboursement possible",
-    text: "Tant que le sacrifice n'a pas eu lieu, vous pouvez annuler et être remboursé(e) intégralement.",
+    text: `Tant que le sacrifice n'a pas eu lieu, vous pouvez annuler et être remboursé(e) intégralement. Vous l'êtes aussi si votre vidéo manque toujours ${VIDEO_GUARANTEE_DAYS} jours après l'Aïd.`,
   },
 ];
 

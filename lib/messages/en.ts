@@ -11,6 +11,7 @@ export const EN = {
   "Aïd al-Adha {year}": "Eid al-Adha {year}",
   "Paiement sécurisé": "Secure payment",
   "Vidéo garantie": "Video guaranteed",
+  "Vidéo reçue ou commande remboursée": "Video received or your money back",
   "Liste d'attente": "Waiting list",
   "Liste d'attente {year}": "{year} waiting list",
   "Liste d'attente Aïd {year}": "Eid {year} waiting list",
@@ -572,6 +573,9 @@ export const EN = {
   "Pour mon proche": "For my loved one",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "Your video is not available yet. Message us and we will check your order.",
   "Paiement sécurisé par Stripe": "Secure payment with Stripe",
+  "Garantie vidéo": "Video guarantee",
+  "Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.":
+    "No video {days} days after Eid? We refund you in full.",
   "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "Full refund as long as the sacrifice has not taken place.",
   "Me prévenir de l'ouverture": "Notify me when orders open",
   "Me prévenir": "Notify me",

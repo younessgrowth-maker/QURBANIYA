@@ -1,12 +1,14 @@
 import {
   AID_DATE_FULL,
   AID_YEAR,
+  aidDateFr,
   BOOKING_START_LABEL,
   MAX_QUANTITY_PER_ORDER,
   NEXT_AID_YEAR,
   ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
   TASHRIQ_DAYS_LABEL,
+  VIDEO_GUARANTEE_DAYS,
 } from "@/lib/constants";
 
 // Source unique de la FAQ : affichage (sections/FAQ) et données structurées
@@ -26,6 +28,10 @@ export const FAQS: Faq[] = [
   {
     q: "Comment reçois-je la preuve vidéo ?",
     a: "Vous recevez votre vidéo nominative par email une fois le sacrifice accompli, et sur WhatsApp quand c'est possible — nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone et les imprévus sur place. La vidéo montre le sacrifice de votre mouton spécifiquement. Vérifiez bien votre adresse email lors de la commande, et pensez à regarder dans vos courriers indésirables. Vous pouvez aussi retrouver votre vidéo sur la page « Ma vidéo ».",
+  },
+  {
+    q: "Et si je ne reçois pas ma vidéo ?",
+    a: `Nous vous remboursons intégralement. Si votre vidéo n'est toujours pas disponible le ${aidDateFr(VIDEO_GUARANTEE_DAYS)}, soit ${VIDEO_GUARANTEE_DAYS} jours après l'Aïd, écrivez-nous à support@qurbaniya.fr. Pour une commande de plusieurs moutons, nous remboursons chaque mouton dont la vidéo manque. Pensez d'abord à regarder vos courriers indésirables et la page « Ma vidéo ».`,
   },
   {
     q: "Puis-je commander pour quelqu'un d'autre ?",
