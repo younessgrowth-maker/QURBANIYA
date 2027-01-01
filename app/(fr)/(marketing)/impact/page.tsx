@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { CURRENT_YEAR, FAMILIES_PER_SHEEP } from "@/lib/constants";
 import { og } from "@/lib/og";
@@ -23,31 +22,12 @@ const STORAGE =
 const BASE = `${STORAGE}/2026`;
 const BASE_2025 = `${STORAGE}/2025`;
 
-/** Seulement ce que le site affirme déjà ailleurs (FAQ, guides) ou que les images montrent. */
-const FACTS: { q: string; a: ReactNode }[] = [
-  {
-    q: "Qui reçoit la viande\u00a0?",
-    a: `Des familles de villages reculés de Madagascar : environ ${FAMILIES_PER_SHEEP} familles par mouton. Toute la viande est donnée sur place, vous n'en recevez pas.`,
-  },
-  {
-    q: "Quand a lieu le sacrifice\u00a0?",
-    a: "Après la prière de l'Aïd à Madagascar, et au plus tard dans les trois jours qui suivent. De fin mars à fin octobre, il est une heure de plus là-bas qu'en France.",
-  },
-  {
-    q: "Pourquoi le mouton a-t-il le poil court\u00a0?",
-    a: "Le mouton local est une race tropicale, sans épaisse toison de laine. C'est bien un mouton : sa queue pend et il n'a pas de barbiche.",
-  },
-  {
-    q: "Peut-on sacrifier dans un autre pays\u00a0?",
-    a: (
-      <>
-        Les savants ne sont pas tous du même avis.{" "}
-        <Link href="/blog/sacrifice-aid-etranger" className="text-gold underline underline-offset-2">
-          Lire ce que disent les quatre écoles
-        </Link>
-      </>
-    ),
-  },
+/** Seulement ce que le site affirme déjà ailleurs (FAQ, guides). */
+const STEPS: [string, string][] = [
+  ["Vous donnez un nom", "Le vôtre ou celui d'un proche."],
+  ["Le mouton est sacrifié à Madagascar", "Après la prière de l'Aïd, par notre cheikh. Le nom est prononcé."],
+  ["La viande est donnée au village", `Environ ${FAMILIES_PER_SHEEP} familles par mouton. Vous n'en recevez pas.`],
+  ["Vous recevez la vidéo", "Par email, au nom choisi."],
 ];
 
 const PHOTOS = [
@@ -166,20 +146,33 @@ export default async function ImpactPage() {
         </div>
       </section>
 
-      {/* Questions fréquentes sur le sacrifice à Madagascar */}
+      {/* Étapes, de la commande à la vidéo */}
       <section className="pb-16">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-xl mx-auto px-4">
           <h2 className="text-2xl md:text-3xl font-black uppercase text-text-primary text-center mb-8">
-            Le sacrifice à Madagascar, en clair
+            De votre commande au village
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {FACTS.map(({ q, a }) => (
-              <div key={q} className="bg-white rounded-card p-6 shadow-soft border border-gray-100/80">
-                <h3 className="font-bold text-text-primary mb-2">{q}</h3>
-                <p className="text-text-muted leading-relaxed">{a}</p>
-              </div>
+          <ol>
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="relative flex gap-4 pb-6 last:pb-0">
+                {i < STEPS.length - 1 && (
+                  <span aria-hidden="true" className="absolute bottom-0 start-4 top-[34px] w-0.5 bg-gold/30" />
+                )}
+                <span aria-hidden="true" className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-primary font-bold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="!font-inter font-bold text-text-primary">{title}</h3>
+                  <p className="mt-0.5 text-text-muted leading-relaxed">{text}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
+          <p className="mt-8 text-center text-text-muted">
+            <Link href="/blog/sacrifice-aid-etranger" className="text-gold underline underline-offset-2">
+              Sacrifier dans un autre pays&nbsp;: ce que disent les quatre écoles
+            </Link>
+          </p>
         </div>
       </section>
 

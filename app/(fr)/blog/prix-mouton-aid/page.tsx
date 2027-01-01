@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import MeatChoice from "@/components/blog/MeatChoice";
 import DelegationComparison from "@/components/blog/DelegationComparison";
 import ProofBlock from "@/components/sections/ProofBlock";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
@@ -270,6 +271,8 @@ export default function PrixMoutonAidPage() {
               </li>
             </ul>
           </section>
+
+          <MeatChoice source="prix" />
 
           <section>
             <h2 id="poids" className={h2}>Prix d&apos;un mouton entier selon son poids</h2>

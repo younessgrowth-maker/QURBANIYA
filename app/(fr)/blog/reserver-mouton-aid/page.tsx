@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import MeatChoice from "@/components/blog/MeatChoice";
 import DelegationComparison from "@/components/blog/DelegationComparison";
 import GuidePage, {
   SourceLink,
@@ -85,6 +86,8 @@ export default function ReserverMoutonAidPage() {
         <h2 id="choisir" className={guideH2}>Mouton en France ou sacrifice délégué ?</h2>
         <DelegationComparison />
       </section>
+
+      <MeatChoice source="reserver" />
 
       <section>
         <h2 id="france" className={guideH2}>Réserver un mouton en France</h2>

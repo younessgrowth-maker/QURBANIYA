@@ -1,4 +1,5 @@
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import MeatChoice from "@/components/blog/MeatChoice";
 import GuidePage, {
   guideH2,
   guideList,
@@ -72,6 +73,8 @@ export default function SacrificeEnLignePage() {
           <li><strong className="text-text-primary">Vous recevez votre vidéo</strong> par email, et sur WhatsApp quand c&apos;est possible. Nous visons le jour de l&apos;Aïd, et au plus tard les trois jours qui suivent.</li>
         </ul>
       </section>
+
+      <MeatChoice source="en_ligne" />
 
       <section>
         <h2 id="valable" className={guideH2}>Est-il valable de déléguer son sacrifice ?</h2>

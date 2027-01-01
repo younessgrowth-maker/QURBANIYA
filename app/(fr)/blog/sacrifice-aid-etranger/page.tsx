@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
+import MeatChoice from "@/components/blog/MeatChoice";
 import GuidePage, {
   GuideTable,
   SourceLink,
@@ -130,6 +131,8 @@ export default function SacrificeEtrangerPage() {
           Oui, selon la majorité des savants. Manger de son sacrifice n&apos;est pas obligatoire : on peut tout donner en aumône (<SourceLink href={S.toutDonner.url}>{S.toutDonner.label}</SourceLink>). D&apos;autres savants estiment qu&apos;il faut en manger une part (<SourceLink href={S.contreEtranger.url}>{S.contreEtranger.label}</SourceLink>).
         </p>
       </section>
+
+      <MeatChoice source="etranger" />
 
       <section>
         <h2 id="questions" className={guideH2}>Les questions à poser avant de déléguer</h2>
