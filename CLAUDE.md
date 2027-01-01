@@ -130,6 +130,9 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Suivi** : « Sacrifice effectué » n'est jamais déduit de la date ni du paiement : il faut la vidéo de chaque mouton (`lib/order-status.ts`).
 - **Cadeau** : le nom de l'acheteur n'est jamais proposé comme nom à prononcer ; le client l'indique lui-même.
 - **Urgence** : rouge, triangle et mentions de rareté seulement quand `lib/stock.ts` les justifie, réservations ouvertes.
+- **Bulle WhatsApp** : sur mobile, elle s'efface devant tout bouton marqué `data-main-action` (`lib/use-submit-in-view.ts`). Marquer ainsi chaque nouveau bouton d'envoi.
+- **Accueil** : le propriétaire tient au design actuel (essai d'un autre premier écran retiré, #228 et #230). Ne pas le refondre sans lui montrer d'abord l'avant et l'après.
+- **Choix du propriétaire** : à la fin de chaque lot visible, lui montrer plusieurs versions en images. Il choisit, et rien n'est mis en ligne avant.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.

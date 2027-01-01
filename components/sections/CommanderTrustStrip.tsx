@@ -1,46 +1,14 @@
 import { Star, Quote } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
-import { createServiceRoleClient } from "@/lib/supabase/server";
+import { getFeaturedReviews } from "@/lib/google-reviews";
+import { monthYearLabel } from "@/lib/locale-dates";
 
-// Bandeau "Ils nous ont fait confiance" à afficher juste au-dessus du tunnel
-// /commander, en complément de l'OrderForm. Objectif : booster la conversion
-// du trafic chaud arrivant à J-3/J-2 par preuve sociale immédiate.
-//
-// Affichage : 3 avis vérifiés (status='approved') les plus récents, format
-// horizontal compact (1 colonne mobile, 3 colonnes desktop). Pas de section
-// title — c'est un "trust strip", pas une section dédiée.
-//
-// Render null si moins de 3 avis approuvés (on évite le visuel cassé "1 seul
-// avis perdu").
-
-type Review = {
-  id: string;
-  prenom: string;
-  ville: string | null;
-  rating: number;
-  text: string;
-  year: number | null;
-};
+// Trois avis Google publics, sur la page de commande et d'inscription. Ils
+// viennent de lib/google-reviews : la page ne dépend pas de la base pour eux.
 
 const TRUST_STRIP_COUNT = 3;
 const TEXT_MAX_CHARS = 160; // Évite que des avis très longs cassent le layout
-
-async function fetchTopReviews(): Promise<Review[]> {
-  const supabase = createServiceRoleClient();
-  const { data, error } = await supabase
-    .from("reviews")
-    .select("id, prenom, ville, rating, text, year")
-    .eq("status", "approved")
-    .gte("rating", 4) // n'affiche que les meilleurs sur le tunnel — pas de 3⭐
-    .order("approved_at", { ascending: false })
-    .limit(TRUST_STRIP_COUNT);
-  if (error) {
-    console.error("CommanderTrustStrip: fetch reviews failed", error);
-    return [];
-  }
-  return (data as Review[]) ?? [];
-}
 
 function StarRow({ rating, label }: { rating: number; label: string }) {
   return (
@@ -64,9 +32,9 @@ function truncate(text: string, max: number) {
   return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced) + "…";
 }
 
-export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: Locale }) {
+export default function CommanderTrustStrip({ locale = "fr" }: { locale?: Locale }) {
   const t = getT(locale);
-  const reviews = await fetchTopReviews();
+  const reviews = getFeaturedReviews().slice(0, TRUST_STRIP_COUNT);
   if (reviews.length < TRUST_STRIP_COUNT) return null;
 
   return (
@@ -79,10 +47,10 @@ export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: 
       </p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
         {reviews.map((r) => {
-          const meta = [r.ville, r.year ? t("Aïd {year}", { year: r.year }) : null].filter(Boolean).join(" · ");
+          const meta = `${t("Avis Google")} · ${monthYearLabel(locale, new Date(r.postedAt))}`;
           return (
             <div
-              key={r.id}
+              key={r.author}
               className="bg-white rounded-lg border border-gray-100 p-4 flex flex-col"
             >
               <div className="flex items-center justify-between mb-2">
@@ -96,10 +64,8 @@ export default async function CommanderTrustStrip({ locale = "fr" }: { locale?: 
                 &ldquo;{truncate(r.text, TEXT_MAX_CHARS)}&rdquo;
               </p>
               <div className="border-t border-gray-100 mt-3 pt-2 text-xs">
-                <span className="text-text-primary font-semibold">{r.prenom}</span>
-                {meta && (
-                  <span className="text-text-muted-light"> · {meta}</span>
-                )}
+                <span className="text-text-primary font-semibold">{r.author}</span>
+                <span className="text-text-muted-light"> · {meta}</span>
               </div>
             </div>
           );

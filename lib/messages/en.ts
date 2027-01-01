@@ -239,8 +239,6 @@ export const EN = {
     "All places are taken. One may become free: join the waiting list below.",
   "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
     "Eid is expected on <b>{date}</b>. Video with your name by email, meat given to families in need. <b>€{price} all included.</b>",
-  "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>":
-    "Orders open on {date}. <b>€{price} all included.</b>",
   "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>":
     "Orders open soon. <b>€{price} all included.</b>",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'édition {next} ouvriront en début d'année prochaine.":
@@ -266,11 +264,8 @@ export const EN = {
   "Salam, je suis sur la liste d'attente Aïd {year}, prévenez-moi en priorité si une place se libère 🙏":
     "Salam, I am on the Eid {year} waiting list. Please let me know first if a place becomes free 🙏",
   "Me prévenir sur WhatsApp": "Tell me on WhatsApp",
-  "Soyez prévenu(e) de l’ouverture Aïd {year}": "Hear when Eid {year} orders open",
   "Les réservations Aïd {year} sont closes": "Orders for Eid {year} are closed",
   "Réservations complètes pour l’Aïd {year}": "Sold out for Eid {year}",
-  "Laissez-nous votre email : nous vous écrivons <b>dès l'ouverture</b>, avant l'annonce aux clients des éditions précédentes. L'inscription est gratuite et ne vous engage à rien.":
-    "Leave us your email and we will write to you <b>as soon as orders open</b>, before we tell customers from past editions. It is free and you are not committing to anything.",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'<b>édition {next}</b> ouvriront en début d'année prochaine. Inscrivez-vous ci-dessous pour être prévenu(e) en priorité dès l'ouverture.":
     "Eid al-Adha {year} is over. Orders for <b>{next}</b> will open early next year. Sign up below to be among the first to know.",
   "Tous les moutons disponibles ont été réservés. <b>Une place peut se libérer</b> (annulation, stock supplémentaire débloqué par notre fournisseur). Inscrivez-vous sur la liste d'attente, nous vous écrivons dès qu'une réservation est de nouveau possible.":
@@ -380,7 +375,6 @@ export const EN = {
     "Reload the page to join the waiting list. We will write to you as soon as a place becomes free.",
   "Redirection en cours...": "Taking you to payment...",
   "FINALISER MA COMMANDE — {price}€": "COMPLETE MY ORDER — €{price}",
-  "Paiement 100% sécurisé · Données chiffrées SSL": "100% secure payment · SSL encrypted",
   "En validant votre commande, vous acceptez nos": "By placing your order, you accept our",
   "conditions générales de vente": "terms of sale (in French)",
   "et notre": "and our",
@@ -579,4 +573,16 @@ export const EN = {
   "Pour votre proche": "For your loved one",
   "Pour mon proche": "For my loved one",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "Your video is not available yet. Message us and we will check your order.",
+  "Paiement sécurisé par Stripe": "Secure payment with Stripe",
+  "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "Full refund as long as the sacrifice has not taken place.",
+  "Vous recevez par email la vidéo de chaque sacrifice, à son nom.": "We email you the video of each sacrifice, done in its own name.",
+  "Me prévenir de l'ouverture": "Notify me when orders open",
+  "Me prévenir": "Notify me",
+  "M'inscrire": "Sign up",
+  "Inscription gratuite et sans engagement.": "Free to sign up, no commitment.",
+  "Mouton de l'Aïd {year} : soyez prévenu de l'ouverture": "Eid {year} sheep: be told when orders open",
+  "Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.": "Eid is expected on {date}, subject to confirmation by moon sighting.",
+  "Inscription gratuite et sans engagement. Aucun mouton n'est réservé à cette étape.": "Free, no commitment. No sheep is booked at this stage.",
+  "Utilisation de vos données": "How we use your data",
+  "Sacrifice à Madagascar, vidéo à votre nom par email. La viande est distribuée sur place, vous ne la recevez pas. <b>{price} € par mouton, réservations dès le {date}.</b>": "Sacrifice in Madagascar, video with your name by email. The meat is given out there; you do not receive it. <b>€{price} per sheep, orders open on {date}.</b>",
 } as const;
