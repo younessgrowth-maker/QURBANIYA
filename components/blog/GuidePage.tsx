@@ -5,6 +5,7 @@ import { ArrowRight, Calendar } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import LanguageSwitcher from "@/components/blog/LanguageSwitcher";
 import { blogArticleUrl, blogHreflangAlternates, LOCALE_CONFIG, type Locale } from "@/lib/i18n";
+import { og } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import { UI } from "@/lib/ui-strings";
 
@@ -30,7 +31,7 @@ export function guideMetadata(g: GuideMeta, locale: Locale = "fr"): Metadata {
     title: g.title,
     description: g.description,
     alternates: { canonical: url, languages: blogHreflangAlternates(g.slug) },
-    openGraph: {
+    openGraph: og({
       title: g.title,
       description: g.description,
       url,
@@ -38,7 +39,7 @@ export function guideMetadata(g: GuideMeta, locale: Locale = "fr"): Metadata {
       locale,
       publishedTime: `${g.publishedIso}T00:00:00Z`,
       modifiedTime: `${g.updatedIso}T00:00:00Z`,
-    },
+    }),
   };
 }
 

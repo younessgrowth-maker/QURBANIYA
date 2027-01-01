@@ -84,7 +84,7 @@ export default function SacrificeEtrangerPage() {
         <GuideTable
           head={["École", "Position"]}
           rows={[
-            ["Hanafite", "Valable mais réprouvé, sauf pour son village natal ou pour des gens qui en ont davantage besoin."],
+            ["Hanafite", "Valable mais réprouvé, sauf pour ses proches parents ou pour des gens qui en ont davantage besoin."],
             ["Malikite", "Non permis au-delà d'environ 85 km, sauf pour des gens qui en ont davantage besoin. L'essentiel leur est alors envoyé, et le reste distribué sur place."],
             ["Chaféite et hanbalite", "Non permis au-delà de cette distance, mais le sacrifice reste valable s'il a été fait."],
           ]}

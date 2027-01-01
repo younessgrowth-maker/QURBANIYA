@@ -1,12 +1,12 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import OrderPage from "@/components/sections/OrderPage";
 import {
   AID_DATE_FULL,
   AID_DATE_LONG,
-  AID_DATE_SHORT,
-  AID_DATE_WEEKDAY,
   AID_YEAR,
+  BOOKING_START_LABEL,
   ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
 } from "@/lib/constants";
@@ -17,26 +17,16 @@ import { journeyAlternates } from "@/lib/i18n";
 export const revalidate = 30;
 
 export const metadata: Metadata = {
-  title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) — ${PRICE_AMOUNT}€`,
+  title: `Commander un mouton pour l'Aïd ${AID_YEAR} : ${PRICE_AMOUNT} €`,
   description:
-    `Commander / réserver votre mouton pour l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_WEEKDAY}). Sacrifice conforme à la Sounnah, vidéo nominative par email, viande distribuée aux nécessiteux. ${PRICE_AMOUNT}€ tout inclus, partout en France.`,
-  keywords: [
-    `commander mouton aid ${AID_YEAR}`,
-    `reserver mouton aid ${AID_YEAR}`,
-    `reservation mouton aid ${AID_YEAR}`,
-    `mouton pour aid ${AID_YEAR}`,
-    `sacrifice mouton aid ${AID_YEAR}`,
-    `mouton aid al adha ${AID_YEAR}`,
-    "qurbani france",
-    `tabaski ${AID_YEAR} france`,
-  ],
+    `Un mouton sacrifié en votre nom à Madagascar pour l'Aïd al-Adha ${AID_YEAR}, la viande distribuée sur place, votre vidéo par email. ${PRICE_AMOUNT} € tout compris.`,
   alternates: journeyAlternates("/commander", "fr"),
-  openGraph: {
-    title: `Réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} — ${PRICE_AMOUNT}€ | Qurbaniya`,
+  openGraph: og({
+    title: `Commander un mouton pour l'Aïd al-Adha ${AID_YEAR} : ${PRICE_AMOUNT} €`,
     description:
       `Commandez votre sacrifice pour le ${AID_DATE_FULL}. Sacrifice conforme à la Sounnah, vidéo nominative par email, ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/commander",
-  },
+  }),
 };
 
 function CommanderFaqJsonLd() {
@@ -49,7 +39,7 @@ function CommanderFaqJsonLd() {
         name: `Comment réserver mon mouton pour l'Aïd al-Adha ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Remplissez le formulaire de commande sur cette page (2 minutes), réglez ${PRICE_AMOUNT}€ par carte, et recevez votre confirmation par email. Votre sacrifice sera effectué le ${AID_DATE_LONG}, jour de l'Aïd al-Adha, en votre nom.`,
+          text: `Les commandes se font sur cette page à partir du ${BOOKING_START_LABEL}. Vous remplissez le formulaire, vous réglez ${PRICE_AMOUNT} € par carte et vous recevez votre confirmation par email. L'Aïd al-Adha est prévu le ${AID_DATE_LONG}, une date à confirmer.`,
         },
       },
       {
@@ -81,7 +71,7 @@ function CommanderFaqJsonLd() {
         name: `Jusqu'à quand puis-je commander pour l'Aïd ${AID_YEAR} ?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Les commandes sont ouvertes jusqu'à épuisement du stock, et au plus tard ${ORDER_CUTOFF_LABEL} (quelques heures avant le sacrifice de l'Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s'épuisent rapidement à l'approche de l'Aïd.`,
+          text: `À partir du ${BOOKING_START_LABEL}, et au plus tard ${ORDER_CUTOFF_LABEL}, dans la limite des places disponibles.`,
         },
       },
       {
@@ -120,7 +110,7 @@ export default function CommanderPage() {
               <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
             </summary>
             <p className="mt-3 text-text-muted leading-relaxed text-sm">
-              Remplissez le formulaire ci-dessus (2 minutes), réglez {PRICE_AMOUNT}€ par carte bancaire, et recevez votre confirmation par email. Votre sacrifice sera effectué le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, jour de l&apos;Aïd al-Adha, en votre nom.
+              Les commandes se font sur cette page à partir du <strong className="text-text-primary">{BOOKING_START_LABEL}</strong>. Vous remplissez le formulaire, vous réglez {PRICE_AMOUNT} € par carte et vous recevez votre confirmation par email. L&apos;Aïd al-Adha est prévu le <strong className="text-text-primary">{AID_DATE_LONG}</strong>, une date à confirmer.
             </p>
           </details>
 
@@ -160,7 +150,7 @@ export default function CommanderPage() {
               <span className="text-gold text-xl group-open:rotate-45 transition-transform">+</span>
             </summary>
             <p className="mt-3 text-text-muted leading-relaxed text-sm">
-              Les commandes sont ouvertes jusqu&apos;à épuisement du stock, et au plus tard <strong className="text-text-primary">{ORDER_CUTOFF_LABEL}</strong> (quelques heures avant le sacrifice de l&apos;Aïd). Cependant, nous recommandons de réserver le plus tôt possible : chaque année, les places s&apos;épuisent rapidement à l&apos;approche de l&apos;Aïd.
+              À partir du {BOOKING_START_LABEL}, et au plus tard <strong className="text-text-primary">{ORDER_CUTOFF_LABEL}</strong>, dans la limite des places disponibles.
             </p>
           </details>
 

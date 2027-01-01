@@ -1,15 +1,17 @@
 import {
   AID_YEAR,
   CURRENT_YEAR,
-  AID_DATE_ISO,
-  TASHRIQ_END_ISO,
+  BOOKING_START_DATE,
+  ORDER_CUTOFF_DATE,
   PRICE_AMOUNT,
   WHATSAPP_NUMBER,
 } from "@/lib/constants";
+import { getBookingPhase, type BookingPhase } from "@/lib/booking";
 import { FAQS, type Faq } from "@/lib/faq";
 import { localeUrl, type Locale } from "@/lib/i18n";
 import { getT } from "@/lib/messages";
 import { LEGAL } from "@/lib/legal";
+import { getInventory } from "@/lib/supabase/queries";
 import { HAS_INTL_SITE, siteUrl } from "@/lib/site";
 
 export function OrganizationJsonLd() {
@@ -37,7 +39,7 @@ export function OrganizationJsonLd() {
       contactType: "customer service",
       email: LEGAL.email,
       telephone: `+${WHATSAPP_NUMBER}`,
-      availableLanguage: ["French", "Arabic"],
+      availableLanguage: ["French", "English", "Arabic"],
     },
     areaServed: {
       "@type": "Country",
@@ -53,45 +55,21 @@ export function OrganizationJsonLd() {
   );
 }
 
-// Seuil minimum d'avis approuvés pour afficher aggregateRating dans le schema.
-// Google n'affiche les étoiles dans la SERP qu'à partir de plusieurs avis,
-// et un schema avec 1-2 avis a tendance à être ignoré ou pénalisé.
-const MIN_REVIEWS_FOR_RATING = 3;
-
-async function fetchAggregateRating(): Promise<{
-  ratingValue: number;
-  reviewCount: number;
-} | null> {
-  // Server-only: l'import est dynamique pour éviter de fail en client si
-  // Supabase env est manquante (ex: build statique d'une page client par erreur).
-  try {
-    const { createServiceRoleClient } = await import("@/lib/supabase/server");
-    const supabase = createServiceRoleClient();
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("rating")
-      .eq("status", "approved");
-    if (error || !data || data.length < MIN_REVIEWS_FOR_RATING) return null;
-    const sum = data.reduce(
-      (acc: number, r: { rating: number }) => acc + r.rating,
-      0
-    );
-    const ratingValue = Math.round((sum / data.length) * 10) / 10;
-    return { ratingValue, reviewCount: data.length };
-  } catch {
-    return null;
-  }
-}
+// Disponibilité de l'offre selon l'état réel des réservations.
+const AVAILABILITY: Record<BookingPhase, string> = {
+  upcoming: "https://schema.org/OutOfStock",
+  open: "https://schema.org/InStock",
+  soldout: "https://schema.org/SoldOut",
+  closed: "https://schema.org/OutOfStock",
+};
 
 export async function ProductJsonLd({ locale = "fr" }: { locale?: Locale }) {
   const t = getT(locale);
-  // Avis VÉRIFIÉS uniquement (table reviews, status='approved'). Les 3 avis
-  // Google sont copiés dans cette table avec attribution dans le UI. Conforme
-  // à L.121-4 du Code de la consommation : les avis affichés doivent être
-  // réels et vérifiables — c'est le cas ici (Google + formulaire client).
-  const aggregate = await fetchAggregateRating();
+  // Pas de note (`aggregateRating`) : Google refuse les avis repris d'un autre
+  // site, et les nôtres viennent de notre fiche Google.
+  const phase = getBookingPhase(await getInventory(CURRENT_YEAR));
 
-  const schema: Record<string, unknown> = {
+  const schema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name:
@@ -111,26 +89,11 @@ export async function ProductJsonLd({ locale = "fr" }: { locale?: Locale }) {
       url: localeUrl("/commander", locale),
       priceCurrency: "EUR",
       price: String(PRICE_AMOUNT),
-      availability: "https://schema.org/LimitedAvailability",
-      validFrom: `${CURRENT_YEAR}-01-01`,
-      // Prolongé jusqu'à la prochaine édition : une date passée
-      // fait considérer l'offre comme expirée par Google → perte du rich
-      // snippet prix/disponibilité. La fermeture réelle des commandes est
-      // gérée applicativement par isOrderingOpen() sur /commander.
-      validThrough: `${CURRENT_YEAR + 1}-06-30`,
-      priceValidUntil: `${CURRENT_YEAR + 1}-06-30`,
+      availability: AVAILABILITY[phase],
+      validFrom: BOOKING_START_DATE.toISOString(),
+      priceValidUntil: ORDER_CUTOFF_DATE.toISOString().slice(0, 10),
     },
   };
-
-  if (aggregate) {
-    schema.aggregateRating = {
-      "@type": "AggregateRating",
-      ratingValue: aggregate.ratingValue,
-      reviewCount: aggregate.reviewCount,
-      bestRating: 5,
-      worstRating: 1,
-    };
-  }
 
   return (
     <script
@@ -149,49 +112,6 @@ export function FAQPageJsonLd({ faqs = FAQS }: { faqs?: Faq[] }) {
       name: q,
       acceptedAnswer: { "@type": "Answer", text: a },
     })),
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
-}
-
-export function EventJsonLd({ locale = "fr" }: { locale?: Locale }) {
-  const t = getT(locale);
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name:
-      t("Aïd al-Adha {year} — Sacrifice en ligne avec Qurbaniya", { year: AID_YEAR }),
-    startDate: AID_DATE_ISO,
-    endDate: TASHRIQ_END_ISO,
-    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
-    location: {
-      "@type": "VirtualLocation",
-      url: localeUrl("/", locale),
-    },
-    description:
-      t(
-        "Réservez votre sacrifice de l'Aïd al-Adha {year} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.",
-        { year: AID_YEAR }
-      ),
-    organizer: {
-      "@type": "Organization",
-      name: "Qurbaniya",
-      url: "https://qurbaniya.fr",
-    },
-    offers: {
-      "@type": "Offer",
-      url: localeUrl("/commander", locale),
-      price: String(PRICE_AMOUNT),
-      priceCurrency: "EUR",
-      // Aligné sur ProductJsonLd (LimitedAvailability) — évite des données
-      // structurées contradictoires entre les deux schémas pour la même offre.
-      availability: "https://schema.org/LimitedAvailability",
-    },
   };
 
   return (

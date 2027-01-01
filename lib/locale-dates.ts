@@ -66,8 +66,10 @@ export function bookingStartLabel(locale: Locale): string {
 }
 
 /** Date `AAAA-MM-JJ` écrite dans la langue de la page. */
-export function isoLabel(locale: Exclude<Locale, "fr">, iso: string): string {
-  return dayLabel(locale, new Date(`${iso}T12:00:00Z`));
+export function isoLabel(locale: Locale, iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (locale !== "fr") return dayLabel(locale, d);
+  return `${d.getUTCDate() === 1 ? "1er" : d.getUTCDate()} ${monthYearLabel("fr", d)}`;
 }
 
 function dayLabel(locale: Exclude<Locale, "fr">, d: Date, withYear = true): string {

@@ -61,10 +61,8 @@ export default async function OrderPage({
             <h1 className="text-3xl md:text-4xl font-black uppercase mb-2">
               {isFull
                 ? t.rich("RÉSERVATIONS <b>AÏD {year} COMPLÈTES</b>", gold, { year: AID_YEAR })
-                : open
+                : open || isUpcoming
                 ? t.rich("COMMANDER MON MOUTON <b>POUR L'AÏD {year}</b>", gold, { year: AID_YEAR })
-                : isUpcoming
-                ? t.rich("RÉSERVATIONS <b>AÏD {year} : BIENTÔT</b>", gold, { year: AID_YEAR })
                 : t.rich("RÉSERVATIONS <b>AÏD {year} CLOSES</b>", gold, { year: AID_YEAR })}
             </h1>
             <p className="text-text-muted">

@@ -26,9 +26,8 @@ export const EN = {
     "Eid al-Adha {year} qurbani: sheep with a video in your name",
   "Mouton sacrifié en votre nom lors de l'Aïd al-Adha {year}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.":
     "A sheep sacrificed in your name for Eid al-Adha {year}, in line with the Sunnah. Video with your name sent by email. Meat given to families in need.",
-  "Aïd al-Adha {year} — Sacrifice en ligne avec Qurbaniya": "Eid al-Adha {year}: online qurbani with Qurbaniya",
-  "Réservez votre sacrifice de l'Aïd al-Adha {year} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.":
-    "Order your Eid al-Adha {year} qurbani online. A sheep sacrificed in your name, with a video.",
+  "Guides de l'Aïd al-Adha": "Eid al-Adha guides",
+  "Voir tous les guides": "See all guides",
 
   // ─── Date de l'Aïd, ouverture, stock ─────────────────────────────────
   "Ouverture le {date}": "Opens on {date}",
@@ -236,7 +235,6 @@ export const EN = {
   "Commander mon sacrifice": "Order my qurbani",
   "RÉSERVATIONS <b>AÏD {year} COMPLÈTES</b>": "EID {year} ORDERS: <b>SOLD OUT</b>",
   "COMMANDER MON MOUTON <b>POUR L'AÏD {year}</b>": "ORDER MY QURBANI <b>FOR EID {year}</b>",
-  "RÉSERVATIONS <b>AÏD {year} : BIENTÔT</b>": "EID {year} ORDERS: <b>OPENING SOON</b>",
   "RÉSERVATIONS <b>AÏD {year} CLOSES</b>": "EID {year} ORDERS: <b>CLOSED</b>",
   "Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.":
     "All places are taken. One may become free: join the waiting list below.",

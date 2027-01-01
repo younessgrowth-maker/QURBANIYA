@@ -80,7 +80,7 @@ export function guides(): Guide[] {
           id: "proximas",
           h2: "Próximas fechas del Eid al-Adha",
           blocks: [
-            { table: { head: ["Año", "Fecha"], rows: [["2026", "miércoles 27 de mayo (celebrado)"], ["2027", "domingo 16 de mayo (previsto)"], ["2028", "viernes 5 de mayo (previsto)"]] } },
+            { table: { head: ["Año", "Fecha"], rows: [["2026", "miércoles 27 de mayo (celebrado)"], ["2027", "domingo 16 de mayo (previsto)"], ["2028", "viernes 5 de mayo (previsto)"], ["2029", "martes 24 de abril (previsto)"], ["2030", "sábado 13 de abril (previsto)"]] } },
             `Las fechas previstas proceden del [calendario Umm al-Qura](${SRC.ummAlQura}) y pueden variar un día.`,
           ],
         },

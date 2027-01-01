@@ -184,30 +184,85 @@ export const BLOG_ARTICLES_I18N: Record<string, BlogArticleI18n> = {
     tr: "tabaski",
     es: "tabaski",
   },
+  "date-ramadan": {
+    fr: "date-ramadan",
+    en: "ramadan-eid-al-fitr-date",
+    ar: "tarikh-ramadan-eid-al-fitr",
+    tr: "ramazan-tarihi",
+    es: "fecha-ramadan",
+  },
+  "premiers-jours-dhoul-hijja": {
+    fr: "premiers-jours-dhoul-hijja",
+    en: "first-ten-days-dhul-hijjah",
+    ar: "ashr-dhul-hijjah",
+    tr: "zilhicce-ilk-on-gun",
+    es: "primeros-diez-dias-dhul-hijjah",
+  },
+  "jours-sacrifice-aid": {
+    fr: "jours-sacrifice-aid",
+    en: "days-of-sacrifice-eid",
+    ar: "ayyam-dhabh-al-udhiyah",
+    tr: "kurban-kesim-gunleri",
+    es: "dias-sacrificio-eid",
+  },
+  "priere-aid-al-adha": {
+    fr: "priere-aid-al-adha",
+    en: "eid-al-adha-prayer",
+    ar: "salat-eid-al-adha",
+    tr: "bayram-namazi",
+    es: "oracion-eid-al-adha",
+  },
+  "sacrifice-aid-etranger": {
+    fr: "sacrifice-aid-etranger",
+    en: "qurbani-abroad",
+    ar: "udhiyah-kharij-al-balad",
+    tr: "yurt-disinda-kurban",
+    es: "sacrificio-eid-otro-pais",
+  },
+  "un-mouton-par-famille": {
+    fr: "un-mouton-par-famille",
+    en: "one-sheep-per-family",
+    ar: "udhiyah-wahida-lil-aila",
+    tr: "aile-icin-bir-kurban",
+    es: "un-cordero-por-familia",
+  },
+  "sacrifice-aid-defunt": {
+    fr: "sacrifice-aid-defunt",
+    en: "qurbani-for-deceased",
+    ar: "udhiyah-an-al-mayyit",
+    tr: "vefat-eden-icin-kurban",
+    es: "sacrificio-eid-difunto",
+  },
+  "cheveux-ongles-aid": {
+    fr: "cheveux-ongles-aid",
+    en: "cutting-hair-nails-before-eid",
+    ar: "qass-al-shaar-wal-azafir",
+    tr: "kurban-sac-tirnak-kesme",
+    es: "cortar-pelo-unas-eid",
+  },
+  "age-mouton-aid": {
+    fr: "age-mouton-aid",
+    en: "qurbani-sheep-age",
+    ar: "umr-al-udhiyah",
+    tr: "kurbanlik-koyun-yasi",
+    es: "edad-cordero-eid",
+  },
 };
 
 // ─── Articles RÉELLEMENT publiés par langue ───────────────────────────────
 // `BLOG_ARTICLES_I18N` prévoit un slug dans chaque langue, mais toutes les
-// traductions n'existent pas (turc : un seul article). Source unique utilisée
+// traductions n'existent pas forcément. Source unique utilisée
 // par le sitemap, les balises hreflang et les sélecteurs de langue, pour ne
 // jamais pointer vers une page en 404. Les textes traduits sont dans
 // components/blog/guides/.
 const ALL_ARTICLES = Object.keys(BLOG_ARTICLES_I18N);
 export const BLOG_PUBLISHED: Record<Locale, ReadonlySet<string>> = {
   // Articles en français seulement : pas d'entrée dans BLOG_ARTICLES_I18N.
-  fr: new Set([
-    ...ALL_ARTICLES,
-    "reserver-mouton-aid",
-    "sacrifice-aid-etranger",
-    "un-mouton-par-famille",
-    "sacrifice-aid-defunt",
-    "cheveux-ongles-aid",
-    "age-mouton-aid",
-  ]),
+  fr: new Set([...ALL_ARTICLES, "reserver-mouton-aid"]),
   en: new Set(ALL_ARTICLES),
   ar: new Set(ALL_ARTICLES),
   es: new Set(ALL_ARTICLES),
-  tr: new Set(["jour-arafat"]),
+  tr: new Set(ALL_ARTICLES),
 };
 
 export function isBlogArticlePublished(canonicalSlug: string, locale: Locale): boolean {

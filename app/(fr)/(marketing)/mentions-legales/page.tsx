@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Mentions légales — Qurbaniya",
+  title: "Mentions légales",
   description: "Informations légales du site Qurbaniya.",
   alternates: { canonical: "https://qurbaniya.fr/mentions-legales" },
 };

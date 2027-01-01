@@ -1,3 +1,4 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
@@ -90,14 +91,14 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PAGE_URL, languages: blogHreflangAlternates(SLUG) },
-  openGraph: {
+  openGraph: og({
     title: TITLE,
     description: DESCRIPTION,
     url: PAGE_URL,
     type: "article",
     publishedTime: "2026-03-05T00:00:00Z",
     modifiedTime: `${UPDATED_ISO}T00:00:00Z`,
-  },
+  }),
 };
 
 function PageJsonLd() {

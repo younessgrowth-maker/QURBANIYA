@@ -1,4 +1,4 @@
-import { ProductJsonLd, EventJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Hero from "@/components/sections/Hero";
 import HowItWorks from "@/components/sections/HowItWorks";
 import Sheikh from "@/components/sections/Sheikh";
@@ -7,6 +7,7 @@ import MadagascarVideo from "@/components/sections/MadagascarVideo";
 import GoogleReviews from "@/components/sections/GoogleReviews";
 import Offer from "@/components/sections/Offer";
 import FAQ from "@/components/sections/FAQ";
+import HomeGuides from "@/components/sections/HomeGuides";
 import CTAFinal from "@/components/sections/CTAFinal";
 import { AID_YEAR } from "@/lib/constants";
 import { FAQS, type Faq } from "@/lib/faq";
@@ -30,7 +31,6 @@ export default function HomeSections({
   return (
     <>
       <ProductJsonLd locale={locale} />
-      <EventJsonLd locale={locale} />
       <BreadcrumbJsonLd items={[
         { name: UI[locale].home, url: url("/") },
         {
@@ -63,6 +63,7 @@ export default function HomeSections({
       {/* Dernières questions */}
       <Divider />
       <FAQ faqs={faqs} />
+      <HomeGuides locale={locale} />
       <CTAFinal />
     </>
   );

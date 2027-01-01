@@ -7,7 +7,7 @@ import { getInventory } from "@/lib/supabase/queries";
 export const metadata: Metadata = {
   title: "Nos actions — L'impact de vos sacrifices",
   description:
-    "Découvrez en images la distribution de la viande de l'Aïd al-Adha (2025 et 2026) aux familles dans le besoin, dans des villages reculés de Madagascar. Voici à qui vos sacrifices ont profité.",
+    "En images : la viande des sacrifices de l'Aïd al-Adha 2025 et 2026 remise à des familles dans le besoin, dans des villages reculés de Madagascar.",
   alternates: { canonical: "https://qurbaniya.fr/impact" },
 };
 

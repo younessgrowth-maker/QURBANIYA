@@ -1,3 +1,4 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import OrderFaq from "@/components/sections/OrderFaq";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: journeyAlternates("/commander", "en"),
-  openGraph: { title, description, url: localeUrl("/commander", "en"), locale: "en" },
+  openGraph: og({ title, description, url: localeUrl("/commander", "en"), locale: "en" }),
 };
 
 // Questions utiles au moment de commander, reprises de la FAQ complète.

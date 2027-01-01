@@ -22,6 +22,8 @@ export interface Guide {
   sections: ({ id: string; h2: string; blocks: Block[] } | "booking")[];
   /** Texte simple : repris à l'identique dans les données structurées */
   faq: { q: string; a: string }[];
+  /** Articles liés en bas de page (clés de BLOG_ARTICLES_I18N) ; par défaut, tous les autres */
+  related?: string[];
   publishedIso: string;
   updatedIso: string;
 }
