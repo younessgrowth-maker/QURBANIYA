@@ -28,7 +28,7 @@ const config: Config = {
         /* Text */
         "text-primary": "#1A1A18",
         "text-muted": "#5C5347",
-        "text-muted-light": "#8C8279",
+        "text-muted-light": "#6F665D",
 
         /* Status */
         success: "#2D6A4F",

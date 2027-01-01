@@ -2,8 +2,10 @@
 
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT, useWhatsappUrl } from "@/components/providers/LocaleProvider";
+import { useSubmitInView } from "@/lib/use-submit-in-view";
 import { track } from "@/lib/track";
 
 export default function WhatsAppButton() {
@@ -26,6 +28,7 @@ export default function WhatsAppButton() {
 
   const whatsappUrl = useWhatsappUrl();
   const t = useT();
+  const coversSubmit = useSubmitInView(usePathname() ?? "");
 
   return (
     <AnimatePresence>
@@ -34,7 +37,7 @@ export default function WhatsAppButton() {
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex items-center gap-2"
+          className={`fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 ${coversSubmit ? "hidden md:flex" : "flex"} items-center gap-2`}
         >
           {/* Pill « Une question ? » (aucun délai promis : il n'est pas mesuré) */}
           <AnimatePresence>
@@ -54,7 +57,6 @@ export default function WhatsAppButton() {
                 aria-label={t("Une question ? Écrivez-nous sur WhatsApp")}
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#25D366] opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#25D366]"></span>
                 </span>
                 <span className="text-xs font-semibold leading-none whitespace-nowrap">

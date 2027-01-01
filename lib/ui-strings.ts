@@ -18,6 +18,8 @@ export interface UiStrings {
   opensOn: (date: string) => string;
   opensSoon: string;
   waitlistButton: (year: string) => string;
+  /** Avant l'ouverture. « Liste d'attente » est réservé à une édition complète. */
+  notifyButton: string;
   orderButton: (price: number) => string;
   footer: {
     tagline: string;
@@ -84,6 +86,7 @@ export const UI: Record<Locale, UiStrings> = {
     opensOn: (d) => `Ouverture le ${d}`,
     opensSoon: "Ouverture prochaine",
     waitlistButton: (y) => `LISTE D'ATTENTE ${y}`,
+    notifyButton: "Me prévenir de l'ouverture",
     orderButton: (p) => `COMMANDER — ${p}€`,
     footer: {
       tagline: `Votre sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. Au service des familles musulmanes depuis ${SERVICE_SINCE_YEAR}.`,
@@ -157,6 +160,7 @@ export const UI: Record<Locale, UiStrings> = {
     opensOn: (d) => `Opens on ${d}`,
     opensSoon: "Opening soon",
     waitlistButton: (y) => `WAITING LIST ${y}`,
+    notifyButton: "Notify me when orders open",
     orderButton: (p) => `ORDER — €${p}`,
     footer: {
       tagline: `Your qurbani performed in line with the Sunnah, filmed and sent to you by email. Serving Muslim families since ${SERVICE_SINCE_YEAR}.`,
@@ -233,6 +237,7 @@ export const UI: Record<Locale, UiStrings> = {
     opensOn: (d) => `Apertura el ${d}`,
     opensSoon: "Próxima apertura",
     waitlistButton: (y) => `LISTA DE ESPERA ${y}`,
+    notifyButton: "Avisarme de la apertura",
     orderButton: (p) => `RESERVAR — ${p} €`,
     footer: {
       tagline: `Su sacrificio conforme a la Sunna, grabado y enviado por correo electrónico. Al servicio de las familias musulmanas desde ${SERVICE_SINCE_YEAR}.`,
@@ -309,6 +314,7 @@ export const UI: Record<Locale, UiStrings> = {
     opensOn: (d) => `يفتح الحجز في ${d}`,
     opensSoon: "يفتح الحجز قريبًا",
     waitlistButton: (y) => `قائمة الانتظار ${y}`,
+    notifyButton: "أعلموني عند فتح الحجز",
     orderButton: (p) => `احجز الآن — ${p} €`,
     footer: {
       tagline: `أضحيتك وفق السنة، مصوّرة ومرسلة إليك عبر البريد الإلكتروني. في خدمة العائلات المسلمة منذ ${SERVICE_SINCE_YEAR}.`,
@@ -384,6 +390,7 @@ export const UI: Record<Locale, UiStrings> = {
     opensOn: (d) => `Açılış: ${d}`,
     opensSoon: "Yakında açılıyor",
     waitlistButton: (y) => `BEKLEME LİSTESİ ${y}`,
+    notifyButton: "Açılışı bana haber ver",
     orderButton: (p) => `SİPARİŞ VER — ${p} €`,
     footer: {
       tagline: `Sünnete uygun kurbanınız, videoya alınır ve e-posta ile size gönderilir. ${SERVICE_SINCE_YEAR} yılından beri Müslüman ailelerin hizmetinde.`,

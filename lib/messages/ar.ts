@@ -64,9 +64,6 @@ export const AR: Record<MessageKey, string> = {
   "AUJOURD'HUI": "اليوم",
   "Avant l'Aïd": "حتى العيد",
   "{days}j {hours}h": "{days}ي {hours}س",
-  "Aïd aujourd'hui": "العيد اليوم",
-  "Aïd dans {hours}h": "الساعات المتبقية على العيد: {hours}",
-  "Aïd dans {days}j {hours}h": "المتبقي على العيد: {days}ي {hours}س",
   "Aïd dans {days} jours": "الأيام المتبقية على العيد: {days}",
   "Aïd dans {days} jour": "الأيام المتبقية على العيد: {days}",
   "j": "ي",
@@ -75,9 +72,6 @@ export const AR: Record<MessageKey, string> = {
   "heures": "ساعات",
   "min": "دقائق",
   "sec": "ثوانٍ",
-  "Nombre de moutons limité · commandes ouvertes jusqu'au jour de l'Aïd":
-    "عدد الخراف محدود · الحجز مفتوح حتى يوم العيد",
-  "Temps restant avant l'Aïd al-Adha": "الوقت المتبقي على عيد الأضحى",
 
   // ─── Accueil : accroche ──────────────────────────────────────────────
   "Familles de Madagascar avec leur part de viande, distribution de l'Aïd 2026":
@@ -86,23 +80,17 @@ export const AR: Record<MessageKey, string> = {
   "Déléguez votre": "وكّلنا بذبح",
   "sacrifice": "أضحيتك",
   "en toute confiance": "وأنت مطمئن",
-  "Confiez votre qurban à notre cheikh diplômé. Sacrifice conforme à la Sunnah, filmé et envoyé en preuve vidéo par email. {price}\u00a0€ tout compris, viande distribuée aux familles.":
-    "أينما كنت، يذبح شيخنا المؤهل أضحيتك في مدغشقر وفق السنة. نصوّر الذبح ونرسل إليك الفيديو عبر البريد الإلكتروني. {price}\u00a0€ شاملة كل شيء، واللحم للعائلات المحتاجة.",
   "Conforme à la Sunnah": "وفق السنة",
   "Preuve vidéo par email": "فيديو عبر البريد الإلكتروني",
   "Cheikh diplômé": "شيخ مؤهل",
-  "LISTE D'ATTENTE {year}": "قائمة انتظار {year}",
-  "RÉSERVER MON SACRIFICE — {price}€": "احجز أضحيتي — {price}\u00a0€",
   "Comment ça marche": "كيف تعمل الخدمة",
   "Distribution de l'Aïd 2026, Madagascar": "توزيع عيد 2026، مدغشقر",
-  "Paiement 100% sécurisé": "دفع آمن 100%",
   "Stripe · Données protégées": "عبر Stripe · بياناتك محمية",
   "Vidéo nominative": "فيديو باسمك",
   "Reçue par email, à votre nom": "يصلك عبر البريد الإلكتروني",
   "Cheikh Chamsouddin · Sunnah": "الشيخ شمس الدين · وفق السنة",
   "+{count} sacrifices · depuis {year}": "أكثر من {count} أضحية · منذ {year}",
   "{rating}/5 sur Google ({count} avis)": "{rating}/5 على Google (عدد التقييمات: {count})",
-  "Sécurisez votre sacrifice": "اضمن أضحيتك",
 
   // ─── Accueil : étapes ────────────────────────────────────────────────
   "VOUS COMMANDEZ": "تحجز",
@@ -129,8 +117,8 @@ export const AR: Record<MessageKey, string> = {
   "Preuve terrain": "من الميدان",
   "Nos moutons,": "خرافنا",
   "à Madagascar": "في مدغشقر",
-  "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque animal est nominatif — votre commande = votre mouton.":
-    "زميلنا في مدغشقر وسط القطيع المُعدّ لعيد 2026. كل خروف مخصص لاسم واحد: لكل حجز خروفه.",
+  "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque mouton est associé au nom que vous indiquez.":
+    "زميلنا في مدغشقر وسط القطيع المُعدّ لعيد 2026. كل خروف مخصص للاسم الذي تحدده.",
   "Tananarive, Madagascar": "أنتاناناريفو، مدغشقر",
   "Lancer la vidéo : nos moutons à Madagascar": "تشغيل الفيديو: خرافنا في مدغشقر",
   "Notre collaborateur au milieu du troupeau de moutons à Madagascar": "زميلنا وسط قطيع الخراف في مدغشقر",
@@ -158,8 +146,6 @@ export const AR: Record<MessageKey, string> = {
   "Par mouton · Tout inclus · TVA incluse": "للخروف الواحد · شامل كل شيء · شامل الضريبة",
   "Jusqu'à {max} moutons par commande, chacun à son nom et avec sa vidéo":
     "حتى {max} خراف في الحجز الواحد، لكل خروف اسمه وفيديو خاص به",
-  "S'INSCRIRE À LA LISTE D'ATTENTE {year}": "التسجيل في قائمة انتظار {year}",
-  "RÉSERVER MON SACRIFICE MAINTENANT": "احجز أضحيتي الآن",
 
   // ─── Accueil : cheikh ────────────────────────────────────────────────
   "Cheikh Chamsouddin, ambassadeur Qurbaniya": "الشيخ شمس الدين، سفير Qurbaniya",
@@ -207,8 +193,6 @@ export const AR: Record<MessageKey, string> = {
   "Bientôt ouvert": "يفتح قريبًا",
   "Dernières places": "آخر الخراف",
   "Sacrifice à": "أضحية بسعر",
-  "M'inscrire →": "سجّلني ←",
-  "Réserver →": "احجز ←",
   "Une question ?": "لديك سؤال؟",
   "blog": "المدونة",
   "FAQ": "أسئلة شائعة",
@@ -234,8 +218,6 @@ export const AR: Record<MessageKey, string> = {
     "حُجزت كل الخراف. قد يتوفر خروف لاحقًا: سجّل في قائمة الانتظار أدناه.",
   "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
     "العيد متوقع يوم <b>{date}</b>. فيديو باسمك عبر البريد الإلكتروني، واللحم للعائلات المحتاجة. <b>{price}\u00a0€ شاملة كل شيء.</b>",
-  "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>":
-    "يفتح الحجز في {date}. <b>{price}\u00a0€ شاملة كل شيء.</b>",
   "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>":
     "يفتح الحجز قريبًا. <b>{price}\u00a0€ شاملة كل شيء.</b>",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'édition {next} ouvriront en début d'année prochaine.":
@@ -261,11 +243,8 @@ export const AR: Record<MessageKey, string> = {
   "Salam, je suis sur la liste d'attente Aïd {year}, prévenez-moi en priorité si une place se libère 🙏":
     "السلام عليكم، أنا على قائمة انتظار عيد {year}. أرجو إعلامي إذا توفر خروف 🙏",
   "Me prévenir sur WhatsApp": "أعلموني عبر واتساب",
-  "Soyez prévenu(e) de l’ouverture Aïd {year}": "نُعلمك عند فتح الحجز لعيد {year}",
   "Les réservations Aïd {year} sont closes": "أُغلق الحجز لعيد {year}",
   "Réservations complètes pour l’Aïd {year}": "اكتمل العدد لعيد {year}",
-  "Laissez-nous votre email : nous vous écrivons <b>dès l'ouverture</b>, avant l'annonce aux clients des éditions précédentes. L'inscription est gratuite et ne vous engage à rien.":
-    "اترك بريدك الإلكتروني وسنراسلك <b>فور فتح الحجز</b>، قبل إعلام عملاء السنوات السابقة. التسجيل مجاني ولا يُلزمك بشيء.",
   "L'Aïd al-Adha {year} est passé. Les commandes pour l'<b>édition {next}</b> ouvriront en début d'année prochaine. Inscrivez-vous ci-dessous pour être prévenu(e) en priorité dès l'ouverture.":
     "انقضى عيد الأضحى {year}. يفتح الحجز لـ<b>عيد {next}</b> في بداية السنة القادمة. سجّل أدناه لتكون من أول من نُعلمهم.",
   "Tous les moutons disponibles ont été réservés. <b>Une place peut se libérer</b> (annulation, stock supplémentaire débloqué par notre fournisseur). Inscrivez-vous sur la liste d'attente, nous vous écrivons dès qu'une réservation est de nouveau possible.":
@@ -372,7 +351,6 @@ export const AR: Record<MessageKey, string> = {
     "أعد تحميل الصفحة للتسجيل في قائمة الانتظار. سنراسلك فور توفر خروف.",
   "Redirection en cours...": "جارٍ الانتقال إلى صفحة الدفع...",
   "FINALISER MA COMMANDE — {price}€": "إتمام الحجز — {price}\u00a0€",
-  "Paiement 100% sécurisé · Données chiffrées SSL": "دفع آمن 100% · بيانات مشفّرة SSL",
   "En validant votre commande, vous acceptez nos": "بإتمام الحجز، فأنت توافق على",
   "conditions générales de vente": "شروط البيع (بالفرنسية)",
   "et notre": "و",
@@ -566,4 +544,25 @@ export const AR: Record<MessageKey, string> = {
   "Pour votre proche": "عن قريبك",
   "Pour mon proche": "عن قريبي",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "الفيديو غير متوفر بعد. راسلنا وسنتحقق من حجزك.",
+  "Paiement sécurisé par Stripe": "دفع آمن عبر Stripe",
+  "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "استرداد كامل للمبلغ ما دامت الأضحية لم تُذبح.",
+  "Vous recevez par email la vidéo de chaque sacrifice, à son nom.": "نرسل إليك عبر البريد الإلكتروني فيديو كل أضحية باسم صاحبها.",
+  "Aïd prévu le {date} : la date sera confirmée une dizaine de jours avant.": "العيد متوقع يوم {date}، ويُؤكد التاريخ قبله بنحو عشرة أيام.",
+  "Me prévenir de l'ouverture": "أعلموني عند فتح الحجز",
+  "Me prévenir": "أعلموني",
+  "M'inscrire": "التسجيل",
+  "Réserver mon sacrifice, {price} €": "احجز أضحيتي، {price} €",
+  "Lire {n} autres avis": "قراءة المزيد من الآراء ({n})",
+  "Complet pour l'Aïd {year}.": "اكتمل الحجز لعيد {year}.",
+  "Ouverture le {date}, inscription gratuite.": "يفتح الحجز في {date}، والتسجيل مجاني.",
+  "Inscription gratuite et sans engagement.": "التسجيل مجاني ودون أي التزام.",
+  "Votre mouton de l'Aïd, sacrifié en votre nom à Madagascar": "أضحيتك في العيد، تُذبح باسمك في مدغشقر",
+  "<b>{price} € tout compris.</b> Vous recevez la vidéo à votre nom. La viande est donnée aux familles sur place, vous n'en recevez pas.": "<b>{price} € شاملة كل شيء.</b> يصلك الفيديو باسمك. ويُوزَّع اللحم على العائلات هناك، ولا يُرسل إليك منه شيء.",
+  "Mouton de l'Aïd {year} : soyez prévenu de l'ouverture": "أضحية عيد {year}: نُعلمك عند فتح الحجز",
+  "Réservations dès le {date}, <b>{price} € tout compris.</b> Inscription gratuite, sans engagement.": "يفتح الحجز في {date}، <b>{price} € شاملة كل شيء.</b> التسجيل مجاني ودون التزام.",
+  "Vidéo à votre nom": "فيديو باسمك",
+  "Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.": "العيد متوقع يوم {date}، رهنًا بتأكيده برؤية الهلال.",
+  "Inscription gratuite et sans engagement. Aucun mouton n'est réservé à cette étape.": "التسجيل مجاني ودون التزام، ولا يُحجز أي خروف في هذه المرحلة.",
+  "Utilisation de vos données": "كيف نستعمل بياناتك",
+  "Sacrifice à Madagascar, vidéo à votre nom par email. La viande est distribuée sur place, vous ne la recevez pas. <b>{price} € par mouton, réservations dès le {date}.</b>": "الذبح في مدغشقر، ويصلك فيديو باسمك عبر البريد الإلكتروني. يُوزَّع اللحم هناك ولا يُرسل إليك. <b>{price} € للخروف الواحد، ويفتح الحجز في {date}.</b>",
 };

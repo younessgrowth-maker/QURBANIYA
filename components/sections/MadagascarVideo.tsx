@@ -25,11 +25,11 @@ export default function MadagascarVideo() {
             {t("Preuve terrain")}
           </span>
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-black uppercase text-text-primary leading-tight mb-4">
-            🐑 {t("Nos moutons,")} <span className="text-gold">{t("à Madagascar")}</span>
+            {t("Nos moutons,")} <span className="text-gold">{t("à Madagascar")}</span>
           </h2>
           <p className="text-text-muted leading-relaxed max-w-2xl mx-auto text-base md:text-lg">
             {t(
-              "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque animal est nominatif — votre commande = votre mouton."
+              "Notre collaborateur sur place, au milieu du troupeau préparé pour l'Aïd 2026. Chaque mouton est associé au nom que vous indiquez."
             )}
           </p>
           <p className="text-text-muted-light text-sm mt-3 flex items-center justify-center gap-1.5">
@@ -70,7 +70,7 @@ export default function MadagascarVideo() {
                 </div>
               </div>
               <div className="absolute bottom-4 left-4 right-4 text-white text-sm md:text-base font-medium drop-shadow-lg pointer-events-none">
-                🎥 {t("Vidéo prise sur place — durée 55 secondes")}
+                {t("Vidéo prise sur place — durée 55 secondes")}
               </div>
             </button>
           ) : (
