@@ -65,7 +65,7 @@ export default function TabaskiPage() {
       related={[
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR} : le calendrier complet` },
         { href: "/blog/jour-arafat", label: `Jour d'Arafat ${AID_YEAR} : date et jeûne` },
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
         { href: "/impact", label: "Où va la viande de votre sacrifice" },
       ]}
     >

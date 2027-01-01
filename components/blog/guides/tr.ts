@@ -257,7 +257,7 @@ export function guides(): Guide[] {
         },
       ],
       faq: [
-        { q: `Kurban Bayramı ${AID_YEAR} için bir koyun ne kadar olacak?`, a: `Fransa'da Kurban Bayramı ${AID_YEAR} için yayımlanmış bir fiyat henüz bulamadık. Tek gösterge kesimhane fiyatı: Kasım 2026'da kilosu 9,80 €, bir yıl öncesine göre %7 daha yüksek.` },
+        { q: `Kurban Bayramı ${AID_YEAR} için bir koyun ne kadar olacak?`, a: `Ocak 2027'de bulduğumuz ilk iki satıcı hayvan başına 280 ila 420 € istiyor; kesim ücreti bazen ayrıca ekleniyor. Diğer bir gösterge kesimhane fiyatı: Kasım 2026'da kilosu 9,80 €, bir yıl öncesine göre %7 daha yüksek.` },
         { q: "Vekâletle kurban neden daha ucuz?", a: `Hayvan Madagaskar'da yetiştirilir ve kesilir, et orada dağıtılır. Fiyat ${PRICE_AMOUNT} €; koyun, kesim, video ve dağıtım buna dahildir.` },
         { q: "Fransa'da evde kurban kesebilir miyim?", a: "Hayır. Onaylı bir kesimhaneye gitmeniz gerekir." },
       ],
