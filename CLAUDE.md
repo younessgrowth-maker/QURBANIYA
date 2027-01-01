@@ -77,7 +77,6 @@ lib/
   announcements.ts    Annonce d'ouverture et rappels J-30, J-10, J-3 : destinataires, périodes d'envoi, anti-doublon (table announcement_sends)
   order-messages.ts   Messages de suivi aux clients : destinataires, périodes, anti-doublon (table order_message_sends)
   whatsapp-cloud.ts   Vidéos par l'API officielle de Meta (voir docs/whatsapp-meta.md)
-  partners/           Kit partenaires (/admin/partenaires) : affiche A4 en PDF avec QR code, messages, résultats par partenaire
   video-link.ts       Lien personnel signé vers « Ma vidéo »
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
@@ -132,7 +131,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Remboursement** : depuis `/admin` ou depuis Stripe (webhook `charge.refunded`, à garder abonné côté Stripe). Seul un remboursement intégral passe la commande en `refunded`, libère ses places et envoie un email au client (`lib/refund-notice.ts`, un seul envoi).
 - **Alertes de panne** : `alertAdmins()` (`lib/alerts.ts`) écrit aux `ADMIN_EMAILS`, sans jamais lever. Toute nouvelle tâche automatique passe par `withCronAlert`. Le cron `daily-check` compare Stripe et la base sur 72 h ; il signale, il ne corrige pas.
 - **N° d'étiquette** : `orders.label_number`, attribué une fois par un trigger au passage en `paid`, jamais recalculé ni réattribué. C'est lui qui relie une vidéo à son client.
-- **Provenance** : `orders.traffic_source` et `traffic_campaign` (`lib/traffic-source.ts`) disent d'où vient chaque commande ; mêmes colonnes dans `waitlist` pour les inscrits. Toute publicité porte `utm_source` et `utm_campaign`. Un partenaire a pour source son type (`mosquee`, `association`, `commerce`, `createur`) et pour campagne son nom (`lib/partners/link.ts`).
+- **Provenance** : `orders.traffic_source` et `traffic_campaign` (`lib/traffic-source.ts`) disent d'où vient chaque commande ; mêmes colonnes dans `waitlist` pour les inscrits. Toute publicité porte `utm_source` et `utm_campaign`.
 - **Suivi** : « Sacrifice effectué » n'est jamais déduit de la date ni du paiement : il faut la vidéo de chaque mouton (`lib/order-status.ts`).
 - **Cadeau** : le nom de l'acheteur n'est jamais proposé comme nom à prononcer ; le client l'indique lui-même.
 - **Urgence** : rouge, triangle et mentions de rareté seulement quand `lib/stock.ts` les justifie, réservations ouvertes.

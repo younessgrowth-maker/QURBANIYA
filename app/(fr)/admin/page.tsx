@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, RotateCcw, Heart, Mail, Printer, QrCode } from "lucide-react";
+import { ShoppingBag, CheckCircle2, Euro, TrendingUp, Package, Clock, RotateCcw, Heart, Mail, Printer } from "lucide-react";
 import { KpiCard } from "@/components/admin/KpiCard";
 import OrdersTable from "@/components/admin/OrdersTable";
 import EmailFailuresPanel from "@/components/admin/EmailFailuresPanel";
@@ -256,21 +256,14 @@ export default async function AdminDashboardPage({
 
       <ReferralLookup />
 
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-y-2">
+      <div className="mb-4 flex items-baseline justify-between">
         <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
           <ShoppingBag size={18} className="text-gold" />
           Toutes les commandes
         </h2>
         <a
-          href="/admin/partenaires"
-          className="ms-auto me-2 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white text-text-primary text-sm font-semibold px-3 py-2 hover:border-gold transition-colors"
-        >
-          <QrCode size={16} />
-          Partenaires
-        </a>
-        <a
           href="/admin/messages"
-          className="me-2 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white text-text-primary text-sm font-semibold px-3 py-2 hover:border-gold transition-colors"
+          className="ms-auto me-2 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white text-text-primary text-sm font-semibold px-3 py-2 hover:border-gold transition-colors"
         >
           <Mail size={16} />
           Messages aux clients
