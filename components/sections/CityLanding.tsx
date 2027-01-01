@@ -276,7 +276,7 @@ export default function CityLanding({ city }: { city: City }) {
           <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10 max-w-3xl mx-auto">
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
-              <li><Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Prix du mouton en France : relevés et prix au kilo</Link></li>
+              <li><Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Prix du mouton de l&apos;Aïd {AID_YEAR} en France</Link></li>
               <li><Link href="/blog/reserver-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Réserver son mouton pour l&apos;Aïd {AID_YEAR}</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
               <li><Link href="/blog/date-aid-al-adha" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR}</Link></li>

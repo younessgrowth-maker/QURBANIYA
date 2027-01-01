@@ -9,16 +9,18 @@ import ProofBlock from "@/components/sections/ProofBlock";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { AID_DATE_FULL, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { blogHreflangAlternates } from "@/lib/i18n";
+import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
 
 // Page permanente : l'adresse ne porte pas d'année. À chaque édition, relever
 // de nouveaux prix, puis mettre à jour les blocs ci-dessous et UPDATED_*.
 const SLUG = "prix-mouton-aid";
 const PAGE_URL = `https://qurbaniya.fr/blog/${SLUG}`;
-const UPDATED_ISO = "2026-12-26";
-const UPDATED_LABEL = "26 décembre 2026";
+const UPDATED_ISO = "2027-01-01";
+const UPDATED_LABEL = "1er janvier 2027";
 
-const TITLE = `Prix du mouton en France : Aïd ${AID_YEAR}, vivant, au kilo`;
-const DESCRIPTION = `Combien coûte un mouton en France ? De 250 à 400 € l'animal entier à l'Aïd 2026, prix au kilo et selon le poids, repères pour l'Aïd ${AID_YEAR}.`;
+// « prix mouton aïd <année> » est la recherche qui amène le plus de visites en saison.
+const TITLE = `Prix du mouton de l'Aïd ${AID_YEAR} en France : vivant, au kilo`;
+const DESCRIPTION = `Mouton de l'Aïd ${AID_YEAR} en France : premiers prix annoncés de 280 à 420 €, contre ${MARKET_PRICE_RANGE} relevés en ${MARKET_PRICE_YEAR}. Prix vivant, au kilo, et sacrifice délégué à ${PRICE_AMOUNT} €.`;
 
 const SOURCES = {
   france3: {
@@ -45,8 +47,23 @@ const SOURCES = {
     label: "Ministère de l'Agriculture, page Aïd el-Kébir",
     url: "https://www.agriculture.gouv.fr/aid-el-kebir",
   },
+  moutonSalam: {
+    label: "Mouton Salam, offre Aïd 2027",
+    url: "https://moutonsalam.com/aid-el-adha/",
+  },
+  azzoug: {
+    label: "La ferme Azzoug, prix affichés en janvier 2027",
+    url: "https://www.lafermeazzoug.fr/",
+  },
 } as const;
 type SourceKey = keyof typeof SOURCES;
+
+// Premiers prix annoncés pour la prochaine édition. À compléter quand d'autres
+// vendeurs publient, ici et dans components/blog/guides/<langue>.ts.
+const NEXT_PRICES: { what: string; where: string; price: string; source: SourceKey }[] = [
+  { what: "Mouton avec abats, abattage compris, découpe à 20 €", where: "Vente en ligne, près de Montauban (82)", price: "349\xa0€", source: "moutonSalam" },
+  { what: "Agneau de 30 à plus de 49 kg, abattage à 25 € en plus", where: "Ferme, Les Pennes-Mirabeau (13)", price: "280 à 420\xa0€", source: "azzoug" },
+];
 
 const OBSERVED: { what: string; where: string; price: string; source: SourceKey }[] = [
   { what: "Agneau entier", where: "Boucherie, Clermont-Ferrand", price: "250 €", source: "france3" },
@@ -68,7 +85,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: `Quel sera le prix du mouton pour l'Aïd ${AID_YEAR} ?`,
-    a: `Nous n'avons trouvé aucun tarif publié en France pour l'Aïd ${AID_YEAR} à ce jour. Seul repère : en novembre 2026, l'agneau français valait 9,80 €/kg à l'entrée de l'abattoir, soit 7 % de plus qu'un an plus tôt.`,
+    a: `Les deux premiers vendeurs que nous avons relevés en janvier 2027 annoncent de 280 à 420 € l'animal, parfois avec l'abattage en plus. Autre repère : en novembre 2026, l'agneau français valait 9,80 €/kg à l'entrée de l'abattoir, soit 7 % de plus qu'un an plus tôt.`,
   },
   {
     q: "Quel est le prix du mouton au kilo ?",
@@ -89,7 +106,7 @@ const FAQ: { q: string; a: string }[] = [
 ];
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: PAGE_URL, languages: blogHreflangAlternates(SLUG) },
   openGraph: og({
@@ -152,13 +169,39 @@ const p = "text-text-muted leading-relaxed mb-4";
 const th = "text-left py-3 px-3 font-bold text-text-primary";
 const td = "py-3 px-3 align-top";
 
+function PriceTable({ rows }: { rows: typeof OBSERVED }) {
+  return (
+    <table className="w-full text-sm font-inter">
+      <thead>
+        <tr className="border-b-2 border-gold/30">
+          <th className={th}>Animal</th>
+          <th className={th}>Vendeur et source</th>
+          <th className={th}>Prix</th>
+        </tr>
+      </thead>
+      <tbody className="text-text-muted">
+        {rows.map((o) => (
+          <tr key={`${o.what}-${o.where}`} className="border-b border-gray-100">
+            <td className={td}>{o.what}</td>
+            <td className={td}>
+              {o.where}
+              <span className="block text-xs mt-1"><Source id={o.source} /></span>
+            </td>
+            <td className={`${td} font-bold text-text-primary sm:whitespace-nowrap`}>{o.price}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 const SECTIONS = [
-  { id: "releves", label: "Les prix relevés à l'Aïd 2026" },
+  { id: "aid", label: `Le prix pour l'Aïd ${AID_YEAR}` },
+  { id: "releves", label: `Les prix relevés à l'Aïd ${MARKET_PRICE_YEAR}` },
+  { id: "options", label: "Acheter en France ou déléguer" },
   { id: "kilo", label: "Le prix au kilo" },
   { id: "poids", label: "Le prix selon le poids" },
   { id: "vivant", label: "Le prix d'un mouton vivant" },
-  { id: "options", label: "Boucherie, abattoir ou délégation" },
-  { id: "aid", label: `À quoi s'attendre pour l'Aïd ${AID_YEAR}` },
   { id: "faq", label: "Questions fréquentes" },
 ];
 
@@ -187,14 +230,21 @@ export default function PrixMoutonAidPage() {
         </p>
 
         <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-6">
-          Prix du mouton en France : <span className="text-gold">combien prévoir pour l&apos;Aïd {AID_YEAR} ?</span>
+          Prix du mouton de l&apos;Aïd {AID_YEAR} en France : <span className="text-gold">combien prévoir ?</span>
         </h1>
+
+        <p className="text-lg text-text-muted leading-relaxed mb-6">
+          Les premiers prix annoncés pour {AID_YEAR}, ceux que nous avons relevés à l&apos;Aïd {MARKET_PRICE_YEAR}, le prix au kilo et le prix d&apos;un animal vivant, avec nos sources.
+        </p>
 
         <div className="bg-gold/5 border border-gold/20 rounded-xl p-5 md:p-6 mb-8">
           <h2 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">En bref</h2>
           <ul className="space-y-2 text-text-muted leading-relaxed list-disc pl-5">
             <li>
-              <strong className="text-text-primary">Animal entier en France : 250 à 400 €</strong> à l&apos;Aïd 2026, selon nos relevés.
+              <strong className="text-text-primary">Aïd {AID_YEAR} : 280 à 420 €</strong> l&apos;animal chez les deux premiers vendeurs relevés, abattage parfois en plus.
+            </li>
+            <li>
+              <strong className="text-text-primary">Aïd {MARKET_PRICE_YEAR} : {MARKET_PRICE_RANGE}</strong> l&apos;animal entier, selon nos relevés.
             </li>
             <li>
               <strong className="text-text-primary">Au kilo : 9,80 €</strong> de carcasse à l&apos;entrée de l&apos;abattoir en novembre 2026, et 16 € relevés en boucherie en mai.
@@ -223,33 +273,54 @@ export default function PrixMoutonAidPage() {
 
         <div className="space-y-10">
           <section>
+            <h2 id="aid" className={h2}>Quel prix pour un mouton à l&apos;Aïd {AID_YEAR} ?</h2>
+            <p className={p}>
+              L&apos;Aïd al-Adha {AID_YEAR} est attendu le {AID_DATE_FULL}, une date à confirmer selon l&apos;observation de la lune. La plupart des vendeurs n&apos;ont pas encore publié leurs prix. Voici les premiers que nous avons relevés en janvier 2027.
+            </p>
+            <PriceTable rows={NEXT_PRICES} />
+            <p className="text-text-muted text-sm leading-relaxed mt-4">
+              Ces prix peuvent changer avant l&apos;ouverture des ventes. Autre repère : fin 2026, le cours de l&apos;agneau était plus élevé qu&apos;un an plus tôt. Nous compléterons ce tableau au fur et à mesure.
+            </p>
+          </section>
+
+          <section>
             <h2 id="releves" className={h2}>Combien coûtait un mouton à l&apos;Aïd 2026 ?</h2>
             <p className={p}>
               Il n&apos;existe pas de tarif officiel du mouton de l&apos;Aïd. Voici des prix réellement affichés ou cités par des vendeurs en France pour l&apos;édition 2026.
             </p>
-            <table className="w-full text-sm font-inter">
-              <thead>
-                <tr className="border-b-2 border-gold/30">
-                  <th className={th}>Animal</th>
-                  <th className={th}>Vendeur et source</th>
-                  <th className={th}>Prix</th>
-                </tr>
-              </thead>
-              <tbody className="text-text-muted">
-                {OBSERVED.map((o) => (
-                  <tr key={`${o.what}-${o.where}`} className="border-b border-gray-100">
-                    <td className={td}>{o.what}</td>
-                    <td className={td}>
-                      {o.where}
-                      <span className="block text-xs mt-1"><Source id={o.source} /></span>
-                    </td>
-                    <td className={`${td} font-bold text-text-primary sm:whitespace-nowrap`}>{o.price}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <PriceTable rows={OBSERVED} />
             <p className="text-text-muted text-sm leading-relaxed mt-4">
               Ces quelques relevés donnent un ordre de grandeur, pas une moyenne nationale. Le poids, l&apos;abattage et la découpe ne sont pas toujours précisés : demandez-les avant de comparer.
+            </p>
+          </section>
+
+          <section>
+            <h2 id="options" className={h2}>Acheter un mouton en France ou déléguer son sacrifice ?</h2>
+            <DelegationComparison />
+            <div className="space-y-4 mt-6">
+              {[
+                {
+                  t: "Boucherie halal",
+                  d: "Vous récupérez la viande, souvent découpée. Demandez si l'animal est bien sacrifié à votre nom, quel jour, et si la découpe est comprise.",
+                },
+                {
+                  t: "Ferme ou abattoir agréé",
+                  d: "Vous pouvez parfois choisir l'animal. Vérifiez l'agrément, l'horaire de retrait et ce que couvre le prix : animal, abattage, découpe.",
+                },
+                {
+                  t: `Sacrifice délégué à l'étranger (${PRICE_AMOUNT} € avec Qurbaniya)`,
+                  d: "Le sacrifice est fait en votre nom, vous recevez une vidéo nominative et la viande est distribuée à des familles sur place. Vous ne recevez donc pas de viande. Les avis des savants divergent sur le sacrifice hors de son pays : en cas de doute, posez la question à votre imam.",
+                },
+              ].map((o) => (
+                <div key={o.t} className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
+                  <h3 className="font-bold text-text-primary mb-2">{o.t}</h3>
+                  <p className="text-text-muted text-sm leading-relaxed">{o.d}</p>
+                </div>
+              ))}
+            </div>
+            <p className="text-text-muted leading-relaxed mt-4">
+              Vous avez fait votre choix ?{" "}
+              <Link href="/blog/reserver-mouton-aid" className="text-gold underline underline-offset-2">Voyez où et quand réserver votre mouton</Link>.
             </p>
           </section>
 
@@ -306,42 +377,6 @@ export default function PrixMoutonAidPage() {
             </p>
             <p className="text-text-muted leading-relaxed">
               Attention : en France, vous ne pouvez pas sacrifier l&apos;animal chez vous. L&apos;abattage hors d&apos;un abattoir agréé est un délit passible de 6 mois d&apos;emprisonnement et de 15 000 € d&apos;amende (<Source id="mayenne" />). Des abattoirs temporaires sont agréés pour la fête : le ministère en publie la liste (<Source id="ministere" />).
-            </p>
-          </section>
-
-          <section>
-            <h2 id="options" className={h2}>Boucherie, abattoir ou délégation : que comparer ?</h2>
-            <DelegationComparison />
-            <div className="space-y-4 mt-6">
-              {[
-                {
-                  t: "Boucherie halal",
-                  d: "Vous récupérez la viande, souvent découpée. Demandez si l'animal est bien sacrifié à votre nom, quel jour, et si la découpe est comprise.",
-                },
-                {
-                  t: "Ferme ou abattoir agréé",
-                  d: "Vous pouvez parfois choisir l'animal. Vérifiez l'agrément, l'horaire de retrait et ce que couvre le prix : animal, abattage, découpe.",
-                },
-                {
-                  t: `Sacrifice délégué à l'étranger (${PRICE_AMOUNT} € avec Qurbaniya)`,
-                  d: "Le sacrifice est fait en votre nom, vous recevez une vidéo nominative et la viande est distribuée à des familles sur place. Vous ne recevez donc pas de viande. Les avis des savants divergent sur le sacrifice hors de son pays : en cas de doute, posez la question à votre imam.",
-                },
-              ].map((o) => (
-                <div key={o.t} className="bg-white border border-gray-100 rounded-xl p-5 shadow-sm">
-                  <h3 className="font-bold text-text-primary mb-2">{o.t}</h3>
-                  <p className="text-text-muted text-sm leading-relaxed">{o.d}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <h2 id="aid" className={h2}>À quoi s&apos;attendre pour l&apos;Aïd {AID_YEAR} ?</h2>
-            <p className={p}>
-              L&apos;Aïd al-Adha {AID_YEAR} est attendu le {AID_DATE_FULL}, une date à confirmer selon l&apos;observation de la lune. À notre connaissance, aucun tarif n&apos;est encore publié en France.
-            </p>
-            <p className="text-text-muted leading-relaxed">
-              Le seul repère fiable est le cours de l&apos;agneau, plus élevé qu&apos;un an plus tôt fin 2026. S&apos;il se maintient, une baisse des prix en boucherie serait surprenante. Nous mettrons cette page à jour quand les vendeurs publieront leurs prix.
             </p>
           </section>
 

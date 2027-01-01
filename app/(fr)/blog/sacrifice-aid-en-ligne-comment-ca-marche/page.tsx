@@ -58,7 +58,7 @@ export default function SacrificeEnLignePage() {
       faq={FAQ}
       related={[
         { href: "/blog/date-aid-al-adha", label: `Date de l'Aïd al-Adha ${AID_YEAR}` },
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
         { href: "/blog/sacrifice-aid-etranger", label: "Faire son sacrifice à l'étranger : l'avis des écoles" },
         { href: "/impact", label: "Où va la viande de votre sacrifice" },
         { href: "/faq", label: "Toutes les questions sur le sacrifice avec Qurbaniya" },

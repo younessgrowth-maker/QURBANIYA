@@ -8,7 +8,7 @@ import GuidePage, {
   guideP,
   type GuideMeta,
 } from "@/components/blog/GuidePage";
-import { MAX_QUANTITY_PER_ORDER } from "@/lib/constants";
+import { AID_YEAR, MAX_QUANTITY_PER_ORDER } from "@/lib/constants";
 import { FIQH_SOURCES as S } from "@/lib/fiqh-sources";
 
 // Page permanente. Contenu religieux : vérifier chaque affirmation dans la
@@ -57,7 +57,7 @@ export default function MoutonFamillePage() {
         { href: "/blog/sacrifice-aid-defunt", label: "Sacrifier pour un défunt ou un proche" },
         { href: "/blog/sacrifice-aid-etranger", label: "Faire son sacrifice à l'étranger : est-ce permis ?" },
         { href: "/blog/age-mouton-aid", label: "Âge et conditions du mouton de l'Aïd" },
-        { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
+        { href: "/blog/prix-mouton-aid", label: `Prix du mouton de l'Aïd ${AID_YEAR} en France` },
       ]}
     >
       <section>
