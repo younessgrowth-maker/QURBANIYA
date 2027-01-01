@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import LocalPrice from "@/components/ui/LocalPrice";
 import WaitlistForm from "@/components/forms/WaitlistForm";
 import { useInventory } from "@/components/providers/InventoryProvider";
 import { useLocale, usePath, useUi } from "@/components/providers/LocaleProvider";
@@ -31,6 +32,9 @@ export default function BookingCta({ source }: { source: string }) {
       <p className="text-white/80 text-sm mb-5 font-inter">
         {phase === "upcoming" ? cta.opening(bookingStartLabel(locale), PRICE_AMOUNT) : cta.included}
       </p>
+      {(phase === "upcoming" || phase === "open") && (
+        <LocalPrice className="text-white/80 text-sm -mt-3 mb-5 font-inter" />
+      )}
       {isWaitlist ? (
         <WaitlistForm source={source} year={waitlistYear} />
       ) : (

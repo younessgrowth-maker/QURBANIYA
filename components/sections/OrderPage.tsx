@@ -6,6 +6,7 @@ import InventoryStatus from "@/components/sections/InventoryStatus";
 import SoldOutPanel from "@/components/sections/SoldOutPanel";
 import CommanderTrustStrip from "@/components/sections/CommanderTrustStrip";
 import { ProductJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import LocalPrice from "@/components/ui/LocalPrice";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import {
   CURRENT_YEAR,
@@ -87,6 +88,7 @@ export default async function OrderPage({
                     next: NEXT_AID_YEAR,
                   })}
             </p>
+            {(open || isUpcoming) && <LocalPrice className="text-text-muted text-sm mt-2" />}
           </div>
 
           {isFull ? (

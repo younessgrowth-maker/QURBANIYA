@@ -243,6 +243,9 @@ export async function POST(req: NextRequest) {
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
+      // Le client hors zone euro peut payer dans sa monnaie, frais de change à sa
+      // charge. `amount_total`, le webhook et les remboursements restent en euros.
+      adaptive_pricing: { enabled: true },
       expires_at: sessionExpiresAt,
       ...(stripeDiscounts ? { discounts: stripeDiscounts } : {}),
       line_items: [

@@ -31,6 +31,8 @@ export interface UiStrings {
     contact: string;
     blog: string;
   };
+  /** Équivalent indicatif du prix dans la monnaie du visiteur. */
+  localPrice: (amount: string) => string;
   sticky: { eid: string; waitlist: string; order: (price: number) => string };
   cta: {
     waitlistTitle: (year: string) => string;
@@ -102,6 +104,7 @@ export const UI: Record<Locale, UiStrings> = {
       waitlist: "M'inscrire sur la liste d'attente",
       order: (p) => `Réserver mon mouton — ${p}€`,
     },
+    localPrice: (a) => `Environ ${a} dans votre monnaie, frais de change compris`,
     cta: {
       waitlistTitle: (y) => `Aïd ${y} : soyez prévenu de l'ouverture`,
       orderTitle: (y, p) => `Votre sacrifice pour l'Aïd ${y} : ${p} € tout inclus`,
@@ -175,6 +178,7 @@ export const UI: Record<Locale, UiStrings> = {
       waitlist: "Join the waiting list",
       order: (p) => `Book my sheep — €${p}`,
     },
+    localPrice: (a) => `About ${a} in your currency, conversion fee included`,
     cta: {
       waitlistTitle: (y) => `Eid ${y}: be told when booking opens`,
       orderTitle: (y, p) => `Your qurbani for Eid ${y}: €${p}, all included`,
@@ -251,6 +255,7 @@ export const UI: Record<Locale, UiStrings> = {
       waitlist: "Unirme a la lista de espera",
       order: (p) => `Reservar mi cordero — ${p} €`,
     },
+    localPrice: (a) => `Unos ${a} en su moneda, comisión de cambio incluida`,
     cta: {
       waitlistTitle: (y) => `Eid ${y}: le avisamos de la apertura`,
       orderTitle: (y, p) => `Su sacrificio para el Eid ${y}: ${p} € todo incluido`,
@@ -327,6 +332,7 @@ export const UI: Record<Locale, UiStrings> = {
       waitlist: "التسجيل في قائمة الانتظار",
       order: (p) => `احجز خروفي — ${p} €`,
     },
+    localPrice: (a) => `حوالي ${a} بعملتك، شاملةً رسوم التحويل`,
     cta: {
       waitlistTitle: (y) => `عيد ${y}: نُعلمك عند فتح الحجز`,
       orderTitle: (y, p) => `أضحيتك لعيد ${y}: ${p} € شاملة كل شيء`,
@@ -402,6 +408,7 @@ export const UI: Record<Locale, UiStrings> = {
       waitlist: "Bekleme listesine katıl",
       order: (p) => `Kurbanımı ayırt — ${p} €`,
     },
+    localPrice: (a) => `Kendi para biriminizde yaklaşık ${a}, döviz çevirme ücreti dahil`,
     cta: {
       waitlistTitle: (y) => `Kurban Bayramı ${y}: açılışı size haber verelim`,
       orderTitle: (y, p) => `Kurban Bayramı ${y} için kurbanınız: her şey dahil ${p} €`,

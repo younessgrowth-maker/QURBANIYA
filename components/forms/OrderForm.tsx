@@ -17,6 +17,7 @@ import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
 import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
 import type { Intention } from "@/types";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import {
   REFERRER_CREDIT_EUR,
@@ -895,6 +896,13 @@ export default function OrderForm({
             </span>
           </span>
         </div>
+        <LocalPrice
+          euros={
+            quantity * PRICE_AMOUNT -
+            (referralState.status === "valid" ? referralState.discountEur : 0)
+          }
+          className="mt-2 text-end text-text-muted-light text-xs"
+        />
       </div>
 
       {/* ── Erreur serveur (inventaire plein, aid_closed, etc.) ── */}

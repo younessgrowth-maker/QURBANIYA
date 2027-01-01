@@ -5,6 +5,7 @@ import { Check, Lock, CreditCard } from "lucide-react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
+import LocalPrice from "@/components/ui/LocalPrice";
 import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
 import { getStockStatus } from "@/lib/stock";
 import { useInventory } from "@/components/providers/InventoryProvider";
@@ -62,6 +63,7 @@ export default function Offer() {
                 <div className="text-[72px] md:text-[80px] font-black leading-none text-gradient-gold">
                   {t("{price}€", { price: PRICE_AMOUNT })}
                 </div>
+                <LocalPrice className="text-text-muted text-sm mt-2" />
                 <p className="text-text-muted text-sm mt-2">
                   {t("Par mouton · Tout inclus · TVA incluse")}
                 </p>
