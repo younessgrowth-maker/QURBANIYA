@@ -147,7 +147,7 @@ export const AR: Record<MessageKey, string> = {
   "Laisser un avis": "اكتب تقييمًا",
 
   // ─── Accueil : offre ─────────────────────────────────────────────────
-  "Mouton sélectionné conforme aux critères islamiques": "خروف تتوفر فيه شروط الأضحية",
+  "Mouton de plus d'un an, conforme aux critères islamiques": "خروف تجاوز عمره السنة وتتوفر فيه شروط الأضحية",
   "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd": "يذبحه شيخنا في أيام العيد",
   "Preuve vidéo nominative envoyée par email": "فيديو باسمك يصلك عبر البريد الإلكتروني",
   "Distribution de la viande aux familles dans le besoin": "توزيع اللحم على العائلات المحتاجة",

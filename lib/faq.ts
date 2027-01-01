@@ -22,6 +22,10 @@ export const FAQS: Faq[] = [
     a: "Oui. Le sacrifice est effectué par un cheikh diplômé, selon les règles islamiques strictes : animal éligible, orientation vers la Qibla, mention du nom d'Allah, et respect de l'animal.",
   },
   {
+    q: "Quel âge ont vos moutons ?",
+    a: "Tous nos moutons ont plus d'un an. Ils remplissent ainsi la condition d'âge des quatre écoles : un an révolu pour les malikites et les chaféites, six mois pour les hanbalites, et pour les hanafites si l'animal paraît avoir un an.",
+  },
+  {
     q: "Où a lieu le sacrifice, et vais-je recevoir la viande ?",
     a: "Le sacrifice a lieu à Madagascar. Vous ne recevez pas de viande : elle est entièrement distribuée sur place, à des familles dans le besoin. Vous recevez la vidéo nominative de votre sacrifice par email.",
   },

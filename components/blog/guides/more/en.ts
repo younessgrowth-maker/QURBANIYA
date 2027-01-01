@@ -746,7 +746,7 @@ export function guides(): Guide[] {
               ],
             },
             "These questions apply to a farm, a butcher or a delegated sacrifice service, ours included.",
-            "At Qurbaniya, the sheep are one year old or more. They therefore meet the age condition of all four schools. For any other question, [contact us](/en#faq) before you order.",
+            "At Qurbaniya, the sheep are over one year old. They therefore meet the age condition of all four schools. For any other question, [contact us](/en#faq) before you order.",
           ],
         },
         {

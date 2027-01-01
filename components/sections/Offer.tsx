@@ -12,7 +12,7 @@ import { useInventory } from "@/components/providers/InventoryProvider";
 import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 
 const inclusions = [
-  "Mouton sélectionné conforme aux critères islamiques",
+  "Mouton de plus d'un an, conforme aux critères islamiques",
   "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd",
   "Preuve vidéo nominative envoyée par email",
   "Distribution de la viande aux familles dans le besoin",

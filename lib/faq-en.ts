@@ -15,6 +15,10 @@ export const FAQS_EN: Faq[] = [
     a: "Yes. It is performed by a qualified sheikh following strict Islamic rules: an eligible animal, facing the Qibla, mentioning the name of Allah, and treating the animal with respect.",
   },
   {
+    q: "How old are your sheep?",
+    a: "All our sheep are over one year old. They therefore meet the age condition of the four schools: one full year for the Maliki and Shafi‘i schools, six months for the Hanbali school, and for the Hanafi school if the animal looks one year old.",
+  },
+  {
     q: "Where does the sacrifice take place, and will I receive the meat?",
     a: "The sacrifice takes place in Madagascar. You do not receive any meat: all of it is distributed there, to families in need. You receive the video of your sacrifice, with your name, by email.",
   },
