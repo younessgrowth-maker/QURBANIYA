@@ -83,6 +83,51 @@ const articles = [
     readTime: "3 min",
     category: "Guide pratique",
   },
+  {
+    slug: "sacrifice-aid-etranger",
+    title: "Faire son sacrifice de l'Aïd à l'étranger : est-ce permis ?",
+    excerpt:
+      "Ce que disent les quatre écoles, les avis contraires, la date à suivre et la viande donnée en totalité.",
+    date: "1er janvier 2027",
+    readTime: "4 min",
+    category: "Guide religieux",
+  },
+  {
+    slug: "un-mouton-par-famille",
+    title: "Un mouton suffit-il pour toute la famille ?",
+    excerpt:
+      "Couple, parents, enfants adultes, frères : combien de moutons prévoir selon l'avis que vous suivez.",
+    date: "1er janvier 2027",
+    readTime: "3 min",
+    category: "Guide religieux",
+  },
+  {
+    slug: "age-mouton-aid",
+    title: "Âge du mouton de l'Aïd : 6 mois ou 1 an ?",
+    excerpt:
+      "L'âge minimum selon les écoles, les défauts qui excluent l'animal et les questions à poser avant de payer.",
+    date: "1er janvier 2027",
+    readTime: "3 min",
+    category: "Guide pratique",
+  },
+  {
+    slug: "cheveux-ongles-aid",
+    title: "Cheveux et ongles avant l'Aïd : que faut-il faire ?",
+    excerpt:
+      "Qui est concerné, à partir de quelle date, en cas d'oubli et si vous déléguez votre sacrifice.",
+    date: "1er janvier 2027",
+    readTime: "3 min",
+    category: "Guide religieux",
+  },
+  {
+    slug: "sacrifice-aid-defunt",
+    title: "Sacrifier à l'Aïd pour un défunt ou un proche",
+    excerpt:
+      "Les trois cas à distinguer, l'avis des écoles et le nom à indiquer lors de la commande.",
+    date: "1er janvier 2027",
+    readTime: "3 min",
+    category: "Guide religieux",
+  },
 ];
 
 export default function BlogPage() {
