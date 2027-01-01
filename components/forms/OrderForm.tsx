@@ -712,7 +712,7 @@ export default function OrderForm({
                 {INTENTIONS.map((option) => (
                   <IntentionCard
                     key={option.value}
-                    label={t(option.label)}
+                    label={t(isGift && option.value === "pour_moi" ? "Pour mon proche" : option.label)}
                     icon={option.icon}
                     selected={blockIntention === option.value}
                     onSelect={() =>
@@ -938,7 +938,7 @@ export default function OrderForm({
               {t("Redirection en cours...")}
             </motion.div>
           ) : (
-            <Button type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
+            <Button id="order-submit" type="submit" size="lg" variant="primary" className="w-full" loading={isSubmitting}>
               {(() => {
                 const baseTotal = quantity * PRICE_AMOUNT;
                 const finalTotal =

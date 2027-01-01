@@ -253,4 +253,7 @@ export const EMAILS_EN = {
     "Didn't sign up yourself? Use the unsubscribe link below and we won't write to you again.",
   "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr":
     "You are receiving this email because this address was added to the waiting list on Qurbaniya",
+  "Pour votre proche": "For your loved one",
+  "Votre commande pour un sacrifice au nom de {name} est en attente de paiement.": "Your order for a sacrifice in the name of {name} is waiting for payment.",
+  "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>.": "Your sacrifice in the name of {name} is confirmed. Order number: <strong>{ref}</strong>.",
 } as const;

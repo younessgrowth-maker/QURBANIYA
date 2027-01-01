@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Loader2 } from "lucide-react";
 
 interface ButtonProps {
+  id?: string;
   variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md" | "lg";
   loading?: boolean;
@@ -52,6 +53,7 @@ export default function Button({
       disabled={isDisabled}
       onClick={onClick}
       aria-busy={loading}
+      id={rest.id}
       aria-label={rest["aria-label"]}
       className={cn(
         "relative inline-flex items-center justify-center gap-2 font-inter font-semibold tracking-wide rounded-button transition-all duration-300",

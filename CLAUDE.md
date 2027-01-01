@@ -127,7 +127,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Alertes de panne** : `alertAdmins()` (`lib/alerts.ts`) écrit aux `ADMIN_EMAILS`, sans jamais lever. Toute nouvelle tâche automatique passe par `withCronAlert`. Le cron `daily-check` compare Stripe et la base sur 72 h ; il signale, il ne corrige pas.
 - **N° d'étiquette** : `orders.label_number`, attribué une fois par un trigger au passage en `paid`, jamais recalculé ni réattribué. C'est lui qui relie une vidéo à son client.
 - **Provenance** : `orders.traffic_source` et `traffic_campaign` (`lib/traffic-source.ts`) disent d'où vient chaque commande ; mêmes colonnes dans `waitlist` pour les inscrits. Toute publicité porte `utm_source` et `utm_campaign`.
-- **Suivi** : « Sacrifice effectué » n'est jamais déduit de la date. Il faut la vidéo de chaque mouton, ou une édition terminée (`lib/order-status.ts`).
+- **Suivi** : « Sacrifice effectué » n'est jamais déduit de la date ni du paiement : il faut la vidéo de chaque mouton (`lib/order-status.ts`).
 - **Cadeau** : le nom de l'acheteur n'est jamais proposé comme nom à prononcer ; le client l'indique lui-même.
 - **Urgence** : rouge, triangle et mentions de rareté seulement quand `lib/stock.ts` les justifie, réservations ouvertes.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).

@@ -248,4 +248,7 @@ export const EMAILS_AR: Record<EmailKey, string> = {
     "لم تسجّل بنفسك؟ استعمل رابط إلغاء الاشتراك أدناه ولن نراسلك بعد ذلك.",
   "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr":
     "وصلتك هذه الرسالة لأن هذا العنوان سُجّل في قائمة انتظار Qurbaniya",
+  "Pour votre proche": "عن قريبك",
+  "Votre commande pour un sacrifice au nom de {name} est en attente de paiement.": "حجزك لأضحية باسم {name} في انتظار الدفع.",
+  "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>.": "أضحيتك باسم {name} مؤكدة. رقم الحجز: <strong>{ref}</strong>.",
 };

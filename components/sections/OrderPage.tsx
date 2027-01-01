@@ -70,7 +70,7 @@ export default async function OrderPage({
                 ? t("Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.")
                 : open
                 ? t.rich(
-                    "Sacrifice le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>",
+                    "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>",
                     bold,
                     { date: aidLabel(locale, "long"), price: PRICE_AMOUNT }
                   )

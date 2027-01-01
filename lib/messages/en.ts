@@ -237,8 +237,8 @@ export const EN = {
   "RÉSERVATIONS <b>AÏD {year} CLOSES</b>": "EID {year} ORDERS: <b>CLOSED</b>",
   "Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.":
     "All places are taken. One may become free: join the waiting list below.",
-  "Sacrifice le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
-    "Sacrifice on <b>{date}</b>. Video with your name by email, meat given to families in need. <b>€{price} all included.</b>",
+  "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
+    "Eid is expected on <b>{date}</b>. Video with your name by email, meat given to families in need. <b>€{price} all included.</b>",
   "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>":
     "Orders open on {date}. <b>€{price} all included.</b>",
   "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>":
@@ -568,7 +568,6 @@ export const EN = {
   "Paiement non abouti": "Payment not completed",
   "Votre paiement n'a pas abouti : aucun sacrifice n'est réservé.": "Your payment was not completed, so no sacrifice has been booked.",
   "Paiement en attente": "Payment pending",
-  "Sacrifices en cours": "Sacrifices under way",
   "Sacrifice": "Your sacrifice",
   "Il sera prévu une fois votre paiement confirmé.": "It will be planned once your payment is confirmed.",
   "Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.": "The sacrifices take place during the days of Eid. Your video will confirm that yours has been done.",
@@ -577,4 +576,7 @@ export const EN = {
   "Utiliser « {name} »": "Use “{name}”",
   "Rien n'a été débité. Vous pouvez reprendre votre commande ci-dessous.": "You have not been charged. You can start your order again below.",
   "Cette adresse est la vôtre. Indiquez celle de votre proche, ou décochez l'envoi par email.": "This is your own address. Enter your loved one's, or untick the email option.",
+  "Pour votre proche": "For your loved one",
+  "Pour mon proche": "For my loved one",
+  "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "Your video is not available yet. Message us and we will check your order.",
 } as const;

@@ -232,8 +232,8 @@ export const AR: Record<MessageKey, string> = {
   "RÉSERVATIONS <b>AÏD {year} CLOSES</b>": "حجز عيد {year}: <b>مغلق</b>",
   "Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.":
     "حُجزت كل الخراف. قد يتوفر خروف لاحقًا: سجّل في قائمة الانتظار أدناه.",
-  "Sacrifice le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
-    "الذبح يوم <b>{date}</b>. فيديو باسمك عبر البريد الإلكتروني، واللحم للعائلات المحتاجة. <b>{price}\u00a0€ شاملة كل شيء.</b>",
+  "Aïd prévu le <b>{date}</b>. Vidéo nominative par email, viande aux nécessiteux. <b>{price}€ tout inclus.</b>":
+    "العيد متوقع يوم <b>{date}</b>. فيديو باسمك عبر البريد الإلكتروني، واللحم للعائلات المحتاجة. <b>{price}\u00a0€ شاملة كل شيء.</b>",
   "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>":
     "يفتح الحجز في {date}. <b>{price}\u00a0€ شاملة كل شيء.</b>",
   "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>":
@@ -555,7 +555,6 @@ export const AR: Record<MessageKey, string> = {
   "Paiement non abouti": "لم يكتمل الدفع",
   "Votre paiement n'a pas abouti : aucun sacrifice n'est réservé.": "لم يكتمل الدفع، ولم تُحجز أي أضحية.",
   "Paiement en attente": "في انتظار الدفع",
-  "Sacrifices en cours": "الذبح جارٍ",
   "Sacrifice": "أضحيتك",
   "Il sera prévu une fois votre paiement confirmé.": "يُحدَّد موعدها بعد تأكيد الدفع.",
   "Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.": "تُذبح الأضاحي خلال أيام العيد. وسيؤكد لك الفيديو أن أضحيتك قد ذُبحت.",
@@ -564,4 +563,7 @@ export const AR: Record<MessageKey, string> = {
   "Utiliser « {name} »": "استعمل «{name}»",
   "Rien n'a été débité. Vous pouvez reprendre votre commande ci-dessous.": "لم يُخصم أي مبلغ. يمكنك إكمال حجزك أدناه.",
   "Cette adresse est la vôtre. Indiquez celle de votre proche, ou décochez l'envoi par email.": "هذا بريدك أنت. اكتب بريد من تُهدى إليه الأضحية، أو ألغِ خيار الإرسال بالبريد.",
+  "Pour votre proche": "عن قريبك",
+  "Pour mon proche": "عن قريبي",
+  "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "الفيديو غير متوفر بعد. راسلنا وسنتحقق من حجزك.",
 };

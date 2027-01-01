@@ -26,20 +26,18 @@ export interface OrderStep {
 
 export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"): OrderStep[] {
   const t = getT(locale);
-  // AID_DATE est la date de l'édition EN COURS. Une commande d'une édition
-  // précédente a forcément déjà eu son sacrifice : sans ce test, après le
-  // passage des constantes à l'année suivante, son suivi serait revenu à
-  // « sacrifice prévu le … » avec la date de la nouvelle édition.
+  // AID_DATE est la date de l'édition EN COURS : sans ce test, le suivi d'une
+  // commande plus ancienne annoncerait la date de la nouvelle édition.
   const isPastSeason = (order.season ?? CURRENT_YEAR) < CURRENT_YEAR;
   const aidStarted = now.getTime() >= AID_DATE.getTime();
   const isPaid = order.payment_status === "paid";
   const isFailed = order.payment_status === "failed";
   const videoSent = order.video_sent === true;
   const allVideosReady = expandOrderToSacrifices(order).every((s) => s.videoPath);
-  // « Effectué » n'est jamais déduit de l'heure : il faut la vidéo de chaque
-  // mouton, ou une édition terminée. Le jour de l'Aïd, les sacrifices sont en
-  // cours, et le client règle parfois ses propres actes sur cette information.
-  const sacrificeDone = isPaid && (isPastSeason || videoSent || allVideosReady);
+  // « Effectué » n'est jamais déduit de la date ni du paiement : il faut la
+  // vidéo de chaque mouton. Le client règle parfois ses propres actes sur
+  // cette information. `video_sent` n'est posé que si toutes les vidéos existent.
+  const sacrificeDone = isPaid && (videoSent || allVideosReady);
 
   const received: OrderStep = {
     id: "received",
@@ -92,16 +90,14 @@ export function buildOrderSteps(order: Order, now: Date, locale: Locale = "fr"):
     },
     {
       id: "sacrifice",
-      label: sacrificeDone
-        ? t("Sacrifice effectué")
-        : isPaid && aidStarted
-          ? t("Sacrifices en cours")
-          : t("Sacrifice"),
+      label: sacrificeDone ? t("Sacrifice effectué") : t("Sacrifice"),
       description: sacrificeDone
         ? t("Votre sacrifice a été effectué en votre nom par le cheikh, conformément à la Sounnah.")
         : !isPaid
           ? t("Il sera prévu une fois votre paiement confirmé.")
-          : aidStarted
+          : isPastSeason
+            ? t("Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.")
+            : aidStarted
             ? t("Les sacrifices ont lieu pendant les jours de l'Aïd. Votre vidéo confirmera que le vôtre a été accompli.")
             : t("Sacrifice prévu le {date}, jour de l'Aïd al-Adha.", { date: aidLabel(locale, "long") }),
       status: sacrificeDone ? "done" : "pending",
