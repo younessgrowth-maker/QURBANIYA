@@ -1,3 +1,4 @@
+import { intentionLabel } from "@/lib/intention";
 import { Resend } from "resend";
 import type { Order } from "@/types";
 import { unsubscribeHeaders, unsubscribeUrl } from "@/lib/unsubscribe";
@@ -49,7 +50,9 @@ type SendEmailParams = Parameters<Resend["emails"]["send"]>[0];
  * crons, livraison vidéo) considéraient l'email comme parti et posaient
  * leur marqueur `*_sent_at` alors que rien n'avait été envoyé.
  */
-async function sendEmail(params: SendEmailParams) {
+async function sendEmail(message: SendEmailParams) {
+  // L'expéditeur est une adresse noreply : sans ceci, la réponse d'un client se perd.
+  const params = { replyTo: SUPPORT_EMAIL, ...message };
   let result = await getResend().emails.send(params);
   // Resend limite le nombre d'envois par seconde : à l'ouverture, ou pendant un
   // envoi groupé, on patiente au lieu de perdre l'email.
@@ -206,12 +209,6 @@ function money(amount: number, locale: Locale): string {
     : euroLabel(amount, locale);
 }
 
-const INTENTIONS = {
-  pour_moi: "Pour vous-même",
-  famille: "Pour votre famille",
-  sadaqa: "En sadaqa",
-} as const;
-
 /* ── Helper: référence commande ── */
 function orderRef(order: Order): string {
   return formatOrderRef(order.id, order.season);
@@ -308,7 +305,7 @@ export async function sendOrderConfirmation(order: Order) {
               return `
                 <tr>
                   <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Intention")}</td>
-                  <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">${t(INTENTIONS[order.intention])}</td>
+                  <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">${t(intentionLabel(order.intention, order.is_gift))}</td>
                 </tr>
                 <tr>
                   <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("Niyyah")}</td>
@@ -322,7 +319,7 @@ export async function sendOrderConfirmation(order: Order) {
                   <tr>
                     <td style="color:#5C5347;font-size:14px;padding:6px 0;">${t("{nth} sacrifice", { nth: ordinal(i + 1, locale) })}</td>
                     <td style="color:#1A1A18;font-size:14px;padding:6px 0;text-align:right;">
-                      <span style="color:#5C5347;">${t(INTENTIONS[s.intention])} · </span>
+                      <span style="color:#5C5347;">${t(intentionLabel(s.intention, order.is_gift))} · </span>
                       <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;font-weight:bold;">${esc(s.niyyah)}</span>
                     </td>
                   </tr>
@@ -497,7 +494,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
   // Phrase d'accroche : adapte au pluriel et liste les niyyahs si multi
   const introSentence =
     sacrificesList.length === 1
-      ? t(cartIntro[order.intention], {
+      ? t(order.is_gift && order.intention === "pour_moi" ? "Votre commande pour un sacrifice au nom de {name} est en attente de paiement." : cartIntro[order.intention], {
           name: `<strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong>`,
         })
       : t("Votre commande pour <strong>{n} sacrifices</strong> est en attente de paiement.", { n: qty });
@@ -509,7 +506,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
 
     <p style="margin:0 0 24px;color:#5C5347;font-size:15px;line-height:1.7;">
       ${introSentence}
-      ${t("Aïd {year} approche (le {date}) et les places se remplissent vite.", { year: AID_YEAR, date: aidLabel(locale, "short") })}
+      ${t("L'Aïd al-Adha {year} est prévu le {date}. Vous pouvez annuler et être remboursé intégralement tant que le sacrifice n'a pas eu lieu.", { year: AID_YEAR, date: aidLabel(locale, "short") })}
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #EFE9DF;border-radius:12px;margin:0 0 28px;">
@@ -545,7 +542,7 @@ export async function sendAbandonedCartReminder(order: Order, resumeUrl: string)
                     <tr>
                       <td style="color:#5C5347;font-size:14px;padding:5px 0;">${t("{nth} sacrifice", { nth: ordinal(i + 1, locale) })}</td>
                       <td style="color:#1A1A18;font-size:14px;padding:5px 0;text-align:right;">
-                        <span style="color:#5C5347;">${t(INTENTIONS[s.intention])} · </span>
+                        <span style="color:#5C5347;">${t(intentionLabel(s.intention, order.is_gift))} · </span>
                         <span style="color:#B8860B;font-family:Georgia,serif;font-style:italic;font-weight:bold;">${esc(s.niyyah)}</span>
                       </td>
                     </tr>
@@ -911,7 +908,7 @@ export async function sendAidReminder(order: Order) {
 
   const introSentence =
     qty === 1
-      ? t(reminderIntro[order.intention], {
+      ? t(order.is_gift && order.intention === "pour_moi" ? "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>." : reminderIntro[order.intention], {
           name: `<strong style="color:#1A1A18;font-family:Georgia,serif;font-style:italic;">${esc(order.niyyah)}</strong>`,
           ref: orderRef(order),
         })
@@ -923,7 +920,7 @@ export async function sendAidReminder(order: Order) {
       : sacrificesList
           .map(
             (s, i) =>
-              `<strong>${t("{nth} sacrifice&nbsp;:", { nth: ordinal(i + 1, locale) })}</strong> <span style="color:#5C5347;">${t(INTENTIONS[s.intention])}</span> · <span style="font-family:Georgia,serif;font-style:italic;color:#B8860B;font-weight:bold;">${esc(s.niyyah)}</span><br>`
+              `<strong>${t("{nth} sacrifice&nbsp;:", { nth: ordinal(i + 1, locale) })}</strong> <span style="color:#5C5347;">${t(intentionLabel(s.intention, order.is_gift))}</span> · <span style="font-family:Georgia,serif;font-style:italic;color:#B8860B;font-weight:bold;">${esc(s.niyyah)}</span><br>`
           )
           .join("");
 

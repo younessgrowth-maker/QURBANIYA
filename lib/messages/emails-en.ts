@@ -100,8 +100,8 @@ export const EMAILS_EN = {
     "Your order for a sacrifice as sadaqah, in the name of {name}, is waiting for payment.",
   "Votre commande pour <strong>{n} sacrifices</strong> est en attente de paiement.":
     "Your order for <strong>{n} sacrifices</strong> is waiting for payment.",
-  "Aïd {year} approche (le {date}) et les places se remplissent vite.":
-    "Eid {year} is coming up on {date}, and the number of sheep is limited.",
+  "L'Aïd al-Adha {year} est prévu le {date}. Vous pouvez annuler et être remboursé intégralement tant que le sacrifice n'a pas eu lieu.":
+    "Eid al-Adha {year} is expected on {date}. You can cancel and get a full refund as long as the sacrifice has not taken place.",
   "Récap de votre commande": "Your order",
   "{n} sacrifices mouton — Aïd {year}": "Qurbani, {n} sheep — Eid {year}",
   "Sacrifice mouton — Aïd {year}": "Qurbani, 1 sheep — Eid {year}",
@@ -253,4 +253,7 @@ export const EMAILS_EN = {
     "Didn't sign up yourself? Use the unsubscribe link below and we won't write to you again.",
   "Vous recevez cet email car cette adresse a été inscrite sur la liste d'attente de qurbaniya.fr":
     "You are receiving this email because this address was added to the waiting list on Qurbaniya",
+  "Pour votre proche": "For your loved one",
+  "Votre commande pour un sacrifice au nom de {name} est en attente de paiement.": "Your order for a sacrifice in the name of {name} is waiting for payment.",
+  "Votre sacrifice au nom de {name} est confirmé — référence <strong>{ref}</strong>.": "Your sacrifice in the name of {name} is confirmed. Order number: <strong>{ref}</strong>.",
 } as const;

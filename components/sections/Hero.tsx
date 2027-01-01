@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { Lock, Zap, ArrowDown, Shield } from "lucide-react";
+import { Lock, ArrowDown, Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CountdownTimer from "@/components/ui/CountdownTimer";
 import HeroGuarantees from "@/components/ui/HeroGuarantees";
@@ -147,7 +147,6 @@ export default function Hero() {
                 {t("Vidéo garantie")}
               </span>
               <span className="flex items-center gap-2 text-gold-light font-semibold font-inter">
-                <Zap size={13} className="fill-current" />
                 {urgency.short}
               </span>
             </motion.div>

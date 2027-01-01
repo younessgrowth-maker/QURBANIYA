@@ -1,12 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Lock, CreditCard, Zap } from "lucide-react";
-import StockGauge from "@/components/ui/StockGauge";
+import { Check, Lock, CreditCard } from "lucide-react";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { AID_YEAR, MAX_QUANTITY_PER_ORDER, PRICE_AMOUNT } from "@/lib/constants";
+import { getStockStatus } from "@/lib/stock";
 import { useInventory } from "@/components/providers/InventoryProvider";
 import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 
@@ -21,7 +21,8 @@ const inclusions = [
 export default function Offer() {
   const t = useT();
   const path = usePath();
-  const { phase, isWaitlist, waitlistYear } = useInventory();
+  const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
+  const stock = getStockStatus(remaining, total);
   const urgency = useUrgency(phase === "upcoming");
   return (
     <section className="bg-bg-secondary section-padding" id="offre">
@@ -40,12 +41,12 @@ export default function Offer() {
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="relative max-w-[560px] mx-auto"
         >
-          {/* Limited places sticker */}
-          <div className="absolute -top-3 -end-3 z-20">
-            <div className="bg-urgency text-white text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full rotate-[8deg] shadow-lg">
-              {t("Places limitées")}
+          {/* Rareté : seulement quand le stock réel la justifie (lib/stock) */}
+          {phase === "open" && stock.label && (
+            <div className="absolute -top-3 end-4 z-20 bg-primary text-white text-xs font-bold px-3 py-1.5 rounded-full">
+              {t(stock.label)}
             </div>
-          </div>
+          )}
 
           <div className="relative overflow-hidden rounded-card bg-white shadow-elevated gradient-border">
             {/* Top label */}
@@ -88,11 +89,6 @@ export default function Offer() {
                 ))}
               </ul>
 
-              {/* Stock gauge */}
-              <div className="mb-6">
-                <StockGauge variant="compact" />
-              </div>
-
               {/* CTA — bascule en liste d'attente quand sold-out */}
               <Link href={path("/commander")} className="block">
                 <Button size="lg" variant="primary" className="w-full text-base glow-pulse">
@@ -112,8 +108,7 @@ export default function Offer() {
                 <span>{t("Vidéo garantie")}</span>
                 <span>&middot;</span>
                 <span className="flex items-center gap-1 text-gold font-semibold">
-                  <Zap size={11} className="fill-current" />
-                  {urgency.short}
+                                    {urgency.short}
                 </span>
               </div>
             </div>

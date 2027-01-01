@@ -3,74 +3,31 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Package, Download, Video, LogOut, Check } from "lucide-react";
+import { Package, Video, LogOut } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Button from "@/components/ui/Button";
 import { cn, orderRef } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
-import type { Order } from "@/types";
-import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import type { Order, PaymentStatus } from "@/types";
+import { CURRENT_YEAR } from "@/lib/constants";
+import { buildOrderSteps } from "@/lib/order-status";
+import { expandOrderToSacrifices } from "@/lib/sacrifices";
 
-/* ── Status config ── */
-const STATUS_MAP: Record<string, { label: string; color: string; bg: string }> = {
-  pending: { label: "En attente de paiement", color: "text-yellow-400", bg: "bg-yellow-400/10 border-yellow-400/30" },
-  paid: { label: "Commande confirmée", color: "text-green-accent", bg: "bg-green-accent/10 border-green-accent/30" },
-  sacrificed: { label: "Sacrifice effectué", color: "text-gold", bg: "bg-gold/10 border-gold/30" },
-  video_sent: { label: "Vidéo envoyée", color: "text-green-light", bg: "bg-green-light/10 border-green-light/30" },
+const STATUS_MAP: Record<PaymentStatus, { label: string; className: string }> = {
+  pending: { label: "En attente de paiement", className: "text-gold-dark bg-gold/10 border-gold/30" },
+  paid: { label: "Payée", className: "text-emerald bg-emerald/10 border-emerald/30" },
+  failed: { label: "Paiement non abouti", className: "text-text-muted bg-bg-tertiary border-gray-200" },
+  refunded: { label: "Remboursée", className: "text-text-muted bg-bg-tertiary border-gray-200" },
 };
-
-/* ── Timeline ── */
-const TIMELINE_STEPS = ["Commandé", "Confirmé", "Sacrifice", "Vidéo envoyée"];
-
-function getStepIndex(status: string): number {
-  switch (status) {
-    case "pending": return 0;
-    case "paid": return 1;
-    case "sacrificed": return 2;
-    case "video_sent": return 3;
-    default: return 0;
-  }
-}
-
-function StatusTimeline({ status }: { status: string }) {
-  const active = getStepIndex(status);
-
-  return (
-    <div className="flex items-center gap-0 mt-5">
-      {TIMELINE_STEPS.map((step, i) => (
-        <div key={step} className="flex items-center flex-1 last:flex-none">
-          <div className="flex flex-col items-center">
-            <div className={cn(
-              "w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors",
-              i <= active
-                ? "bg-gold border-gold text-white"
-                : "bg-bg-tertiary border-text-muted-light/20 text-text-muted-light"
-            )}>
-              {i <= active ? <Check size={12} strokeWidth={3} /> : i + 1}
-            </div>
-            <span className={cn(
-              "text-[10px] mt-1.5 whitespace-nowrap",
-              i <= active ? "text-gold font-semibold" : "text-text-muted-light"
-            )}>
-              {step}
-            </span>
-          </div>
-          {i < TIMELINE_STEPS.length - 1 && (
-            <div className={cn(
-              "flex-1 h-0.5 mx-1 mt-[-14px]",
-              i < active ? "bg-gold" : "bg-text-muted-light/20"
-            )} />
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /* ── Order Card ── */
 function OrderCard({ order }: { order: Order }) {
-  const status = STATUS_MAP[order.payment_status] || STATUS_MAP.pending;
-  const orderNum = orderRef(order.id, order.season);
+  const status = STATUS_MAP[order.payment_status];
+  const names = expandOrderToSacrifices(order).map((s) => s.niyyah);
+  // `amount` est le prix unitaire : total payé = prix × quantité − avoir.
+  const total = order.amount * (order.quantity ?? 1) - (order.discount_amount ?? 0);
+  const steps = buildOrderSteps(order, new Date());
+  const current = steps.find((s) => s.status === "current") ?? steps[steps.length - 1];
 
   return (
     <motion.div
@@ -78,42 +35,54 @@ function OrderCard({ order }: { order: Order }) {
       animate={{ opacity: 1, y: 0 }}
       className="bg-white border border-gray-200 rounded-xl p-6"
     >
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-text-primary font-bold flex items-center gap-2">
-            Sacrifice Mouton · Aïd {order.season ?? CURRENT_YEAR}
-          </h3>
-          <p className="text-text-muted-light text-sm mt-0.5">Commande #{orderNum}</p>
+          <h2 className="text-text-primary font-bold">Aïd al-Adha {order.season ?? CURRENT_YEAR}</h2>
+          <p className="text-text-muted text-sm mt-0.5">
+            Commande {orderRef(order.id, order.season)}
+          </p>
         </div>
-        <span className={cn("px-3 py-1 rounded-full text-xs font-bold border", status.bg, status.color)}>
+        <span className={cn("px-3 py-1 rounded-full text-xs font-bold border", status.className)}>
           {status.label}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 text-sm mb-4">
+      <dl className="grid grid-cols-2 gap-3 text-sm mb-4">
         <div>
-          <span className="text-text-muted-light">Niyyah</span>
-          <p className="text-text-primary font-medium">{order.niyyah}</p>
+          <dt className="text-text-muted">{names.length > 1 ? "Noms" : "Nom"}</dt>
+          {names.map((name, i) => (
+            <dd key={i} className="text-text-primary font-medium break-words">{name}</dd>
+          ))}
         </div>
         <div>
-          <span className="text-text-muted-light">Montant</span>
-          <p className="text-gold font-bold">{PRICE_AMOUNT},00€</p>
+          <dt className="text-text-muted">
+            {names.length > 1 ? `Montant, ${names.length} moutons` : "Montant"}
+          </dt>
+          <dd className="text-text-primary font-bold">{total.toFixed(2).replace(".", ",")} €</dd>
         </div>
+      </dl>
+
+      <div className="rounded-lg bg-bg-secondary p-4">
+        <p className="text-sm font-bold text-text-primary">{current.label}</p>
+        <p className="text-sm text-text-muted mt-1 leading-relaxed">{current.description}</p>
       </div>
 
-      <StatusTimeline status={order.payment_status} />
-
-      {/* Action buttons */}
-      <div className="flex gap-3 mt-5 pt-5 border-t border-gray-200">
-        <button className="flex items-center gap-1.5 text-text-muted text-sm hover:text-gold transition-colors">
-          <Download size={14} />
-          Télécharger le reçu
-        </button>
-        {order.video_sent && (
-          <button className="flex items-center gap-1.5 text-gold text-sm font-semibold hover:text-gold-light transition-colors">
+      <div className="flex flex-wrap gap-x-6 mt-4">
+        <Link
+          href={`/ma-commande/${order.id}`}
+          className="inline-flex items-center gap-1.5 min-h-11 text-primary text-sm font-semibold underline underline-offset-4"
+        >
+          <Package size={14} />
+          Suivre cette commande
+        </Link>
+        {order.payment_status === "paid" && order.video_sent && (
+          <Link
+            href="/ma-video"
+            className="inline-flex items-center gap-1.5 min-h-11 text-primary text-sm font-semibold underline underline-offset-4"
+          >
             <Video size={14} />
-            Voir la vidéo
-          </button>
+            Voir ma vidéo
+          </Link>
         )}
       </div>
     </motion.div>

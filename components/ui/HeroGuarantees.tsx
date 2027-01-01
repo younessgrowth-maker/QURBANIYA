@@ -86,8 +86,8 @@ export default function HeroGuarantees() {
         transition={{ duration: 0.4 }}
         className="flex items-center justify-center gap-2 mb-5"
       >
-        <Clock size={13} className="text-urgency flex-shrink-0" />
-        <span className="text-[11px] md:text-xs uppercase tracking-[0.12em] font-bold text-urgency leading-none">
+        <Clock size={13} className="text-text-muted flex-shrink-0" />
+        <span className="text-[11px] md:text-xs uppercase tracking-[0.12em] font-bold text-text-muted leading-none">
           {countdown}
         </span>
         <span className="text-text-muted-light text-xs leading-none hidden sm:inline">

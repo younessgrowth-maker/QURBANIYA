@@ -109,16 +109,27 @@ export const GET = withCronAlert("abandoned-cart", async (req: NextRequest) => {
       // Limité à la MÊME saison : sans ce filtre, tout client d'une édition
       // précédente voyait sa nouvelle commande passée en `failed` dès le
       // premier passage du cron.
-      const { data: alreadyPaid } = await supabase
+      //
+      // Seules les tentatives ouvertes AVANT ce paiement sont obsolètes. Une
+      // commande commencée après (un mouton de plus, pour un proche) est un
+      // vrai panier : on ne ferme pas sa page de paiement.
+      const { data: settledRows, error: settledError } = await supabase
         .from("orders")
-        .select("id")
+        .select("payment_status, confirmation_email_sent_at, refunded_at, updated_at")
         .ilike("email", escapeLike(order.email))
         .in("payment_status", ["paid", "refunded"])
-        .eq("season", order.season ?? CURRENT_YEAR)
-        .limit(1)
-        .maybeSingle();
+        .eq("season", order.season ?? CURRENT_YEAR);
+      if (settledError) throw new Error(settledError.message);
+      const obsolete = (settledRows ?? []).some((o) => {
+        // La confirmation part juste après le paiement. Sans elle, `updated_at`
+        // est plus tardif : au pire on ferme, on ne relance jamais un doublon.
+        const settledAt =
+          (o.payment_status === "refunded" ? o.refunded_at : o.confirmation_email_sent_at) ??
+          o.updated_at;
+        return new Date(settledAt) >= new Date(order.created_at);
+      });
 
-      if (alreadyPaid) {
+      if (obsolete) {
         // On ferme d'abord la session Stripe : sinon le client pourrait
         // encore payer une commande qu'on vient de marquer `failed`, et le
         // webhook ne la retrouverait pas. Si elle n'est plus ouverte

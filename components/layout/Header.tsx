@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
-import { Menu, X, Zap, User } from "lucide-react";
+import { Menu, X, User } from "lucide-react";
 import Button from "@/components/ui/Button";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { useLocale, usePath, useUi, useUrgency } from "@/components/providers/LocaleProvider";
@@ -157,10 +157,9 @@ export default function Header() {
 
           {/* Right side */}
           <div className="flex items-center gap-3 md:gap-4">
-            {/* Urgency badge — desktop */}
+            {/* Date d'ouverture ou délai — desktop */}
             {notice && (
-              <div className="hidden md:flex lg:hidden xl:flex items-center gap-1.5 text-urgency text-xs font-semibold whitespace-nowrap">
-                <Zap size={12} className="fill-current" />
+              <div className="hidden md:flex lg:hidden xl:flex items-center gap-1.5 text-text-muted text-xs font-semibold whitespace-nowrap">
                 <span>{notice}</span>
               </div>
             )}
@@ -259,9 +258,8 @@ export default function Header() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25, duration: 0.3 }}
-                className={`${notice ? "flex" : "hidden"} items-center gap-1.5 text-urgency text-sm font-semibold mt-4`}
+                className={`${notice ? "flex" : "hidden"} items-center gap-1.5 text-text-muted text-sm font-semibold mt-4`}
               >
-                <Zap size={14} className="fill-current" />
                 <span>{notice}</span>
               </motion.div>
 

@@ -22,6 +22,7 @@ import Button from "@/components/ui/Button";
 import { ordinal } from "@/lib/i18n";
 import { euroLabel, minusSign } from "@/lib/money";
 import { orderRef } from "@/lib/utils";
+import { intentionLabel } from "@/lib/intention";
 import { clearOrderDraft } from "@/lib/order-draft";
 import { whatsappUrl, CURRENT_YEAR } from "@/lib/constants";
 import type { Intention, PaymentMethod, PaymentStatus } from "@/types";
@@ -34,6 +35,7 @@ type OrderPublic = {
   email: string;
   niyyah: string;
   intention: Intention;
+  is_gift?: boolean;
   amount: number;
   quantity?: number;
   sacrifices?: Array<{ niyyah: string; intention: Intention }>;
@@ -217,6 +219,7 @@ function StripeConfirmationView({
 
           {isPaid && order && (
             <NiyyahCard
+              isGift={order.is_gift}
               sacrifices={
                 order.sacrifices?.length
                   ? order.sacrifices
@@ -611,11 +614,11 @@ function OrderRecapCard({ order, isPaid }: { order: OrderPublic; isPaid: boolean
             <RecapRow
               key={i}
               label={t("{nth} sacrifice", { nth: ordinal(i + 1, locale) })}
-              value={`${t(INTENTION_LABELS[s.intention])} · ${s.niyyah}`}
+              value={`${t(intentionLabel(s.intention, order.is_gift))} · ${s.niyyah}`}
             />
           ))
         ) : (
-          <RecapRow label={t("Intention")} value={t(INTENTION_LABELS[order.intention])} />
+          <RecapRow label={t("Intention")} value={t(intentionLabel(order.intention, order.is_gift))} />
         )}
         <RecapRow label={t("Année")} value={t("Aïd el-Kébir {date}", { date: CURRENT_YEAR })} />
         {discount > 0 && (
@@ -660,7 +663,7 @@ function RecapRow({
   );
 }
 
-function NiyyahCard({ sacrifices }: { sacrifices: { niyyah: string; intention: Intention }[] }) {
+function NiyyahCard({ sacrifices, isGift }: { sacrifices: { niyyah: string; intention: Intention }[]; isGift?: boolean }) {
   const t = useT();
   return (
     <motion.div
@@ -694,7 +697,7 @@ function NiyyahCard({ sacrifices }: { sacrifices: { niyyah: string; intention: I
       <p className="text-text-muted-light text-xs italic print:text-gray-600">
         {sacrifices.length > 1
           ? t("Qu'Allah les accepte de vous")
-          : `${t(INTENTION_LABELS[sacrifices[0].intention])} · ${t("Qu'Allah l'accepte de vous")}`}
+          : `${t(intentionLabel(sacrifices[0].intention, isGift))} · ${t("Qu'Allah l'accepte de vous")}`}
       </p>
     </motion.div>
   );
@@ -820,7 +823,6 @@ function NextStepsCard() {
   const steps = [
     { icon: Mail, text: "Email de confirmation avec le récapitulatif de votre commande" },
     { icon: Calendar, text: "Rappel 7 jours avant le sacrifice" },
-    { icon: Check, text: "Notification le jour du sacrifice" },
     { icon: Video, text: "Preuve vidéo par email — le jour de l'Aïd, jusqu'à 3 jours selon la zone" },
   ] as const;
 
@@ -883,13 +885,8 @@ function WhatsAppFallback({ orderId }: { orderId?: string }) {
 function ActionButtons({ orderId, onPrint }: { orderId?: string; onPrint: () => void }) {
   const t = useT();
   const path = usePath();
-  // L'espace client est en français : ailleurs, le suivi de la commande.
-  const trackingHref =
-    useLocale() === "fr"
-      ? "/mes-commandes"
-      : orderId
-        ? path(`/ma-commande/${orderId}`)
-        : path("/ma-video");
+  // Le suivi de la commande s'ouvre sans connexion, contrairement à l'espace client.
+  const trackingHref = path(orderId ? `/ma-commande/${orderId}` : "/ma-video");
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -968,8 +965,3 @@ function WarningIcon() {
 /* ──────────────────────────────────────────────────────────
    Helpers
    ────────────────────────────────────────────────────────── */
-const INTENTION_LABELS = {
-  pour_moi: "Pour vous-même",
-  famille: "Pour votre famille",
-  sadaqa: "En sadaqa",
-} as const satisfies Record<Intention, string>;

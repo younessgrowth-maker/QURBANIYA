@@ -9,16 +9,11 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { whatsappUrl, AID_YEAR } from "@/lib/constants";
 import { euroLabel } from "@/lib/money";
 import { orderRef } from "@/lib/utils";
+import { intentionLabel } from "@/lib/intention";
 import { buildOrderSteps } from "@/lib/order-status";
 import { expandOrderToSacrifices } from "@/lib/sacrifices";
 import OrderTimeline from "@/components/orders/OrderTimeline";
-import type { Intention, Order, PaymentStatus } from "@/types";
-
-const INTENTION_LABELS = {
-  pour_moi: "Pour vous-même",
-  famille: "Pour votre famille",
-  sadaqa: "En sadaqa",
-} as const satisfies Record<Intention, string>;
+import type { Order, PaymentStatus } from "@/types";
 
 const STATUS_LABELS = {
   pending: "En attente",
@@ -118,7 +113,7 @@ export default async function OrderTracking({
                   </div>
                   <div>
                     <p className="text-text-muted-light text-xs uppercase tracking-wider mb-1">{t("Intention")}</p>
-                    <p className="font-semibold text-text-primary">{t(INTENTION_LABELS[s.intention])}</p>
+                    <p className="font-semibold text-text-primary">{t(intentionLabel(s.intention, typed.is_gift))}</p>
                   </div>
                 </div>
               ))}

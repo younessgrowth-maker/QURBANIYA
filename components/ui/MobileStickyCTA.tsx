@@ -22,6 +22,7 @@ export default function MobileStickyCTA() {
   const [visible, setVisible] = useState(false);
   const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
   const stock = getStockStatus(remaining, total);
+  const scarce = phase === "open" && stock.level === "critical";
   const t = useT();
   const path = usePath();
 
@@ -56,8 +57,8 @@ export default function MobileStickyCTA() {
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                <AlertTriangle size={12} className="text-urgency flex-shrink-0" />
-                <span className="text-[11px] font-bold text-urgency uppercase tracking-wide leading-none">
+                {scarce && <AlertTriangle size={12} className="text-urgency flex-shrink-0" />}
+                <span className={`text-[11px] font-bold uppercase tracking-wide leading-none ${scarce ? "text-urgency" : "text-text-muted"}`}>
                   {phase === "soldout"
                     ? t("Complet pour {year}", { year: AID_YEAR })
                     : phase === "closed"
@@ -88,7 +89,7 @@ export default function MobileStickyCTA() {
               onClick={() =>
                 track("cta_click", { source: "mobile_sticky_bottom" })
               }
-              className="flex-shrink-0 bg-urgency text-white font-bold uppercase text-xs px-4 py-3 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
+              className="flex-shrink-0 bg-primary text-white font-bold uppercase text-xs px-4 py-3 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
             >
               {isWaitlist ? t("M'inscrire →") : t("Réserver →")}
             </Link>
