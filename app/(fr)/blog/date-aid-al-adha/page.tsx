@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
 import GuidePage, {
   GuideTable,
@@ -74,6 +75,8 @@ export default function DateAidPage() {
       faq={faq}
       related={[
         { href: "/blog/jour-arafat", label: `Jour d'Arafat ${AID_YEAR} : date et jeûne` },
+        { href: "/blog/premiers-jours-dhoul-hijja", label: `Les dix premiers jours de Dhoul Hijja ${AID_YEAR}` },
+        { href: "/blog/date-ramadan", label: `Ramadan ${AID_YEAR} : dates de début et de l'Aïd el-Fitr` },
         { href: "/blog/tabaski", label: `Tabaski ${AID_YEAR} : la date en France et en Afrique de l'Ouest` },
         { href: "/blog/prix-mouton-aid", label: "Prix du mouton en France" },
         { href: "/blog/sacrifice-aid-en-ligne-comment-ca-marche", label: "Sacrifice en ligne : comment ça marche ?" },
@@ -93,7 +96,7 @@ export default function DateAidPage() {
           ]}
         />
         <p className={guideP}>
-          Le sacrifice est possible {SACRIFICE_RANGE_LABEL} selon l&apos;école chaféite. Les écoles hanafite, malikite et hanbalite s&apos;arrêtent un jour plus tôt, au 12 Dhoul Hijja.
+          Le sacrifice est possible {SACRIFICE_RANGE_LABEL} selon l&apos;école chaféite. Les écoles hanafite, malikite et hanbalite s&apos;arrêtent un jour plus tôt, au 12 Dhoul Hijja. Voir <Link href="/blog/jours-sacrifice-aid" className="text-gold underline underline-offset-2">le détail selon les écoles</Link>.
         </p>
       </section>
 
@@ -112,7 +115,7 @@ export default function DateAidPage() {
       <section>
         <h2 id="priere" className={guideH2}>À quelle heure est la prière de l&apos;Aïd ?</h2>
         <p className={guideP}>
-          Elle a lieu le matin, après le lever du soleil et avant midi. L&apos;horaire dépend de chaque mosquée, et certaines organisent plusieurs prières. Demandez-le à la vôtre dans les jours qui précèdent. Le sacrifice se fait après la prière, jamais avant.
+          Elle a lieu le matin, après le lever du soleil et avant midi. L&apos;horaire dépend de chaque mosquée, et certaines organisent plusieurs prières. Demandez-le à la vôtre dans les jours qui précèdent. Le sacrifice se fait après la prière, jamais avant. Voir <Link href="/blog/priere-aid-al-adha" className="text-gold underline underline-offset-2">le déroulement de la prière</Link>.
         </p>
       </section>
 
@@ -124,6 +127,8 @@ export default function DateAidPage() {
             ["2026", "mercredi 27 mai (célébré)"],
             ["2027", "dimanche 16 mai (prévu)"],
             ["2028", "vendredi 5 mai (prévu)"],
+            ["2029", "mardi 24 avril (prévu)"],
+            ["2030", "samedi 13 avril (prévu)"],
           ]}
         />
         <p className={guideP}>

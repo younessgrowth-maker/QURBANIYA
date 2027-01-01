@@ -25,6 +25,10 @@ export const DATE_SOURCES = {
     label: "Seneweb",
     url: "https://seneweb.com/fr/news/Religion/tabaski-2026-la-cms-fixe-la-celebration-pour-le-mercredi-27-mai_n_492815.html",
   },
+  ramadanCfcm: {
+    label: "Communiqué du CFCM du 16 décembre 2026, cité par SaphirNews",
+    url: "https://www.saphirnews.com/Ramadan-2027-le-CFCM-annonce-les-dates-du-debut-du-mois-de-jeune-et-de-l-Aid-el-Fitr_a31419.html",
+  },
   coteIvoire: {
     label: "Fraternité Matin",
     url: "https://www.fratmat.info/article/2642062/societe/tabaski-2026-le-cosim-et-le-codiss-annoncent-la-celebration-le-mercredi-27-mai-en-cote-divoire",
@@ -35,3 +39,8 @@ export const DATE_SOURCES = {
 export const AID_ALT_WEEKDAY = aidDateFr(1, "weekday"); // lundi 17 mai
 export const ARAFAT_WEEKDAY = aidDateFr(-1, "weekday"); // samedi 15 mai
 export const ARAFAT_LONG = aidDateFr(-1, "long");
+
+// Ramadan et Aïd el-Fitr de l'édition : calendrier Umm al-Qura, confirmés en
+// France par le CFCM le 16 décembre 2026. À changer à chaque édition.
+export const RAMADAN_START_ISO = "2027-02-08";
+export const EID_FITR_ISO = "2027-03-09";

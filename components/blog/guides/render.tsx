@@ -21,6 +21,8 @@ import {
   hreflang,
   type Locale,
 } from "@/lib/i18n";
+import { FR_ARTICLES } from "@/lib/blog-fr";
+import { og } from "@/lib/og";
 import { siteUrl } from "@/lib/site";
 import { isoLabel } from "@/lib/locale-dates";
 import { UI } from "@/lib/ui-strings";
@@ -29,6 +31,11 @@ import * as en from "./en";
 import * as es from "./es";
 import * as tr from "./tr";
 import type { Block, Guide, Landing, LandingMeta } from "./types";
+import * as moreAr from "./more/ar";
+import * as moreEn from "./more/en";
+import * as moreEs from "./more/es";
+import * as moreFr from "./more/fr";
+import * as moreTr from "./more/tr";
 
 export type TranslatedLocale = Exclude<Locale, "fr">;
 // Fonctions, et non constantes : le compte à rebours suit la régénération.
@@ -42,6 +49,19 @@ const LANDINGS: Record<Exclude<TranslatedLocale, "en" | "ar">, () => Landing> = 
   es: es.landing,
   tr: tr.landing,
 };
+
+/** Guides religieux et pages de dates ajoutés en 2027, dans chaque langue. */
+const MORE: Record<Locale, () => Guide[]> = {
+  fr: moreFr.guides,
+  en: moreEn.guides,
+  es: moreEs.guides,
+  ar: moreAr.guides,
+  tr: moreTr.guides,
+};
+/** En français, seulement les pages décrites ici : les autres ont leur propre fichier. */
+export function guidesOf(locale: Locale): Guide[] {
+  return locale === "fr" ? MORE.fr() : [...CONTENT[locale].guides(), ...MORE[locale]()];
+}
 
 const CTA_CLASS =
   "inline-flex items-center gap-2 bg-gold hover:bg-gold-light text-white font-bold uppercase text-sm px-6 py-3 rounded-xl transition-colors font-inter";
@@ -83,7 +103,7 @@ function BlockView({ block }: { block: Block }) {
   );
 }
 
-function meta(guide: Guide, locale: TranslatedLocale) {
+function meta(guide: Guide, locale: Locale) {
   return { ...guide, updatedLabel: isoLabel(locale, guide.updatedIso) };
 }
 
@@ -93,11 +113,11 @@ type SlugProps = { params: Promise<{ slug: string }> };
 /** Fabrique les exports d'une route `[slug]` pour une langue. */
 export function guideRoute(locale: TranslatedLocale) {
   const find = (slug: string) =>
-    CONTENT[locale].guides().find((g) => BLOG_ARTICLES_I18N[g.slug][locale] === slug);
+    guidesOf(locale).find((g) => BLOG_ARTICLES_I18N[g.slug][locale] === slug);
 
   return {
     generateStaticParams: () =>
-      CONTENT[locale].guides().map((g) => ({ slug: BLOG_ARTICLES_I18N[g.slug][locale] })),
+      guidesOf(locale).map((g) => ({ slug: BLOG_ARTICLES_I18N[g.slug][locale] })),
     generateMetadata: async ({ params }: SlugProps): Promise<Metadata> => {
       const guide = find((await params).slug);
       return guide ? guideMetadata(meta(guide, locale), locale) : {};
@@ -110,12 +130,32 @@ export function guideRoute(locale: TranslatedLocale) {
   };
 }
 
-function GuideArticle({ guide, locale }: { guide: Guide; locale: TranslatedLocale }) {
-  const others = CONTENT[locale].guides().filter((g) => g.slug !== guide.slug);
-  const related = others.map((g) => ({ href: blogArticlePath(g.slug, locale), label: g.title }));
-  if (related.length === 0) {
-    related.push({ href: LOCALE_CONFIG[locale].baseUrl, label: CONTENT[locale].landing().title });
-  }
+/** Exports d'une page française décrite dans more/fr.ts : app/(fr)/blog/<slug>/page.tsx */
+export function frenchGuide(slug: string) {
+  const find = () => MORE.fr().find((g) => g.slug === slug)!;
+  return {
+    generateMetadata: (): Metadata => guideMetadata(meta(find(), "fr")),
+    Page: () => <GuideArticle guide={find()} locale="fr" />,
+  };
+}
+
+/** Titre d'un article dans une langue, pour un lien. */
+export function guideTitle(slug: string, locale: Locale): string | undefined {
+  return locale === "fr"
+    ? FR_ARTICLES.find((a) => a.slug === slug)?.title
+    : guidesOf(locale).find((g) => g.slug === slug)?.title;
+}
+
+/** Articles liés : ceux choisis par l'article, sinon ceux de la même langue. */
+function relatedGuides(guide: Guide, locale: Locale) {
+  const slugs = guide.related ?? guidesOf(locale).map((g) => g.slug).filter((s) => s !== guide.slug);
+  return slugs.flatMap((slug) => {
+    const label = guideTitle(slug, locale);
+    return label ? [{ href: blogArticlePath(slug, locale), label }] : [];
+  });
+}
+
+function GuideArticle({ guide, locale }: { guide: Guide; locale: Locale }) {
   return (
     <GuidePage
       locale={locale}
@@ -124,11 +164,11 @@ function GuideArticle({ guide, locale }: { guide: Guide; locale: TranslatedLocal
       brief={guide.brief.map((b) => <Rich key={b} text={b} />)}
       action={<BookingLink className={CTA_CLASS} />}
       faq={guide.faq}
-      related={related}
+      related={relatedGuides(guide, locale)}
     >
       {guide.sections.map((s) =>
         s === "booking" ? (
-          <BookingCta key="booking" source={`${locale}_${guide.slug}`.slice(0, 40)} />
+          <BookingCta key="booking" source={`${locale === "fr" ? "blog" : locale}_${guide.slug}`.slice(0, 40)} />
         ) : (
           <section key={s.id}>
             <h2 id={s.id} className={guideH2}>{s.h2}</h2>
@@ -152,11 +192,11 @@ function alternates(path: string, locale: TranslatedLocale): Metadata["alternate
 export function blogIndexMetadata(locale: TranslatedLocale): Metadata {
   const { blogTitle: title, blogDescription: description } = CONTENT[locale].landing();
   const alt = alternates("/blog", locale);
-  return { title, description, alternates: alt, openGraph: { title, description, url: String(alt?.canonical), locale } };
+  return { title, description, alternates: alt, openGraph: og({ title, description, url: String(alt?.canonical), locale }) };
 }
 
 export function BlogIndex({ locale }: { locale: TranslatedLocale }) {
-  const { landing, guides } = CONTENT[locale];
+  const { landing } = CONTENT[locale];
   const ui = UI[locale];
   const base = `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}`;
   return (
@@ -167,7 +207,7 @@ export function BlogIndex({ locale }: { locale: TranslatedLocale }) {
         <p className="text-text-muted max-w-xl mx-auto">{landing().blogDescription}</p>
       </div>
       <div className="space-y-6">
-        {guides().map((g) => (
+        {guidesOf(locale).map((g) => (
           <Link
             key={g.slug}
             href={blogArticlePath(g.slug, locale)}
@@ -199,7 +239,7 @@ export function landingMetadata(locale: TranslatedLocale): Metadata {
     title,
     description,
     alternates: alt,
-    openGraph: { title, description, url: String(alt?.canonical), locale, type: "website" },
+    openGraph: og({ title, description, url: String(alt?.canonical), locale }),
   };
 }
 
@@ -246,7 +286,7 @@ export function LandingPage({ locale }: { locale: keyof typeof LANDINGS }) {
       <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10">
         <h2 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">{ui.guide.more}</h2>
         <ul className="space-y-2 text-sm font-inter">
-          {CONTENT[locale].guides().map((g) => (
+          {guidesOf(locale).map((g) => (
             <li key={g.slug}>
               <Link href={blogArticlePath(g.slug, locale)} className="text-text-primary hover:text-gold transition-colors">{g.title}</Link>
             </li>

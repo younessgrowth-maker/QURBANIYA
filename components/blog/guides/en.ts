@@ -8,7 +8,7 @@ const ABROAD =
 /** L'accueil anglais est l'accueil complet (components/sections/HomeSections). */
 export function landing(): LandingMeta {
   return {
-    title: `Online Qurbani for Eid al-Adha ${AID_YEAR}, with a Video in Your Name`,
+    title: `Online Qurbani for Eid ${AID_YEAR}, with a Video in Your Name`,
     description: `Have your Eid al-Adha ${AID_YEAR} sacrifice done in your name in Madagascar: €${PRICE_AMOUNT} all included, a video with your name, meat given to families in need.`,
     blogTitle: "Eid al-Adha guides",
     blogDescription: "Dates, prices in France, the day of Arafah and how to delegate your sacrifice. Short pages, with sources.",
@@ -65,7 +65,7 @@ export function guides(): Guide[] {
           id: "next",
           h2: "Next Eid al-Adha dates",
           blocks: [
-            { table: { head: ["Year", "Date"], rows: [["2026", "Wednesday 27 May (celebrated)"], ["2027", "Sunday 16 May (expected)"], ["2028", "Friday 5 May (expected)"]] } },
+            { table: { head: ["Year", "Date"], rows: [["2026", "Wednesday 27 May (celebrated)"], ["2027", "Sunday 16 May (expected)"], ["2028", "Friday 5 May (expected)"], ["2029", "Tuesday 24 April (expected)"], ["2030", "Saturday 13 April (expected)"]] } },
             `Expected dates come from the [Umm al-Qura calendar](${SRC.ummAlQura}) and may move by one day.`,
           ],
         },

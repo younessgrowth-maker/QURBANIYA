@@ -28,9 +28,8 @@ export const AR: Record<MessageKey, string> = {
     "أضحية عيد الأضحى {year}: خروف مع فيديو باسمك",
   "Mouton sacrifié en votre nom lors de l'Aïd al-Adha {year}, conforme à la Sounnah. Vidéo nominative envoyée par email. Viande distribuée aux nécessiteux.":
     "خروف يُذبح باسمك في عيد الأضحى {year} وفق السنة. يصلك فيديو باسمك عبر البريد الإلكتروني، ويوزَّع اللحم على العائلات المحتاجة.",
-  "Aïd al-Adha {year} — Sacrifice en ligne avec Qurbaniya": "عيد الأضحى {year}: أضحيتك عبر الإنترنت مع Qurbaniya",
-  "Réservez votre sacrifice de l'Aïd al-Adha {year} en ligne. Mouton sacrifié en votre nom avec vidéo nominative.":
-    "احجز أضحية عيد الأضحى {year} عبر الإنترنت. خروف يُذبح باسمك، مع فيديو.",
+  "Guides de l'Aïd al-Adha": "دليل عيد الأضحى",
+  "Voir tous les guides": "عرض كل المقالات",
 
   // ─── Date de l'Aïd, ouverture, stock ─────────────────────────────────
   "Ouverture le {date}": "يفتح الحجز في {date}",
@@ -231,7 +230,6 @@ export const AR: Record<MessageKey, string> = {
   "Commander mon sacrifice": "حجز أضحيتي",
   "RÉSERVATIONS <b>AÏD {year} COMPLÈTES</b>": "حجز عيد {year}: <b>اكتمل العدد</b>",
   "COMMANDER MON MOUTON <b>POUR L'AÏD {year}</b>": "احجز أضحيتك <b>لعيد {year}</b>",
-  "RÉSERVATIONS <b>AÏD {year} : BIENTÔT</b>": "حجز عيد {year}: <b>قريبًا</b>",
   "RÉSERVATIONS <b>AÏD {year} CLOSES</b>": "حجز عيد {year}: <b>مغلق</b>",
   "Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.":
     "حُجزت كل الخراف. قد يتوفر خروف لاحقًا: سجّل في قائمة الانتظار أدناه.",

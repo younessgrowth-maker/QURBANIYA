@@ -1,3 +1,4 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,11 +20,11 @@ export const metadata: Metadata = {
   description:
     "L'entreprise derrière Qurbaniya, le cheikh, l'équipe à Madagascar, les avis clients et la façon de vérifier que votre sacrifice de l'Aïd a bien été accompli.",
   alternates: { canonical: URL },
-  openGraph: {
+  openGraph: og({
     title: "Qui sommes-nous ? | Qurbaniya",
     description: "Entreprise, cheikh, équipe sur place, avis : tout ce que vous pouvez vérifier.",
     url: URL,
-  },
+  }),
 };
 
 const STEPS = [

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Politique de confidentialité — Qurbaniya",
+  title: "Politique de confidentialité",
   description:
     "Comment Qurbaniya collecte, utilise et protège vos données personnelles conformément au RGPD.",
   robots: { index: false, follow: false },

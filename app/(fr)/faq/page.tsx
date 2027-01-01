@@ -1,32 +1,26 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import FAQ from "@/components/sections/FAQ";
+import HomeGuides from "@/components/sections/HomeGuides";
 import { FAQPageJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import Breadcrumb from "@/components/ui/Breadcrumb";
-import { AID_DATE_LONG, AID_DATE_SHORT, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { AID_DATE_LONG, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 
 export const metadata: Metadata = {
-  title: `FAQ Aïd ${AID_YEAR} : sacrifice en ligne, vidéo, prix`,
+  title: `Questions fréquentes : commande, vidéo, annulation`,
   description:
-    `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} (${AID_DATE_SHORT}) en ligne : conformité à la Sounnah, vidéo nominative par email, paiement sécurisé, annulation, distribution de la viande. ${PRICE_AMOUNT}€ tout inclus.`,
-  keywords: [
-    `faq aid al adha ${AID_YEAR}`,
-    "questions sacrifice aid",
-    "sacrifice mouton en ligne questions",
-    `aid ${AID_YEAR} faq`,
-    "qurbani france questions",
-    "comment ca marche sacrifice aid",
-  ],
+    `Commande, nom prononcé, vidéo, paiement, annulation, viande : les réponses aux questions posées avant de confier son sacrifice de l'Aïd ${AID_YEAR}.`,
   alternates: {
     canonical: "https://qurbaniya.fr/faq",
   },
-  openGraph: {
+  openGraph: og({
     title: `FAQ Aïd al-Adha ${AID_YEAR} — Sacrifice mouton en ligne | Qurbaniya`,
     description:
       `Toutes les réponses sur le sacrifice de l'Aïd al-Adha ${AID_YEAR} en ligne : conformité, vidéo nominative par email, paiement, annulation. ${PRICE_AMOUNT}€ tout inclus.`,
     url: "https://qurbaniya.fr/faq",
-  },
+  }),
 };
 
 export default function FAQPage() {
@@ -53,6 +47,7 @@ export default function FAQPage() {
           </div>
         </div>
         <FAQ />
+        <HomeGuides />
       </main>
       <Footer />
     </>

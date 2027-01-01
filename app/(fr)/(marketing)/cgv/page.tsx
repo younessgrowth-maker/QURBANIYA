@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Conditions Générales de Vente — Qurbaniya",
+  title: "Conditions Générales de Vente",
   description:
     "Conditions générales de vente et de service applicables aux commandes de sacrifice sur qurbaniya.fr.",
   robots: { index: false, follow: false },

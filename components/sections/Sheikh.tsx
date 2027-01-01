@@ -19,7 +19,7 @@ export default function Sheikh() {
   const photoY = useTransform(scrollYProgress, [0, 1], [30, -30]);
 
   return (
-    <section ref={sectionRef} className="bg-bg-secondary section-padding" id="cheikh">
+    <section ref={sectionRef} className="bg-bg-secondary section-padding overflow-x-clip" id="cheikh">
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-[0.4fr_0.6fr] gap-6 md:gap-10 lg:gap-16 items-center">
 

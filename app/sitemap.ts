@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { guidesOf } from "@/components/blog/guides/render";
+import { FR_ARTICLES } from "@/lib/blog-fr";
 import { headers } from "next/headers";
 import { CITY_SLUGS } from "@/lib/cities";
 import { BLOG_ARTICLES_I18N, BLOG_PUBLISHED, hasFullJourney, LOCALES, LOCALE_CONFIG, localeUrl } from "@/lib/i18n";
@@ -18,8 +20,9 @@ function entries(): MetadataRoute.Sitemap {
   const baseUrl = SITE_FR;
 
   // ─── Articles blog FR (slugs canoniques) ───────────────────────────────
-  const blogFrEntries = [...BLOG_PUBLISHED.fr].map((slug) => ({
+  const blogFrEntries = FR_ARTICLES.map(({ slug, updatedIso }) => ({
     url: `${baseUrl}/blog/${slug}`,
+    lastModified: updatedIso,
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));
@@ -28,10 +31,11 @@ function entries(): MetadataRoute.Sitemap {
   // Filtré sur BLOG_PUBLISHED pour ne pas exposer de 404 dans le sitemap.
   const translatedLocales = LOCALES.filter((l) => l !== "fr");
   const blogTranslatedEntries = translatedLocales.flatMap((locale) =>
-    Object.entries(BLOG_ARTICLES_I18N)
-      .filter(([canonicalSlug]) => BLOG_PUBLISHED[locale].has(canonicalSlug))
-      .map(([, slugs]) => ({
-        url: `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}/blog/${slugs[locale]}`,
+    guidesOf(locale)
+      .filter(({ slug }) => BLOG_PUBLISHED[locale].has(slug))
+      .map(({ slug, updatedIso }) => ({
+        url: `${siteUrl(locale)}${LOCALE_CONFIG[locale].baseUrl}/blog/${BLOG_ARTICLES_I18N[slug][locale]}`,
+        lastModified: updatedIso,
         changeFrequency: "monthly" as const,
         priority: 0.75,
       }))

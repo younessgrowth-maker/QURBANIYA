@@ -1,3 +1,4 @@
+import { og } from "@/lib/og";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Calendar, Heart, MapPin, Video } from "lucide-react";
@@ -33,10 +34,10 @@ export function cityMetadata(city: City): Metadata {
   const title = `Mouton Aïd ${AID_YEAR} ${city.at} : sacrifice à Madagascar, ${PRICE_AMOUNT} €`;
   const description = `Aïd ${AID_YEAR} ${city.at} : confiez votre sacrifice en ligne. Mouton sacrifié en votre nom à Madagascar, viande distribuée sur place, vidéo nominative. ${PRICE_AMOUNT} €.`;
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: cityUrl(city) },
-    openGraph: { title: `${title} | Qurbaniya`, description, url: cityUrl(city) },
+    openGraph: og({ title, description, url: cityUrl(city) }),
   };
 }
 

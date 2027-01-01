@@ -125,7 +125,7 @@ export async function GET() {
           <div style={{ display: "flex", gap: 28 }}>
             <div style={{ display: "flex" }}>Cheikh diplômé</div>
             <div style={{ display: "flex" }}>Preuve vidéo</div>
-            <div style={{ display: "flex" }}>+300 familles</div>
+            <div style={{ display: "flex" }}>Sacrifice à Madagascar</div>
           </div>
           <div style={{ display: "flex", color: "#EACE7E", fontWeight: 600 }}>
             qurbaniya.fr

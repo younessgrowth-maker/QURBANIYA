@@ -18,6 +18,7 @@ import {
   ORDER_CUTOFF_LABEL,
   PRICE_AMOUNT,
 } from "@/lib/constants";
+import { CITIES } from "@/lib/cities";
 import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
 
 // Page permanente, en français seulement. Elle répond à « réserver / commander
@@ -53,6 +54,9 @@ const FAQ = [
 ];
 
 const strong = "text-text-primary";
+
+// Seules les pages villes qui ont des informations locales sourcées.
+const LOCAL_CITIES = Object.values(CITIES).filter((city) => city.local);
 
 export default function ReserverMoutonAidPage() {
   return (
@@ -98,6 +102,16 @@ export default function ReserverMoutonAidPage() {
           Les abattoirs ouverts changent d&apos;une année à l&apos;autre. Le{" "}
           <SourceLink href="https://www.agriculture.gouv.fr/aid-el-kebir">ministère de l&apos;Agriculture</SourceLink>{" "}
           renvoie vers la liste des abattoirs temporaires.
+        </p>
+        <p className={guideP}>
+          Nous avons relevé ce que les préfectures annonçaient pour l&apos;Aïd {MARKET_PRICE_YEAR} :{" "}
+          {LOCAL_CITIES.map((city, i) => (
+            <span key={city.slug}>
+              {i > 0 && (i === LOCAL_CITIES.length - 1 ? " et " : ", ")}
+              <Link href={`/mouton-aid-${city.slug}`} className="text-gold underline underline-offset-2">{city.at}</Link>
+            </span>
+          ))}
+          .
         </p>
       </section>
 

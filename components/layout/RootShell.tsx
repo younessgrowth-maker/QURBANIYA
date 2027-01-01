@@ -10,6 +10,7 @@ import { LocaleProvider } from "@/components/providers/LocaleProvider";
 import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { og } from "@/lib/og";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { SITE_FR, SITE_INTL } from "@/lib/site";
 
@@ -26,16 +27,6 @@ const playfair = Playfair_Display({
   weight: ["400", "500", "600", "700"],
 });
 
-// Image de partage, générée par app/opengraph-image.tsx. Déclarée ici car
-// le fichier n'est plus rattaché automatiquement aux pages depuis qu'il y a
-// un layout racine par langue.
-const OG_IMAGE = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
-  alt: `Qurbaniya — Sacrifice Aïd al-Adha ${AID_YEAR} avec vidéo nominative`,
-};
-
 export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_FR),
   title: {
@@ -44,21 +35,6 @@ export const rootMetadata: Metadata = {
   },
   description:
     `Déléguez votre sacrifice de l'Aïd al-Adha ${AID_YEAR}. Mouton sacrifié en votre nom à Madagascar, conforme à la Sunnah, preuve vidéo nominative. ${PRICE_AMOUNT}€ tout compris.`,
-  keywords: [
-    `sacrifice aid ${AID_YEAR}`,
-    "mouton aid en ligne",
-    "qurban france",
-    "oudhiya en ligne",
-    "sacrifice aid al adha",
-    "aqiqa en ligne",
-    "sacrifice mouton en ligne",
-    `aid el kebir ${AID_YEAR} sacrifice`,
-    "sacrifice aid al adha pas cher",
-    "déléguer sacrifice aid",
-    "sacrifice conforme sounnah",
-    `fête du mouton ${AID_YEAR}`,
-    "qurban en ligne france",
-  ],
   authors: [{ name: "Qurbaniya" }],
   creator: "Qurbaniya",
   publisher: "Qurbaniya",
@@ -68,23 +44,14 @@ export const rootMetadata: Metadata = {
     telephone: false,
   },
   manifest: "/manifest.json",
-  openGraph: {
-    images: [OG_IMAGE],
+  openGraph: og({
     title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative | Qurbaniya`,
     description:
-      `Déléguez votre sacrifice en toute confiance. Mouton conforme à la Sounnah, vidéo nominative par email, à partir de ${PRICE_AMOUNT}€.`,
+      `Un mouton sacrifié en votre nom à Madagascar, conforme à la Sounnah. Vidéo nominative par email, ${PRICE_AMOUNT} € tout compris.`,
     url: SITE_FR,
-    siteName: "Qurbaniya",
-    locale: "fr_FR",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: [OG_IMAGE.url],
-    title: `Sacrifice Aïd al-Adha ${AID_YEAR} — Mouton + Vidéo nominative`,
-    description:
-      `Déléguez votre sacrifice en toute confiance. Vidéo nominative, conforme à la Sounnah, à partir de ${PRICE_AMOUNT}€.`,
-  },
+  }),
+  // Titre, description et image suivent ceux d'Open Graph, page par page.
+  twitter: { card: "summary_large_image" },
   // Pas de `alternates` ici : défini dans le layout racine, il serait hérité
   // par toutes les pages sans canonical propre, qui se déclareraient alors
   // comme des doublons de l'accueil. La canonical et les hreflang de
@@ -129,9 +96,6 @@ export default function RootShell({
     <html lang={lang} dir={dir} className={`${inter.variable} ${playfair.variable}`}>
       {/* eslint-disable-next-line @next/next/no-head-element -- ce composant est la coquille des layouts racine */}
       <head>
-        {/* Preconnect to critical origins */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* DNS prefetch for non-critical origins */}
         <link rel="dns-prefetch" href="https://wa.me" />
         {/* L'image du hero est préchargée par next/image (`priority`) sur
