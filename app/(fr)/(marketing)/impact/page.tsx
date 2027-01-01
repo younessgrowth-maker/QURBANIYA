@@ -137,7 +137,7 @@ export default async function ImpactPage() {
       <section className="pb-16">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="text-2xl md:text-3xl font-black uppercase text-text-primary text-center mb-3">
-            Aïd 2025 — notre première édition
+            Aïd 2025, la première édition sous le nom Qurbaniya
           </h2>
           <p className="text-text-muted text-center max-w-2xl mx-auto mb-8">
             Ce n&apos;est pas notre première année. En 2025 déjà, grâce à la

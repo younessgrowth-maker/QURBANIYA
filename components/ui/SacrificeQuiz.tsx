@@ -137,7 +137,7 @@ export default function SacrificeQuiz() {
                   </p>
 
                   <Link href="/commander">
-                    <Button size="lg" variant="secondary" className="uppercase glow-pulse">
+                    <Button size="lg" variant="secondary" className="uppercase">
                       Réserver cette offre →
                     </Button>
                   </Link>

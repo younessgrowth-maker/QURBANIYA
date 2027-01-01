@@ -24,7 +24,7 @@ const buildSteps = (t: Translate): Step[] => [
     details: [
       t("De 1 à {max} moutons par commande", { max: MAX_QUANTITY_PER_ORDER }),
       t("Indiquez un nom pour chaque sacrifice"),
-      t("Paiement 100% sécurisé"),
+      t("Paiement sécurisé"),
     ],
   },
   {

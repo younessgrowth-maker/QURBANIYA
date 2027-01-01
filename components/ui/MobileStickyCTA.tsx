@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 import { track } from "@/lib/track";
 import { useInventory } from "@/components/providers/InventoryProvider";
-import { usePath, useT } from "@/components/providers/LocaleProvider";
+import { usePath, useT, useUrgency } from "@/components/providers/LocaleProvider";
 import { AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { getStockStatus } from "@/lib/stock";
 
@@ -23,12 +23,16 @@ export default function MobileStickyCTA() {
   const { phase, isWaitlist, waitlistYear, remaining, total } = useInventory();
   const stock = getStockStatus(remaining, total);
   const scarce = phase === "open" && stock.level === "critical";
+  const opening = useUrgency(phase === "upcoming").short;
   const t = useT();
   const path = usePath();
 
   useEffect(() => {
     const onScroll = () => {
-      setVisible(window.scrollY > 500);
+      // Inutile quand le formulaire ou le bouton de fin de page est à l'écran.
+      const final = document.getElementById("cta-final")?.getBoundingClientRect();
+      const finalShown = !!final && final.top < window.innerHeight * 0.8 && final.bottom > 0;
+      setVisible(window.scrollY > 600 && !finalShown);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -73,25 +77,25 @@ export default function MobileStickyCTA() {
               <div className="text-[13px] text-text-primary font-semibold leading-tight mt-1">
                 {isWaitlist ? (
                   <>
-                    {t("Liste d'attente")}{" "}
-                    <span className="text-gold">{t("Aïd {year}", { year: waitlistYear })}</span>
+                    {phase === "upcoming" ? opening : t("Aïd {year}", { year: waitlistYear })}
                   </>
                 ) : (
                   <>
                     {t("Sacrifice à")} <span className="text-gold">{t("{price}€", { price: PRICE_AMOUNT })}</span> ·{" "}
-                    <span className="text-text-muted font-normal">{t("Vidéo garantie")}</span>
+                    <span className="text-text-muted font-normal">{t("Vidéo à votre nom")}</span>
                   </>
                 )}
               </div>
             </div>
             <Link
               href={path("/commander")}
+              aria-label={phase !== "soldout" && isWaitlist ? t("Me prévenir de l'ouverture") : undefined}
               onClick={() =>
                 track("cta_click", { source: "mobile_sticky_bottom" })
               }
-              className="flex-shrink-0 bg-primary text-white font-bold uppercase text-xs px-4 py-3 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
+              className="flex-shrink-0 bg-primary text-white font-bold text-sm min-h-11 inline-flex items-center px-5 rounded-full hover:opacity-95 transition-opacity whitespace-nowrap"
             >
-              {isWaitlist ? t("M'inscrire →") : t("Réserver →")}
+              {phase === "soldout" ? t("M'inscrire") : isWaitlist ? t("Me prévenir") : t("Réserver")}
             </Link>
           </div>
         </motion.div>

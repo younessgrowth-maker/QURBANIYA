@@ -50,7 +50,7 @@ export default function Header() {
   // Commande non traduite : hors saison, on s'inscrit depuis l'accueil de la langue.
   const orderHref =
     isWaitlist && !hasFullJourney(locale) ? `${homeHref}#reserver` : path("/commander");
-  const orderLabel = isWaitlist ? ui.waitlistButton(waitlistYear) : ui.orderButton(PRICE_AMOUNT);
+  const orderLabel = phase === "soldout" ? ui.waitlistButton(waitlistYear) : isWaitlist ? ui.notifyButton : ui.orderButton(PRICE_AMOUNT);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
