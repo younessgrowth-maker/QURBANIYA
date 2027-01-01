@@ -13,10 +13,12 @@ import {
   AID_YEAR,
   NEXT_AID_YEAR,
   PRICE_AMOUNT,
+  STATS,
 } from "@/lib/constants";
 import { getBookingPhase } from "@/lib/booking";
-import { LOCALE_CONFIG, localeHref, localeUrl, type Locale } from "@/lib/i18n";
-import { aidLabel, bookingStartLabel } from "@/lib/locale-dates";
+import { getTotalReviews, ratingLabel } from "@/lib/google-reviews";
+import { localeUrl, type Locale } from "@/lib/i18n";
+import { aidLabel, bookingStartShort } from "@/lib/locale-dates";
 import { getT } from "@/lib/messages";
 import { getInventory } from "@/lib/supabase/queries";
 import { UI } from "@/lib/ui-strings";
@@ -30,8 +32,8 @@ export default async function OrderPage({
   children: ReactNode;
 }) {
   const t = getT(locale);
-  const href = (path: string) => localeHref(path, locale);
   const gold = { b: (c: string) => <span className="text-gold">{c}</span> };
+  const goldLine = { b: (c: string) => <span className="block text-gold">{c}</span> };
   const bold = { b: (c: string) => <strong className="text-text-primary">{c}</strong> };
   // Inventory lecture côté serveur — détermine si on bascule en mode
   // "Complet → liste d'attente" plutôt que d'afficher le formulaire.
@@ -41,6 +43,13 @@ export default async function OrderPage({
   const open = phase === "open";
   const isFull = phase === "soldout";
   const isUpcoming = phase === "upcoming";
+
+  // Avant l'ouverture : tout le service en trois étapes, avant de demander l'email.
+  const steps = [
+    [t("Inscrivez-vous"), t("Votre prénom et votre email suffisent.")],
+    [t("Recevez notre email à l'ouverture"), t("Vous réservez alors votre mouton, {price} €.", { price: PRICE_AMOUNT })],
+    [t("Recevez la vidéo à votre nom"), t("Sacrifice à Madagascar. La viande est donnée aux familles sur place, vous ne la recevez pas.")],
+  ];
 
   return (
     <>
@@ -57,15 +66,19 @@ export default async function OrderPage({
           {open && <InventoryStatus className="mb-6" showCta={false} locale={locale} />}
 
           {/* Page header */}
-          <div className="text-center mb-10">
+          <div className="text-center mb-6 md:mb-10">
             <h1 className="text-3xl md:text-4xl font-black uppercase mb-2">
               {isFull
                 ? t.rich("RÉSERVATIONS <b>AÏD {year} COMPLÈTES</b>", gold, { year: AID_YEAR })
-                : open || isUpcoming
+                : isUpcoming
+                ? isBeforeOpening()
+                ? t.rich("MOUTON DE L'AÏD {year} <b>OUVERTURE LE {date}</b>", goldLine, { year: AID_YEAR, date: bookingStartShort(locale) })
+                : t.rich("MOUTON DE L'AÏD {year} <b>BIENTÔT OUVERT</b>", goldLine, { year: AID_YEAR })
+                : open
                 ? t.rich("COMMANDER MON MOUTON <b>POUR L'AÏD {year}</b>", gold, { year: AID_YEAR })
                 : t.rich("RÉSERVATIONS <b>AÏD {year} CLOSES</b>", gold, { year: AID_YEAR })}
             </h1>
-            <p className="text-text-muted">
+            {!isUpcoming && <p className="text-text-muted">
               {isFull
                 ? t("Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.")
                 : open
@@ -74,20 +87,33 @@ export default async function OrderPage({
                     bold,
                     { date: aidLabel(locale, "long"), price: PRICE_AMOUNT }
                   )
-                : isUpcoming
-                ? t.rich(
-                    isBeforeOpening()
-                      ? "Les réservations ouvrent le {date}. <b>{price}€ tout inclus.</b>"
-                      : "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>",
-                    bold,
-                    { date: bookingStartLabel(locale), price: PRICE_AMOUNT }
-                  )
                 : t("L'Aïd al-Adha {year} est passé. Les commandes pour l'édition {next} ouvriront en début d'année prochaine.", {
                     year: AID_YEAR,
                     next: NEXT_AID_YEAR,
                   })}
+            </p>}
+            {/* Preuves vérifiables, avant de demander quoi que ce soit. */}
+            <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-primary">
+              <span>{t("{rating}/5 sur Google ({count} avis)", { rating: ratingLabel(locale), count: getTotalReviews() })}</span>
+              <span>{t("+{count} sacrifices par notre équipe", { count: STATS.sacrificesCompleted })}</span>
             </p>
           </div>
+
+          {isUpcoming && (
+            <ol className="max-w-2xl mx-auto mb-5 md:mb-8 space-y-3">
+              {steps.map(([title, text], i) => (
+                <li key={title} className="flex items-start gap-3">
+                  <span aria-hidden="true" className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <span className="text-[15px] leading-snug">
+                    <strong className="block text-text-primary">{title}</strong>
+                    <span className="text-text-muted">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
 
           {isFull ? (
             /* Stock épuisé : panneau liste d'attente */
@@ -101,23 +127,11 @@ export default async function OrderPage({
                (inscription pour l'édition suivante vs sold-out de l'édition en cours). Les
                inscriptions atterrissent dans la même table `waitlist`
                avec source="commander_closed", utile pour segmenter ensuite. */
-            <>
-              <SoldOutPanel variant={isUpcoming ? "upcoming" : "closed"} />
-              <div className="max-w-2xl mx-auto mt-6 text-center">
-                <p className="text-sm text-text-muted-light">
-                  {t("Une question ?")}{" "}
-                  <a href={`mailto:support@qurbaniya.fr?subject=A%C3%AFd%20${isUpcoming ? AID_YEAR : NEXT_AID_YEAR}`} className="text-gold hover:underline font-semibold">support@qurbaniya.fr</a>
-                  {" · "}
-                  <Link href={`${LOCALE_CONFIG[locale].baseUrl}/blog`} className="text-gold hover:underline font-semibold">{t("blog")}</Link>
-                  {" · "}
-                  <Link href={href("/faq")} className="text-gold hover:underline font-semibold">{t("FAQ")}</Link>
-                </p>
-              </div>
-            </>
+            <SoldOutPanel variant={isUpcoming ? "upcoming" : "closed"} />
           )}
 
-          {/* Avis vérifiés — preuve sociale après le tunnel, juste avant la FAQ. */}
-          {open && (
+          {/* Avis vérifiés, juste avant la FAQ. */}
+          {(open || isUpcoming) && (
             <section className="mt-16" aria-label={t("Avis de nos clients")}>
               <CommanderTrustStrip locale={locale} />
               {/* Cette page n'existe qu'en français. */}

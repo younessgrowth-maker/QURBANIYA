@@ -65,6 +65,13 @@ export function bookingStartLabel(locale: Locale): string {
   return dayLabel(locale, d);
 }
 
+/** La même date sans l'année : « 15 mars », « 15 March »… */
+export function bookingStartShort(locale: Locale): string {
+  const d = new Date(BOOKING_START_DATE.getTime() + 12 * 3_600_000);
+  if (locale !== "fr") return dayLabel(locale, d, false);
+  return `${d.getUTCDate() === 1 ? "1er" : d.getUTCDate()} ${FR_MONTHS[d.getUTCMonth()]}`;
+}
+
 /** Date `AAAA-MM-JJ` écrite dans la langue de la page. */
 export function isoLabel(locale: Locale, iso: string): string {
   const d = new Date(`${iso}T12:00:00Z`);

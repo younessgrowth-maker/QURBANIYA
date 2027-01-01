@@ -93,6 +93,7 @@ export default function WaitlistForm({ source, year }: { source: string; year: s
         </p>
       )}
       <button
+        data-main-action
         type="submit"
         disabled={submitting}
         className="mt-4 w-full bg-gold hover:bg-gold-light disabled:opacity-60 text-white font-bold uppercase text-sm py-3 rounded-xl transition-colors inline-flex items-center justify-center gap-2"

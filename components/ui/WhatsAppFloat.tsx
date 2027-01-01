@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSubmitInView } from "@/lib/use-submit-in-view";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { usePathname } from "next/navigation";
 import { useUi } from "@/components/providers/LocaleProvider";
@@ -30,20 +30,7 @@ export default function WhatsAppFloat() {
   // Page d'accueil pré-rendue : son adresse peut être rendue « /index ».
   const pathname = (usePathname() || "/").replace(/^\/index$/, "/");
   const { whatsapp } = useUi();
-  const [coversSubmit, setCoversSubmit] = useState(false);
-
-  // Sur mobile, la bulle recouvrait le bouton de paiement : elle s'efface
-  // tant qu'il est à l'écran.
-  useEffect(() => {
-    const button = document.getElementById("order-submit");
-    if (!button) return;
-    const observer = new IntersectionObserver(([entry]) => setCoversSubmit(entry.isIntersecting));
-    observer.observe(button);
-    return () => {
-      observer.disconnect();
-      setCoversSubmit(false);
-    };
-  }, [pathname]);
+  const coversSubmit = useSubmitInView(pathname);
 
   // Pas de widget sur les zones où le client est déjà engagé/admin
   if (
