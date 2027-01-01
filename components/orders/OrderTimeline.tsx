@@ -29,6 +29,7 @@ function formatDate(iso: string | null | undefined, locale: Locale): string | nu
     day: "2-digit",
     month: "long",
     year: "numeric",
+    timeZone: "Europe/Paris",
     hour: "2-digit",
     minute: "2-digit",
   });

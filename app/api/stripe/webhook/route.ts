@@ -7,6 +7,7 @@ import { sendOrderConfirmation } from "@/lib/resend";
 import {
   alertAdmins,
   missingConfirmationProblem,
+  oversoldProblem,
   unrecordedPaymentProblem,
   unreleasedSlotsProblem,
 } from "@/lib/alerts";
@@ -259,6 +260,17 @@ export async function POST(req: NextRequest) {
             .update({ confirmation_email_error: msg })
             .eq("id", order.id);
           await alertAdmins(missingConfirmationProblem(order as Order, msg));
+        }
+
+        // Deux clients peuvent payer la dernière place en même temps : on garde
+        // les deux paiements, et on prévient.
+        const { data: inv } = await supabase
+          .from("inventory")
+          .select("total_slots, reserved_slots")
+          .eq("year", (order as Order).season ?? CURRENT_YEAR)
+          .maybeSingle();
+        if (inv && inv.reserved_slots > inv.total_slots) {
+          await alertAdmins(oversoldProblem(order as Order, inv));
         }
 
         // Attribution affilié (non-bloquant, idempotent). Ne touche ni
