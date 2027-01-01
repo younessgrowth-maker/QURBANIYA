@@ -18,7 +18,7 @@ import { readOrderDraft, saveOrderDraft } from "@/lib/order-draft";
 import { readTrafficSource } from "@/lib/traffic-source";
 import type { LucideIcon } from "lucide-react";
 import type { Intention } from "@/types";
-import { CURRENT_YEAR, PRICE_AMOUNT } from "@/lib/constants";
+import { CURRENT_YEAR, PRICE_AMOUNT, VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 import {
   REFERRER_CREDIT_EUR,
   REFERRAL_PROGRAM_SEASON,
@@ -925,6 +925,7 @@ export default function OrderForm({
           {[
             t("Remboursement intégral tant que le sacrifice n'a pas eu lieu."),
             t("Vidéo de chaque sacrifice par email, à son nom."),
+            t("Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.", { days: VIDEO_GUARANTEE_DAYS }),
             t("Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.", { date: aidLabel(locale, "long") }),
           ].map((line) => (
             <li key={line} className="flex items-start gap-2.5">

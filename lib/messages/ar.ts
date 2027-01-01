@@ -13,6 +13,7 @@ export const AR: Record<MessageKey, string> = {
   "Aïd al-Adha {year}": "عيد الأضحى {year}",
   "Paiement sécurisé": "دفع آمن",
   "Vidéo garantie": "فيديو مضمون",
+  "Vidéo reçue ou commande remboursée": "يصلك الفيديو أو نعيد إليك المبلغ",
   "Liste d'attente": "قائمة الانتظار",
   "Liste d'attente {year}": "قائمة انتظار {year}",
   "Liste d'attente Aïd {year}": "قائمة انتظار عيد {year}",
@@ -559,6 +560,8 @@ export const AR: Record<MessageKey, string> = {
   "Pour mon proche": "عن قريبي",
   "Votre vidéo n'est pas encore disponible. Écrivez-nous : nous vérifions votre commande.": "الفيديو غير متوفر بعد. راسلنا وسنتحقق من حجزك.",
   "Paiement sécurisé par Stripe": "دفع آمن عبر Stripe",
+  "Sans vidéo {days} jours après l'Aïd, vous êtes remboursé intégralement.":
+    "إذا لم يتوفر الفيديو بعد العيد بـ {days} يومًا، نعيد إليك المبلغ كاملًا.",
   "Remboursement intégral tant que le sacrifice n'a pas eu lieu.": "استرداد كامل للمبلغ ما دامت الأضحية لم تُذبح.",
   "Me prévenir de l'ouverture": "أعلموني عند فتح الحجز",
   "Me prévenir": "أعلموني",

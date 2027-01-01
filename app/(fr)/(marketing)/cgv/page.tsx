@@ -2,6 +2,7 @@ import LegalPage, { SiteName } from "@/components/layout/LegalPage";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
+import { VIDEO_GUARANTEE_DAYS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Conditions Générales de Vente",
@@ -159,7 +160,17 @@ export default function CGVPage() {
       </p>
       <p>
         <strong>Aucun remboursement n&apos;est possible une fois le sacrifice
-        accompli.</strong>
+        accompli</strong>, sauf application de la garantie vidéo ci-dessous.
+      </p>
+      <p>
+        <strong>Garantie vidéo (sacrifices de l&apos;Aïd al-Adha) :</strong> si
+        la vidéo nominative n&apos;est pas disponible {VIDEO_GUARANTEE_DAYS}{" "}
+        jours après l&apos;Aïd, le Client est remboursé intégralement, sur simple
+        demande par email ou par WhatsApp. Pour une commande de plusieurs
+        moutons, le remboursement porte sur chaque mouton dont la vidéo manque.
+        La vidéo est considérée comme livrée lorsqu&apos;elle a été envoyée à
+        l&apos;adresse email indiquée par le Client ou mise à sa disposition sur
+        la page « Ma vidéo ».
       </p>
       <p>Un remboursement total ou partiel peut également être accordé si :</p>
       <ul>

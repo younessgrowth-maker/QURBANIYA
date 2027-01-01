@@ -3,6 +3,7 @@ import {
   MAX_QUANTITY_PER_ORDER,
   NEXT_AID_YEAR,
   PRICE_AMOUNT,
+  VIDEO_GUARANTEE_DAYS,
 } from "@/lib/constants";
 import type { Faq } from "@/lib/faq";
 import { aidLabel, bookingStartLabel, orderCutoffLabel } from "@/lib/locale-dates";
@@ -28,6 +29,10 @@ export const FAQS_EN: Faq[] = [
   {
     q: "How do I receive the video proof?",
     a: "You receive the video with your name by email once the sacrifice is done, and on WhatsApp when possible. We aim for Eid day, and at the latest during the 3 days that follow, depending on the area and on what happens on site. The video shows the sacrifice of your own sheep. Check your email address carefully when you order, and look in your spam folder. You can also find your video on the “My order and video” page.",
+  },
+  {
+    q: "What if I do not receive my video?",
+    a: `We refund you in full. If your video is still not available on ${aidLabel("en", "full", VIDEO_GUARANTEE_DAYS)}, ${VIDEO_GUARANTEE_DAYS} days after Eid, write to support@qurbaniya.fr. If you ordered several sheep, we refund each one whose video is missing. First check your spam folder and the “My order and video” page.`,
   },
   {
     q: "Can I order for someone else?",

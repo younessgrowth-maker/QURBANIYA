@@ -134,6 +134,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Accueil** : le propriétaire tient au design actuel (essai d'un autre premier écran retiré, #228 et #230). Ne pas le refondre sans lui montrer d'abord l'avant et l'après.
 - **Choix du propriétaire** : à la fin de chaque lot visible, lui montrer plusieurs versions en images. Il choisit, et rien n'est mis en ligne avant.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
+- **Garantie vidéo** : sans vidéo `VIDEO_GUARANTEE_DAYS` jours après l'Aïd, remboursement intégral, mouton par mouton (FAQ fr/en/ar, formulaire, CGV article 7). C'est un engagement : vérifier dans `/admin` les vidéos manquantes avant cette date.
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.
 - **Rendu** : il y a un layout racine par langue (`components/layout/RootShell.tsx` porte le `<html>` commun). Les pages publiques sont pré-rendues et régénérées toutes les 5 minutes au plus ; ne pas lire `headers()` ou `cookies()` dans un layout, cela rendrait tout dynamique.
 - **Impact** : 30 repas et 5 familles par mouton (`MEALS_PER_SHEEP`, `FAMILIES_PER_SHEEP`).

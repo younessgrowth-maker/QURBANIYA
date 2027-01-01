@@ -144,7 +144,7 @@ export default function Hero() {
               </span>
               <span className="flex items-center gap-1.5 text-white/85">
                 <Lock size={13} />
-                {t("Vidéo garantie")}
+                {t("Vidéo reçue ou commande remboursée")}
               </span>
               <span className="flex items-center gap-2 text-gold-light font-semibold font-inter">
                 {urgency.short}

@@ -178,6 +178,10 @@ export const SACRIFICE_RANGE_LABEL =
     ? `du ${aidDay(0).getUTCDate()} au ${aidDateFr(3, "short")}`
     : `du ${aidDateFr(0, "short")} au ${aidDateFr(3, "short")}`;
 
+// Garantie vidéo : sans vidéo ce nombre de jours après l'Aïd, le client est
+// remboursé intégralement (FAQ, formulaire, CGV article 7).
+export const VIDEO_GUARANTEE_DAYS = 15;
+
 // Cut-off communiqué : « la nuit du 26 au 27 mai 2026 à 3h du matin ».
 // L'heure reste un texte : si ORDER_CUTOFF_DATE change d'heure, l'adapter ici.
 export const ORDER_CUTOFF_HOUR_LABEL = "3h du matin";

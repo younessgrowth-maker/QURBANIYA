@@ -105,7 +105,7 @@ export default function Offer() {
                   {t("Paiement sécurisé")}
                 </span>
                 <span>&middot;</span>
-                <span>{t("Vidéo garantie")}</span>
+                <span>{t("Vidéo reçue ou commande remboursée")}</span>
                 <span>&middot;</span>
                 <span className="flex items-center gap-1 text-gold font-semibold">
                                     {urgency.short}
