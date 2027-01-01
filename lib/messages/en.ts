@@ -146,7 +146,7 @@ export const EN = {
   "Laisser un avis": "Leave a review",
 
   // ─── Accueil : offre ─────────────────────────────────────────────────
-  "Mouton sélectionné conforme aux critères islamiques": "A sheep that meets the Islamic criteria",
+  "Mouton de plus d'un an, conforme aux critères islamiques": "A sheep over one year old that meets the Islamic criteria",
   "Sacrifice effectué par notre cheikh pendant les jours de l'Aïd":
     "Sacrifice performed by our sheikh during the days of Eid",
   "Preuve vidéo nominative envoyée par email": "Video proof with your name, sent by email",
