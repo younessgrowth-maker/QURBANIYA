@@ -78,7 +78,7 @@ const nextConfig = {
       { source: "/tr/blog/:slug(arefe-gunu-2026)", destination: "/tr/blog/arefe-gunu", permanent: true },
       {
         source: "/blog/reserver-mouton-aid-derniere-minute-2026",
-        destination: "/blog/sacrifice-aid-en-ligne-comment-ca-marche",
+        destination: "/blog/reserver-mouton-aid",
         permanent: true,
       },
       {

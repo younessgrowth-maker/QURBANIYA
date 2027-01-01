@@ -39,6 +39,15 @@ const articles = [
     category: "Prix",
   },
   {
+    slug: "reserver-mouton-aid",
+    title: `Réserver son mouton pour l'Aïd ${AID_YEAR} : où, quand et comment`,
+    excerpt:
+      "Ferme, abattoir, boucherie ou sacrifice délégué : ce qu'il faut demander avant de payer, et quand s'y prendre.",
+    date: "Mis à jour le 1er janvier 2027",
+    readTime: "3 min",
+    category: "Guide pratique",
+  },
+  {
     slug: "date-aid-al-adha",
     title: `Date de l'Aïd al-Adha ${AID_YEAR} : prévue le ${AID_DATE_WEEKDAY}`,
     excerpt:

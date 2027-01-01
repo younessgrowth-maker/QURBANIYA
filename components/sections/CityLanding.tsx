@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
 import DelegationComparison from "@/components/blog/DelegationComparison";
+import ProofBlock from "@/components/sections/ProofBlock";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import type { City } from "@/lib/cities";
 import { MARKET_PRICE_RANGE, MARKET_PRICE_YEAR } from "@/lib/market-prices";
@@ -27,7 +28,9 @@ const MINISTRY_URL = "https://www.agriculture.gouv.fr/aid-el-kebir";
 const cityUrl = (city: City) => `https://qurbaniya.fr/mouton-aid-${city.slug}`;
 
 export function cityMetadata(city: City): Metadata {
-  const title = `Mouton Aïd ${AID_YEAR} ${city.at} : ${PRICE_AMOUNT} € avec vidéo`;
+  // Madagascar dès le titre Google : le visiteur sait avant de cliquer que le
+  // mouton n'est pas à retirer dans sa ville.
+  const title = `Mouton Aïd ${AID_YEAR} ${city.at} : sacrifice à Madagascar, ${PRICE_AMOUNT} €`;
   const description = `Aïd ${AID_YEAR} ${city.at} : confiez votre sacrifice en ligne. Mouton sacrifié en votre nom à Madagascar, viande distribuée sur place, vidéo nominative. ${PRICE_AMOUNT} €.`;
   return {
     title,
@@ -133,7 +136,7 @@ export default function CityLanding({ city }: { city: City }) {
               Aïd al-Adha {AID_YEAR} · {city.region}
             </span>
             <h1 className="text-3xl md:text-4xl lg:text-[2.75rem] font-black leading-tight mb-5">
-              Mouton de l&apos;Aïd {AID_YEAR} <span className="text-gold">{city.at}</span> : confiez votre sacrifice
+              Mouton de l&apos;Aïd {AID_YEAR} <span className="text-gold">{city.at}</span> : confiez votre sacrifice à Madagascar
             </h1>
             <p className="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
               Vous commandez en ligne. Votre mouton est sacrifié en votre nom{" "}
@@ -156,6 +159,10 @@ export default function CityLanding({ city }: { city: City }) {
               </div>
             </div>
           </section>
+
+          <div className="mb-12 max-w-3xl mx-auto">
+            <ProofBlock />
+          </div>
 
           <section className="mb-12 max-w-3xl mx-auto">
             <h2 className={h2}>Mouton {city.at} ou sacrifice délégué : que choisir ?</h2>
@@ -256,6 +263,7 @@ export default function CityLanding({ city }: { city: City }) {
             <h3 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h3>
             <ul className="space-y-2 text-sm font-inter">
               <li><Link href="/blog/prix-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Prix du mouton en France : relevés et prix au kilo</Link></li>
+              <li><Link href="/blog/reserver-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Réserver son mouton pour l&apos;Aïd {AID_YEAR}</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
               <li><Link href="/blog/date-aid-al-adha" className="text-text-primary hover:text-gold transition-colors">→ Date de l&apos;Aïd al-Adha {AID_YEAR}</Link></li>
               <li><Link href="/impact" className="text-text-primary hover:text-gold transition-colors">→ La distribution à Madagascar</Link></li>

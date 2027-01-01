@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Calendar } from "lucide-react";
 import BookingCta, { BookingLink } from "@/components/blog/BookingCta";
 import DelegationComparison from "@/components/blog/DelegationComparison";
+import ProofBlock from "@/components/sections/ProofBlock";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { AID_DATE_FULL, AID_YEAR, PRICE_AMOUNT } from "@/lib/constants";
 import { blogHreflangAlternates } from "@/lib/i18n";
@@ -250,6 +251,10 @@ export default function PrixMoutonAidPage() {
             </p>
           </section>
 
+          <ProofBlock />
+
+          <BookingCta source="blog_prix" />
+
           <section>
             <h2 id="kilo" className={h2}>Quel est le prix du mouton au kilo ?</h2>
             <p className={p}>
@@ -326,8 +331,6 @@ export default function PrixMoutonAidPage() {
             </div>
           </section>
 
-          <BookingCta source="blog_prix" />
-
           <section>
             <h2 id="aid" className={h2}>À quoi s&apos;attendre pour l&apos;Aïd {AID_YEAR} ?</h2>
             <p className={p}>
@@ -356,6 +359,7 @@ export default function PrixMoutonAidPage() {
           <section className="bg-bg-secondary rounded-xl p-5 md:p-6 border border-gold/10">
             <h2 className="text-gold font-bold text-sm uppercase tracking-wider mb-3 font-inter">Pour aller plus loin</h2>
             <ul className="space-y-2 text-sm font-inter">
+              <li><Link href="/blog/reserver-mouton-aid" className="text-text-primary hover:text-gold transition-colors">→ Réserver son mouton pour l&apos;Aïd {AID_YEAR}</Link></li>
               <li><Link href="/blog/sacrifice-aid-en-ligne-comment-ca-marche" className="text-text-primary hover:text-gold transition-colors">→ Sacrifice de l&apos;Aïd en ligne : comment ça marche ?</Link></li>
               <li><Link href="/impact" className="text-text-primary hover:text-gold transition-colors">→ Où va la viande de votre sacrifice</Link></li>
               <li><Link href="/faq" className="text-text-primary hover:text-gold transition-colors">→ Toutes les questions sur le sacrifice avec Qurbaniya</Link></li>

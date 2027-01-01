@@ -29,6 +29,8 @@ export interface GoogleReview {
    * les badges d'autorité (Mosquée, Local Guide).
    */
   featured?: boolean;
+  /** Cité dans le bloc de preuve des pages villes et blog : avis de client, court, qui parle de la vidéo. */
+  proof?: boolean;
 }
 
 /** Fiche Google, pour lire les avis (GOOGLE_REVIEWS_URL ouvre la rédaction d'un avis). */
@@ -51,6 +53,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     relativeDate: "il y a 3 jours",
     postedAt: "2026-06-03T14:40:00Z",
     featured: true,
+    proof: true,
   },
   {
     author: "Juba kabir",
@@ -196,6 +199,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     relativeDate: "il y a une semaine",
     postedAt: "2026-05-28T16:00:00Z",
     featured: true,
+    proof: true,
   },
   {
     author: "Sayed",
@@ -319,4 +323,9 @@ export function getFeaturedReviews(): GoogleReview[] {
 
 export function getReviewsWithText(): GoogleReview[] {
   return GOOGLE_REVIEWS.filter((r) => r.text.trim() !== "");
+}
+
+/** Avis cités dans le bloc de preuve (components/sections/ProofBlock.tsx). */
+export function getProofReviews(): GoogleReview[] {
+  return GOOGLE_REVIEWS.filter((r) => r.proof);
 }
