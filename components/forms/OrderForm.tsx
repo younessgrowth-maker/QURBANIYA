@@ -184,9 +184,6 @@ export default function OrderForm({
   const sacrifices = watch("sacrifices") ?? [];
   const isGift = watch("is_gift");
   const notifyRecipient = watch("notify_recipient");
-  const whatsappConsent = watch("whatsapp_consent");
-  const [consentVariant, setConsentVariant] = useState("a");
-  useEffect(() => setConsentVariant(new URLSearchParams(window.location.search).get("cv") ?? "a"), []);
   const recipientName = watch("recipient_name") || "";
   const referralCode = watch("referred_by_code") || "";
   const email = watch("email") || "";
@@ -495,49 +492,19 @@ export default function OrderForm({
               placeholder={t("+33 6 12 34 56 78")}
             />
           </Field>
-          {consentVariant === "b" ? (
-            <div role="radiogroup" aria-labelledby="form-video-channel">
-              <p id="form-video-channel" className="text-sm font-medium text-text-primary mb-1.5">
-                {t("Où voulez-vous recevoir votre vidéo ?")}
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                {([false, true] as const).map((withWhatsapp) => {
-                  const selected = !!whatsappConsent === withWhatsapp;
-                  return (
-                    <button
-                      key={String(withWhatsapp)}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      onClick={() => setValue("whatsapp_consent", withWhatsapp)}
-                      className={`min-h-[56px] rounded-xl border-2 px-3 py-2.5 text-start text-sm font-semibold transition-colors ${
-                        selected ? "border-primary bg-primary/5 text-primary" : "border-gray-200 bg-white text-text-primary hover:border-primary/40"
-                      }`}
-                    >
-                      {withWhatsapp ? t("Par email et sur WhatsApp") : t("Par email seulement")}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-text-muted-light text-xs mt-1.5">
-                {t("WhatsApp : au numéro ci-dessus, si possible, et uniquement pour cette commande.")}
-              </p>
-            </div>
-          ) : (
-            <label className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-3.5 cursor-pointer">
-              <input
-                type="checkbox"
-                {...register("whatsapp_consent")}
-                className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
-              />
-              <span className="text-sm text-text-primary leading-relaxed">
-                {t("Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible")}
-                <span className="block text-text-muted-light text-xs mt-0.5">
-                  {t("Facultatif. Uniquement pour cette commande, jamais de publicité.")}
-                </span>
+          <label className="flex items-start gap-3 rounded-xl border border-gray-200 bg-white p-3.5 cursor-pointer">
+            <input
+              type="checkbox"
+              {...register("whatsapp_consent")}
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
+            />
+            <span className="text-sm text-text-primary leading-relaxed">
+              {t("Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible")}
+              <span className="block text-text-muted-light text-xs mt-0.5">
+                {t("Facultatif. Uniquement pour cette commande, jamais de publicité.")}
               </span>
-            </label>
-          )}
+            </span>
+          </label>
         </div>
       </div>
 

@@ -299,10 +299,6 @@ export const EMAILS_AR: Record<EmailKey, string> = {
     "إذا لم يصلك أحد مقاطع الفيديو حتى {date}، فراسلنا: نعيد إليك ثمن الخروف المعني كاملًا.",
   "Sacrifice au nom de":
     "أضحية باسم",
-  "Nom à vérifier":
-    "مراجعة الاسم",
-  "Vidéo":
-    "الفيديو",
   "Suivre ma commande":
     "متابعة حجزي",
   "À cette adresse email. Pensez à regarder dans vos courriers indésirables.":

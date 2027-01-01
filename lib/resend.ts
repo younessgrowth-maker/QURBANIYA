@@ -1023,7 +1023,6 @@ type OrderMessageCopy = {
   /** Encadré : ce que le client doit faire ou savoir. */
   note: string;
   showNames: boolean;
-  step: number;
 };
 
 function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale): OrderMessageCopy {
@@ -1046,7 +1045,6 @@ function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale):
         ],
         note: t("Une erreur ? Répondez à cet email dès que possible, avec la bonne orthographe."),
         showNames: true,
-        step: 1,
       };
     case "date-confirmee":
       return {
@@ -1058,7 +1056,6 @@ function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale):
         ],
         note: t("Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone."),
         showNames: false,
-        step: 2,
       };
     case "debut-sacrifices":
       return {
@@ -1072,7 +1069,6 @@ function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale):
         ],
         note: t("Vous recevrez votre vidéo à cette adresse une fois le sacrifice accompli. Nous visons le jour de l'Aïd, et au plus tard durant les 3 jours de l'Aïd selon la zone."),
         showNames: false,
-        step: 2,
       };
     case "video-en-attente":
       return {
@@ -1086,18 +1082,14 @@ function orderMessageCopy(order: Order, kind: OrderMessageKind, locale: Locale):
           date: aidLabel(locale, "full", VIDEO_GUARANTEE_DAYS),
         }),
         showNames: false,
-        step: 3,
       };
   }
 }
 
-export type OrderMessageVariant = 1 | 2 | 3;
-
 /** Objet et HTML du message, sans envoi (sert aussi à l'aperçu admin). */
 export function orderMessageEmail(
   order: Order,
-  kind: OrderMessageKind,
-  variant: OrderMessageVariant = 2
+  kind: OrderMessageKind
 ): { subject: string; html: string } {
   const locale = orderLocale(order);
   const t = getEmailT(locale);
@@ -1109,50 +1101,31 @@ export function orderMessageEmail(
   const names = copy.showNames
     ? sacrifices
         .map((s, i) =>
-          variant === 1
-            ? `<p style="margin:0 0 6px;color:#1A1A18;font-size:17px;">${qty > 1 ? `${i + 1}. ` : ""}<strong>${esc(s.niyyah)}</strong></p>`
-            : `<tr><td style="padding:14px 20px;${i > 0 ? "border-top:1px solid #E5DCC9;" : ""}">
+          `<tr><td style="padding:14px 20px;${i > 0 ? "border-top:1px solid #E5DCC9;" : ""}">
           <p style="margin:0 0 2px;color:#8C8279;font-size:12px;">${qty > 1 ? t("{nth} sacrifice — au nom de", { nth: ordinal(i + 1, locale) }) : t("Sacrifice au nom de")}</p>
           <p style="margin:0;color:#1A1A18;font-size:20px;font-weight:bold;font-family:Georgia,serif;">${esc(s.niyyah)}</p>
         </td></tr>`
         )
         .join("")
     : "";
-  const namesBlock = !names
-    ? ""
-    : variant === 1
-      ? `<div style="margin:0 0 20px;">${names}</div>`
-      : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #E5DCC9;border-radius:12px;margin:0 0 20px;">${names}</table>`;
+  const namesBlock = names
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F7F3ED;border:1px solid #E5DCC9;border-radius:12px;margin:0 0 20px;">${names}</table>`
+    : "";
 
   const [first, ...rest] = copy.paragraphs;
   const p = (text: string) =>
     `<p style="margin:0 0 18px;color:#1A1A18;font-size:16px;line-height:1.7;">${text}</p>`;
-  const steps = [t("Commande"), t("Nom à vérifier"), t("Jour de l'Aïd"), t("Vidéo")];
-  const progress = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;"><tr>${steps
-    .map(
-      (label, i) => `<td width="25%" align="center" style="border-top:4px solid ${i <= copy.step ? "#2D6A4F" : "#E5DCC9"};padding-top:8px;color:${i === copy.step ? "#1B4332" : "#8C8279"};font-size:12px;${i === copy.step ? "font-weight:bold;" : ""}">${label}</td>`
-    )
-    .join("")}</tr></table>`;
 
   const html = emailLayout(
     `
-    ${variant === 3 ? progress : ""}
-    <h1 style="margin:0 0 18px;color:#1A1A18;font-size:${variant === 1 ? 22 : 26}px;font-family:Georgia,serif;line-height:1.3;">${copy.title}</h1>
+    <h1 style="margin:0 0 18px;color:#1A1A18;font-size:26px;font-family:Georgia,serif;line-height:1.3;">${copy.title}</h1>
     ${p(first)}
     ${namesBlock}
     ${rest.map(p).join("")}
-    ${
-      variant === 1
-        ? p(copy.note)
-        : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-radius:12px;margin:0 0 8px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E8F0EB;border-radius:12px;margin:0 0 8px;">
       <tr><td style="padding:16px 20px;color:#1B4332;font-size:15px;line-height:1.6;">${copy.note}</td></tr>
-    </table>`
-    }
-    ${
-      variant === 1
-        ? p(`<a href="${trackingUrl}" style="color:#1B4332;font-weight:bold;">${t("Suivre ma commande")}</a>`)
-        : goldButton(t("Suivre ma commande"), trackingUrl)
-    }
+    </table>
+    ${goldButton(t("Suivre ma commande"), trackingUrl)}
     <p style="margin:0;color:#5C5347;font-size:14px;line-height:1.7;">
       ${t("Commande")} ${orderRef(order)}<br>${t("L'équipe Qurbaniya")}
     </p>`,

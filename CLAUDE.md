@@ -29,13 +29,14 @@
 
 ## Passer à l'édition suivante
 
-1. Mettre à jour les 5 valeurs du bloc « ÉDITION EN COURS » de `lib/constants.ts` (`CURRENT_YEAR`, `AID_HIJRI_YEAR`, `AID_DATE`, `ORDER_CUTOFF_DATE`, `BOOKING_START_DATE`) et `PRICE_AMOUNT` si le prix change.
+1. Mettre à jour les 5 valeurs du bloc « ÉDITION EN COURS » de `lib/constants.ts` (`CURRENT_YEAR`, `AID_HIJRI_YEAR`, `AID_DATE`, `ORDER_CUTOFF_DATE`, `BOOKING_START_DATE`) et `PRICE_AMOUNT` si le prix change. Remettre `AID_DATE_CONFIRMED` à `false`.
    Faisable des mois à l'avance : aucune commande n'est acceptée avant `BOOKING_START_DATE`.
 2. Créer la ligne `inventory` de la nouvelle année dans Supabase. **Sans cette ligne, le site reste fermé** (liste d'attente), même après la date d'ouverture. Avec elle, il ouvre seul à la date prévue.
 3. Figer la date de l'édition qui se termine dans `PAST_AID_DATES` (`lib/stripe-analytics.ts`).
 4. Blog : les pages à adresse permanente (`/blog/prix-mouton-aid`, `/blog/reserver-mouton-aid` en français seulement) se mettent à jour sur place, sans créer de nouvelle URL. Relever de nouveaux prix sourcés, changer la date de mise à jour et la fourchette de `lib/market-prices.ts`. Pages de dates (`/blog/date-aid-al-adha`, `/blog/tabaski`, `/blog/jour-arafat`) : elles suivent `lib/constants.ts` ; relire les passages propres à l'année, et remplacer « prévu » par « confirmé » quand la date officielle est annoncée. Guides religieux et calendaires (Ramadan, dix premiers jours, jours du sacrifice, prière, étranger, famille, défunt, cheveux et ongles, âge, don ou sacrifice) : dans les cinq langues, `components/blog/guides/more/<langue>.ts` ; cinq d'entre eux ont leur version française dans `app/(fr)/blog/<slug>/page.tsx`. Modifier toutes les langues ensemble. Sources dans `lib/fiqh-sources.ts`, toute affirmation religieuse est vérifiée dans la source citée avant publication, et les divergences entre écoles sont signalées. Chaque année : `RAMADAN_START_ISO` et `EID_FITR_ISO` (`lib/aid-dates.ts`), `RAMADAN_SUNSETS` et `EID_SUNRISES` (`components/blog/guides/shared.ts`), les tableaux de plusieurs années, et la date de mise à jour des cartes dans `lib/blog-fr.ts`. Dans `don-association-sacrifice-aid`, relire aussi les taux et plafonds fiscaux sur la fiche F426 de Service-Public. Les autres versions traduites (en, es, ar, tr) reprennent les mêmes faits dans `components/blog/guides/<langue>.ts` : modifier les deux ensemble. Les textes du menu, du pied de page et des formulaires sont dans `lib/ui-strings.ts`.
 5. Pages villes : remplacer les abattoirs de l'année passée (`local` dans `lib/cities.ts`) par la liste publiée par la préfecture, avec sa source et sa date. Sans source, retirer le bloc. Page Belgique (`app/(fr)/mouton-aid-belgique`) : relire les règles des trois régions et leurs sources, surtout Bruxelles (fin de l'abattage à Anderlecht annoncée pour fin 2028) et la Wallonie (interdiction à domicile annoncée). Pages Suisse et Québec : relire aussi les règles, les sources et le prix cité.
 6. Une fois le site ouvert, envoyer l'annonce d'ouverture depuis `/admin/waitlist` (liste d'attente, puis clients des éditions précédentes), puis les rappels J-30, J-10 et J-3 depuis le même écran. L'envoi est bloqué tant que les réservations sont fermées, et chaque rappel hors de sa période (`lib/announcements.ts`).
+7. Messages aux clients, depuis `/admin/messages` : vérification du nom (J-25 à J-10), date confirmée (après avoir passé `AID_DATE_CONFIRMED` à `true`), début des sacrifices (quand l'équipe sur place le dit), vidéo en attente (J+3 à J+14).
 
 Tout le reste en est dérivé : libellés de dates, année affichée, emails, WhatsApp, référence de commande, JSON-LD, pages villes, landings traduites.
 
@@ -74,6 +75,9 @@ lib/
   whatsapp.ts         Messages WhatsApp (Whapi)
   referral.ts, self-promo.ts   Avoir des parrains 2026 (seule remise restante)
   announcements.ts    Annonce d'ouverture et rappels J-30, J-10, J-3 : destinataires, périodes d'envoi, anti-doublon (table announcement_sends)
+  order-messages.ts   Messages de suivi aux clients : destinataires, périodes, anti-doublon (table order_message_sends)
+  whatsapp-cloud.ts   Vidéos par l'API officielle de Meta (voir docs/whatsapp-meta.md)
+  video-link.ts       Lien personnel signé vers « Ma vidéo »
   alerts.ts           Alertes de panne aux admins (table ops_alerts, un message par problème)
   order-status.ts     Étapes de suivi d'une commande
   stripe.ts, stripe-analytics.ts
@@ -83,7 +87,7 @@ lib/
   translate.tsx, messages/   Traduction du parcours : la clé est le texte français (en.ts, ar.ts pour les pages, emails-en.ts, emails-ar.ts pour les emails)
   supabase/           client.ts (navigateur), server.ts (session + service role), queries.ts
 
-supabase/migrations/  0001 → 0034, source de vérité du schéma
+supabase/migrations/  0001 → 0035, source de vérité du schéma
 scripts/              qa-check.js, dev-test.sh et stripe-test-forward.mjs (environnement de test) + scripts d'envoi ponctuels de l'édition 2026
 proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic link), pose le cookie d'affiliation
 ```
@@ -94,6 +98,7 @@ proxy.ts              Garde /mes-commandes et /admin, intercepte ?code= (magic l
 NEXT_PUBLIC_SUPABASE_URL  NEXT_PUBLIC_SUPABASE_ANON_KEY  SUPABASE_SERVICE_ROLE_KEY
 STRIPE_SECRET_KEY  STRIPE_WEBHOOK_SECRET
 RESEND_API_KEY  WHAPI_TOKEN  ALERT_WHATSAPP_TO (facultatif : secours des alertes)
+WHATSAPP_TOKEN  WHATSAPP_PHONE_NUMBER_ID  WHATSAPP_APP_SECRET  WHATSAPP_VERIFY_TOKEN (API de Meta, vides tant qu'elle n'est pas activée)
 CRON_SECRET  UNSUBSCRIBE_SECRET
 ADMIN_EMAILS  ANALYTICS_TEST_EMAILS
 NEXT_PUBLIC_BASE_URL  NEXT_PUBLIC_INTL_URL (production seulement : domaine des langues étrangères)
@@ -134,6 +139,7 @@ npm run stripe:test-forward   # dans un second terminal : relaie les événement
 - **Bulle WhatsApp** : sur mobile, elle s'efface devant tout bouton marqué `data-main-action` (`lib/use-submit-in-view.ts`). Marquer ainsi chaque nouveau bouton d'envoi.
 - **Accueil** : le propriétaire tient au design actuel (essai d'un autre premier écran retiré, #228 et #230). Ne pas le refondre sans lui montrer d'abord l'avant et l'après.
 - **Choix du propriétaire** : à la fin de chaque lot visible, lui montrer plusieurs versions en images. Il choisit, et rien n'est mis en ligne avant.
+- **WhatsApp** : aucune vidéo n'y part sans `orders.whatsapp_consent` (case du formulaire, jamais cochée d'avance). L'email part toujours et reste la preuve d'envoi.
 - **Annulation** : remboursement intégral tant que le sacrifice n'a pas eu lieu (même règle dans la FAQ, les CGV et le JSON-LD).
 - **Garantie vidéo** : sans vidéo `VIDEO_GUARANTEE_DAYS` jours après l'Aïd, remboursement intégral, mouton par mouton (FAQ fr/en/ar, formulaire, CGV article 7). C'est un engagement : vérifier dans `/admin` les vidéos manquantes avant cette date.
 - **Aucune remise** : depuis l'édition 2027, ni parrainage, ni code promo, ni offre de fidélité. Seule exception, pour tenir l'engagement pris en 2026 : un client qui a parrainé au moins un client payant en 2026 a un avoir de 20 € sur sa commande 2027 en saisissant son propre code, une seule fois (`lib/referral.ts`, `lib/self-promo.ts`). Ne pas réintroduire de geste commercial.

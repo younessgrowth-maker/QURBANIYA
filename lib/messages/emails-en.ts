@@ -304,10 +304,6 @@ export const EMAILS_EN = {
     "If a video is still missing on {date}, write to us: we refund that sheep in full.",
   "Sacrifice au nom de":
     "Sacrifice in the name of",
-  "Nom à vérifier":
-    "Name to check",
-  "Vidéo":
-    "Video",
   "Suivre ma commande":
     "Track my order",
   "À cette adresse email. Pensez à regarder dans vos courriers indésirables.":

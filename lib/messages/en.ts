@@ -302,14 +302,6 @@ export const EN = {
   "votre@email.com": "you@email.com",
   "Pour vous joindre si besoin au sujet de votre commande":
     "In case we need to reach you about your order",
-  "Où voulez-vous recevoir votre vidéo ?":
-    "Where would you like to receive your video?",
-  "Par email et sur WhatsApp":
-    "By email and on WhatsApp",
-  "Par email seulement":
-    "By email only",
-  "WhatsApp : au numéro ci-dessus, si possible, et uniquement pour cette commande.":
-    "WhatsApp: to the number above, if possible, and for this order only.",
   "Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible":
     "Also send me my video on WhatsApp, to this number, if possible",
   "Facultatif. Uniquement pour cette commande, jamais de publicité.":

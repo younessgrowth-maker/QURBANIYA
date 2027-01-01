@@ -297,14 +297,6 @@ export const AR: Record<MessageKey, string> = {
   "votre@email.com": "you@email.com",
   "Pour vous joindre si besoin au sujet de votre commande":
     "للتواصل معك بشأن حجزك عند الحاجة",
-  "Où voulez-vous recevoir votre vidéo ?":
-    "أين تريد أن يصلك الفيديو؟",
-  "Par email et sur WhatsApp":
-    "بالبريد الإلكتروني وعلى واتساب",
-  "Par email seulement":
-    "بالبريد الإلكتروني فقط",
-  "WhatsApp : au numéro ci-dessus, si possible, et uniquement pour cette commande.":
-    "واتساب: على الرقم أعلاه إن أمكن، ولهذا الحجز فقط.",
   "Envoyez-moi aussi ma vidéo sur WhatsApp, à ce numéro, si possible":
     "أرسلوا إليّ الفيديو أيضًا على واتساب، على هذا الرقم، إن أمكن",
   "Facultatif. Uniquement pour cette commande, jamais de publicité.":
