@@ -921,6 +921,18 @@ export default function OrderForm({
 
       {/* ── Submit ── */}
       <div>
+        <ul className="mb-5 space-y-2.5 text-sm leading-snug text-text-primary">
+          {[
+            t("Remboursement intégral tant que le sacrifice n'a pas eu lieu."),
+            t("Vidéo de chaque sacrifice par email, à son nom."),
+            t("Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.", { date: aidLabel(locale, "long") }),
+          ].map((line) => (
+            <li key={line} className="flex items-start gap-2.5">
+              <Check size={18} strokeWidth={3} className="flex-none text-emerald" aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
         <AnimatePresence mode="wait">
           {submitSuccess ? (
             <motion.div
@@ -956,11 +968,6 @@ export default function OrderForm({
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="flex-shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           {t("Paiement sécurisé par Stripe")}
         </p>
-        <ul className="mt-4 space-y-2 rounded-lg bg-bg-secondary p-4 text-sm text-text-primary">
-          <li>{t("Remboursement intégral tant que le sacrifice n'a pas eu lieu.")}</li>
-          <li>{t("Vous recevez par email la vidéo de chaque sacrifice, à son nom.")}</li>
-          <li>{t("Aïd prévu le {date}, sous réserve de confirmation selon l'observation de la lune.", { date: aidLabel(locale, "long") })}</li>
-        </ul>
         <p className="text-text-muted-light text-xs mt-2 text-center leading-relaxed">
           {t("En validant votre commande, vous acceptez nos")}{" "}
           <Link href={path("/cgv")} target="_blank" className="underline hover:text-text-primary">

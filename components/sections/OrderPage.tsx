@@ -18,7 +18,7 @@ import {
 import { getBookingPhase } from "@/lib/booking";
 import { getTotalReviews, ratingLabel } from "@/lib/google-reviews";
 import { localeUrl, type Locale } from "@/lib/i18n";
-import { aidLabel, bookingStartLabel } from "@/lib/locale-dates";
+import { aidLabel, bookingStartShort } from "@/lib/locale-dates";
 import { getT } from "@/lib/messages";
 import { getInventory } from "@/lib/supabase/queries";
 import { UI } from "@/lib/ui-strings";
@@ -33,6 +33,7 @@ export default async function OrderPage({
 }) {
   const t = getT(locale);
   const gold = { b: (c: string) => <span className="text-gold">{c}</span> };
+  const goldLine = { b: (c: string) => <span className="block text-gold">{c}</span> };
   const bold = { b: (c: string) => <strong className="text-text-primary">{c}</strong> };
   // Inventory lecture côté serveur — détermine si on bascule en mode
   // "Complet → liste d'attente" plutôt que d'afficher le formulaire.
@@ -42,6 +43,13 @@ export default async function OrderPage({
   const open = phase === "open";
   const isFull = phase === "soldout";
   const isUpcoming = phase === "upcoming";
+
+  // Avant l'ouverture : tout le service en trois étapes, avant de demander l'email.
+  const steps = [
+    [t("Inscrivez-vous"), t("Votre prénom et votre email suffisent.")],
+    [t("Recevez notre email à l'ouverture"), t("Vous réservez alors votre mouton, {price} €.", { price: PRICE_AMOUNT })],
+    [t("Recevez la vidéo à votre nom"), t("Sacrifice à Madagascar. La viande est donnée aux familles sur place, vous ne la recevez pas.")],
+  ];
 
   return (
     <>
@@ -59,16 +67,18 @@ export default async function OrderPage({
 
           {/* Page header */}
           <div className="text-center mb-6 md:mb-10">
-            <h1 className={`${isUpcoming ? "text-[1.75rem] leading-tight text-balance font-bold" : "text-3xl font-black uppercase"} md:text-4xl mb-2`}>
+            <h1 className="text-3xl md:text-4xl font-black uppercase mb-2">
               {isFull
                 ? t.rich("RÉSERVATIONS <b>AÏD {year} COMPLÈTES</b>", gold, { year: AID_YEAR })
                 : isUpcoming
-                ? t("Mouton de l'Aïd {year} : soyez prévenu de l'ouverture", { year: AID_YEAR })
+                ? isBeforeOpening()
+                ? t.rich("MOUTON DE L'AÏD {year} <b>OUVERTURE LE {date}</b>", goldLine, { year: AID_YEAR, date: bookingStartShort(locale) })
+                : t.rich("MOUTON DE L'AÏD {year} <b>BIENTÔT OUVERT</b>", goldLine, { year: AID_YEAR })
                 : open
                 ? t.rich("COMMANDER MON MOUTON <b>POUR L'AÏD {year}</b>", gold, { year: AID_YEAR })
                 : t.rich("RÉSERVATIONS <b>AÏD {year} CLOSES</b>", gold, { year: AID_YEAR })}
             </h1>
-            <p className="text-text-muted">
+            {!isUpcoming && <p className="text-text-muted">
               {isFull
                 ? t("Toutes les places sont prises. Une réservation peut se libérer — inscrivez-vous sur la liste d'attente ci-dessous.")
                 : open
@@ -77,25 +87,33 @@ export default async function OrderPage({
                     bold,
                     { date: aidLabel(locale, "long"), price: PRICE_AMOUNT }
                   )
-                : isUpcoming
-                ? t.rich(
-                    isBeforeOpening()
-                      ? "Sacrifice à Madagascar, vidéo à votre nom par email. La viande est distribuée sur place, vous ne la recevez pas. <b>{price} € par mouton, réservations dès le {date}.</b>"
-                      : "Les réservations ouvrent prochainement. <b>{price}€ tout inclus.</b>",
-                    bold,
-                    { date: bookingStartLabel(locale), price: PRICE_AMOUNT }
-                  )
                 : t("L'Aïd al-Adha {year} est passé. Les commandes pour l'édition {next} ouvriront en début d'année prochaine.", {
                     year: AID_YEAR,
                     next: NEXT_AID_YEAR,
                   })}
-            </p>
+            </p>}
             {/* Preuves vérifiables, avant de demander quoi que ce soit. */}
             <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-primary">
               <span>{t("{rating}/5 sur Google ({count} avis)", { rating: ratingLabel(locale), count: getTotalReviews() })}</span>
               <span>{t("+{count} sacrifices par notre équipe", { count: STATS.sacrificesCompleted })}</span>
             </p>
           </div>
+
+          {isUpcoming && (
+            <ol className="max-w-2xl mx-auto mb-5 md:mb-8 space-y-3">
+              {steps.map(([title, text], i) => (
+                <li key={title} className="flex items-start gap-3">
+                  <span aria-hidden="true" className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <span className="text-[15px] leading-snug">
+                    <strong className="block text-text-primary">{title}</strong>
+                    <span className="text-text-muted">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
 
           {isFull ? (
             /* Stock épuisé : panneau liste d'attente */
